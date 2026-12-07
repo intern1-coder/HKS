@@ -1,0 +1,40 @@
+# Phase B: Staff app (PWA), UX and client-side outputs
+
+Owner: devvvv (GitHub `intern1-coder`). Reviewer: project lead. Counterpart: Phase A (backend).
+Source of truth: `docs/UI_UX.md`, `docs/API.md`, `docs/PRD.md`, `docs/EXPORTS.md`,
+`docs/DESIGN.md`, `docs/00-decisions.md`, `traceability.csv`. Works only in the staff-app lane.
+Test cases: `tests/cases/PHASE_B_STAFF_APP.md`.
+
+## Rules that never bend
+- Next.js + TypeScript + Tailwind/shadcn. No new library category without an ADR.
+- Display server values (totals, numbers, times, "can approve"). A preview from `packages/core` is
+  allowed while editing or offline and is always labelled; it is never saved, printed or billed.
+- No secrets in the browser; no direct database access.
+- Mobile first (360 px), large tap targets, labels on every input, never colour alone.
+- Screens match an approved Figma frame (`docs/DESIGN.md`); frame link in the PR.
+- No images in quotation, loading slip or bill PDFs.
+
+## Step B0: Typed client (needs A0)
+Typed fetch client from `packages/contracts`; error wrapper for the common error shape; token
+refresh; MSW enabled in development and tests until the real endpoint exists.
+
+## Milestones
+
+| # | Scope | Screens | Exit gate |
+|---|---|---|---|
+| B1 | App skeleton, layout, bottom tabs/sidebar, tokens from Figma, manifest, icons, service worker, "new version" toast | — | installs on Android + iPhone (UAT); checks green |
+| B2 | Login, session guard, install help card, users admin | S1, S2, S18 | keyboard and a11y checks; role-based menu |
+| B3 | Catalog browsing, search, full-screen gallery, admin catalog with image upload | S4–S6, S17 | e2e: add product with image → visible in catalog |
+| B4 | Quotation editor with unit-aware quantity input, add-item sheet, review/confirm, quotation PDF + share, list with filters and expiry badge, detail with timeline and activity log, edit and approve | S7–S11 | e2e: create → review → confirm → PDF → edit → approve; amounts equal server values |
+| B5 | Deliveries to-do, weight entry (kg.gm), loaded ticks, loading slip PDF, mark delivered, bill confirmation, bill PDF, bill cancel (owner) | S12–S14 | e2e: approve → weigh → bill → PDF; bill button absent when not approved |
+| B6 | Home dashboard, settings, enquiries inbox with convert, customers, push opt-in | S3, S15, S16, S19 | e2e: enquiry → convert → draft quotation |
+| B7 | Connection monitor + status chip, offline mode (cache, outbox, provisional number/PDF), sync, conflict screen | S20 | e2e in Playwright offline mode; UAT in airplane mode on both phones |
+
+## Definition of done per milestone
+Cases written first and all Pass; UAT items ticked on both phones; commands and results in
+`PROGRESS.md`; FR IDs in `traceability.csv`; screenshots at 390 px attached to the PR; one PR from
+`staff/<milestone>-<slice>`.
+
+## Hand-offs to Phase A
+Missing or awkward endpoint or field → raise it against `docs/API.md` in the PR; never work around
+it with browser-side money logic or direct database calls.

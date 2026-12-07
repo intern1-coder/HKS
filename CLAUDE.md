@@ -1,0 +1,77 @@
+# CLAUDE.md
+
+Guidance for Claude Code, Antigravity agents and any human developer in this repository.
+
+## Read first, every session
+1. `.claude/rules/git-workflow.md`: branches, PRs, no AI attribution, lanes, data safety.
+2. `.claude/rules/testing.md`: a milestone is not done until its tests pass and evidence is recorded.
+3. `PROGRESS.md`: where the work stands and what is next.
+4. The phase file for your milestone in `plans/phases/`.
+
+Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
+evidence, then stop and report. Do not start the next milestone unless asked.
+
+## What we are building
+**Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
+1. **Staff app** (`apps/staff`): installable PWA for Android, iPhone and desktop. Catalog,
+   quotations, confirm, PDF, edit, approve, delivery weights (kg.gm), loading slip, bills from
+   approved quotations, 15-day auto-delete, website enquiries, offline fallback. Includes admin.
+2. **Marketing website** (`apps/web`): products from the same catalog (no prices), company
+   story, steel guide, light Marwadi touch, request-a-quote form into the staff app.
+
+Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`).
+
+## Where things live
+| Need | File |
+|---|---|
+| Summary | `PROJECT_SPEC.md` |
+| Decisions (accepted and open, safe defaults) | `docs/00-decisions.md` |
+| Requirements with FR/NFR IDs | `docs/PRD.md` |
+| Architecture, PWA install, offline design | `docs/ARCHITECTURE.md`, `docs/adr/` |
+| Tables | `docs/DATABASE.md` |
+| API contract and error codes | `docs/API.md` |
+| Money, units, statuses, bills, numbering, 15-day rule | `docs/BUSINESS_RULES.md` |
+| Screens (S1–S20, W1–W8) | `docs/UI_UX.md` |
+| PDFs and CSV | `docs/EXPORTS.md` |
+| Roles and permissions | `docs/SECURITY.md` |
+| Stitch + Figma process | `docs/DESIGN.md` |
+| Product taxonomy | `docs/PRODUCT_CATALOG.md` |
+| Build order and exit gates | `plans/IMPLEMENTATION.md`, `plans/phases/` |
+| Environments, preview URLs, env var names | `plans/DEPLOYMENT.md` |
+| Test cases, runbook, UAT | `tests/` |
+| Requirement → test → status | `traceability.csv` |
+
+## Non-negotiable rules (details in the files above)
+- Money in integer paise, weight in integer grams. No floats. Display `₹1,23,456.00`, `12.345 kg`.
+- The server is authoritative for totals, numbers, timestamps, status changes and permissions.
+- Business rules live in `packages/core` with unit tests; the API uses them.
+- The browser never queries the database; it calls `/api/*`.
+- No images in quotations, loading slips or bills. Bills only from approved quotations, rendered
+  from a frozen snapshot.
+- Open decision → build the safe default in `docs/00-decisions.md`; never guess.
+- API change → `docs/API.md` and `packages/contracts` in the same PR.
+- Stack change → new ADR first.
+- Times stored in UTC, shown in IST.
+- Synthetic data only in code, tests and fixtures.
+
+## Commands
+Filled in by milestone P0. Expected:
+
+```bash
+pnpm install
+pnpm dev:staff            # http://localhost:3000
+pnpm dev:web              # http://localhost:3001
+pnpm lint && pnpm typecheck
+pnpm test                 # unit + contract
+pnpm db:start && pnpm db:reset
+pnpm test:integration
+pnpm test:e2e
+```
+
+## Vocabulary
+- **Quotation**: statuses `draft`, `confirmed`, `approved`, `delivered`, `cancelled`.
+- **Bill**: issued from an approved quotation after the items-checked step; own number series;
+  never edited, only cancelled and reissued.
+- **Enquiry**: quotation request from the website.
+- **Length**: pipe or rod length sold as 12 ft or 20 ft. **kg.gm**: weight like `12.345 kg`.
+- **Milestone**: P0 (foundations), A0–A8 (backend), B1–B7 (staff app), C1–C6 (website).

@@ -1,0 +1,107 @@
+# Test cases: Phase A (backend)
+
+Format and rules: `tests/README.md`. Money in paise, weight in grams. All start as `Not run`.
+Seed users: `owner@test`, `sales@test`, `office@test`, `accountant@test`.
+
+## A0 Contract and mocks
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A0-01 | — | unit | Validate every MSW mock response against its `packages/contracts` schema | all valid | Not run | |
+| A0-02 | — | unit | Every endpoint in `docs/API.md` has a schema and a mock | table and contracts match (script check) | Not run | |
+| A0-03 | — | unit | Mock error responses | all match `{error:{code,message,details}}` | Not run | |
+
+## A1 Skeleton
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A1-01 | — | int | GET `/api/health` | 200 `{ok:true,time}`; no DB query | Not run | |
+| A1-02 | — | int | Migrate up, down, up on local DB | all succeed; schema identical | Not run | |
+| A1-03 | NFR-05 | int | Query any table with the anon key via Supabase REST | no rows / permission denied | Not run | |
+
+## A2 Auth, roles, users
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A2-01 | FR-01 | int | GET `/api/me` without token | 401 `unauthenticated` | Not run | |
+| A2-02 | FR-01 | int | GET `/api/me` as sales | 200, role `sales`, permission list per SECURITY.md | Not run | |
+| A2-03 | FR-02 | int | POST `/api/users` as sales | 403 `forbidden_role`, `details.permission = users.manage` | Not run | |
+| A2-04 | FR-02 | int | Owner deactivates sales; sales calls `/api/me` | 401 | Not run | |
+| A2-05 | FR-02 | int | Owner deactivates the only owner (self) | 409, refused | Not run | |
+| A2-06 | — | unit | Permission matrix in `packages/core` vs SECURITY.md table | identical for all 4 roles | Not run | |
+
+## A3 Catalog
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A3-01 | FR-10 | int | Office creates category + product with variant | 201; listed in `/api/products?category=` | Not run | |
+| A3-02 | FR-10 | int | Sales creates a product | 403 | Not run | |
+| A3-03 | FR-11 | int | Request upload URL, upload JPEG, attach | image listed with storage path | Not run | |
+| A3-04 | FR-14 | int | Public catalog function for website | only published items; no `rate` fields at all | Not run | |
+| A3-05 | FR-13 | int | Search `q=1.5` | variants with 1.5" returned | Not run | |
+| A3-06 | — | int | Seed | categories match `PRODUCT_CATALOG.md` | Not run | |
+
+## A4 Quotations
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A4-01 | FR-23 | unit | `parseKgGm`: "12.345", "12.3", "12", "12.3456", "-1" | 12345, 12300, 12000, error, error | Not run | |
+| A4-02 | FR-24 | unit | per_unit: 24 × 8500 | 204000 | Not run | |
+| A4-03 | FR-24 | unit | per_kg: 182500 g × 24500 /1000 | 4471250, is_estimate true (estimated weight) | Not run | |
+| A4-04 | FR-24 | unit | per_kg with actual 180250 g | 4416125, is_estimate false | Not run | |
+| A4-05 | FR-25 | unit | subtotal 6195125, discount 50000, round off on | round_off −25, total 6145100 | Not run | |
+| A4-06 | FR-24 | unit | Rounding: 3 pcs × 3333 paise; 1 g × 1 paise/kg | 9999; 0 (half-up per line) | Not run | |
+| A4-07 | FR-20 | int | PUT quotation with phone "98765 43210" | customer phone `+919876543210`; missing town → 400 | Not run | |
+| A4-08 | FR-21 | int | PUT new quotation | number `LE/26-27/0001` format; `quoted_at` server time; salesperson = caller | Not run | |
+| A4-09 | FR-21 | int | 20 parallel creates | 20 distinct consecutive numbers | Not run | |
+| A4-10 | FR-24 | int | PUT with client-sent `amount_paise` / `total_paise` wrong | ignored; server values returned | Not run | |
+| A4-11 | FR-31 | int | Confirm draft with 0 lines | 409 `invalid_transition` | Not run | |
+| A4-12 | FR-31 | int | Confirm valid draft | status confirmed, `confirmed_at` set, event logged | Not run | |
+| A4-13 | FR-51 | int | Edit confirmed | status draft, version +1 | Not run | |
+| A4-14 | FR-60 | int | Approve as sales | `approved_at` = server now (±2 s), `approved_by` set; client-sent time ignored | Not run | |
+| A4-15 | FR-60 | int | Approve as office / accountant | 403 (D16 default) | Not run | |
+| A4-16 | FR-52 | int | Edit approved | stays approved, revision 1, event `revised` with before/after | Not run | |
+| A4-17 | FR-53 | int | GET events after A4-12…16 | one event per action in order | Not run | |
+| A4-18 | FR-113 | int | PUT with stale version | 409 `version_conflict`, `details.server` present | Not run | |
+| A4-19 | FR-112 | int | Same PUT (same id, same version) sent 3 times | one quotation, one number | Not run | |
+| A4-20 | FR-80 | int | List with status, date, salesperson, town filters and `q` by phone/number | correct subsets, paginated | Not run | |
+| A4-21 | FR-61 | int | GET `/api/deliveries` | only approved, oldest approval first | Not run | |
+| A4-22 | FR-42 | int | Quotation payload | has no image fields | Not run | |
+| A4-23 | — | int | Accountant PUT quotation | 403 | Not run | |
+
+## A5 Delivery and bills
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A5-01 | FR-63 | int | PUT weights 180250 g on pipe line | amount 4416125; totals recomputed; event `weights_entered` | Not run | |
+| A5-02 | FR-64 | int | Deliver with an unweighed per-kg line | 409 `weights_missing`, `details.item_ids` | Not run | |
+| A5-03 | FR-64 | int | Deliver after weighing | delivered, `delivered_at` server time | Not run | |
+| A5-04 | FR-70 | int | Bill on draft / confirmed | 409 `invalid_transition` | Not run | |
+| A5-05 | FR-71 | int | Bill without `checked:true` | 409 `not_checked` | Not run | |
+| A5-06 | FR-72 | int | Bill with unweighed pipe line | 409 `weights_missing` | Not run | |
+| A5-07 | FR-73 | int | Bill valid | number `LE/B/26-27/0001`, snapshot equals quotation, `issued_at` server time | Not run | |
+| A5-08 | FR-73 | int | Second bill on same quotation | 409 `bill_exists` | Not run | |
+| A5-09 | FR-74 | int | Edit quotation with issued bill | 409 `quotation_locked` | Not run | |
+| A5-10 | FR-74 | int | Sales cancels bill | 403; owner with reason → cancelled, quotation editable | Not run | |
+| A5-11 | FR-73 | int | Change product name after billing | bill snapshot unchanged | Not run | |
+| A5-12 | FR-73 | int | Bill with stale version | 409 `version_conflict` | Not run | |
+
+## A6 Jobs, dashboard, settings
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A6-01 | FR-85 | int | Seed drafts 16 d and 14 d old, confirmed 16 d, cancelled 16 d; run purge | 16-day draft, confirmed, cancelled deleted; 14-day kept; `job_runs` count 3 | Not run | |
+| A6-02 | FR-86 | int | Approved 30 d, delivered 30 d, cancelled-bill quotation 30 d; run purge | none deleted | Not run | |
+| A6-03 | FR-87 | unit | `daysUntilExpiry` at 12, 13, 15, 16 days | 3, 2, 0, expired | Not run | |
+| A6-04 | — | int | GET `/api/dashboard` | counts match seed | Not run | |
+| A6-05 | — | int | PATCH settings as sales | 403; as owner → saved | Not run | |
+
+## A7 Enquiries, push, exports
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A7-01 | FR-105 | int | POST `/api/enquiry` with valid mocked Turnstile | 201; enquiry `new` | Not run | |
+| A7-02 | FR-105 | int | No/invalid Turnstile token | 400 | Not run | |
+| A7-03 | FR-105 | int | 6 posts from one IP within an hour | 6th → 429 `rate_limited` | Not run | |
+| A7-04 | FR-92 | int | New enquiry with mocked push service | push sent to owner and office subscriptions only | Not run | |
+| A7-05 | FR-91 | int | Convert enquiry | draft quotation with name/phone/town; enquiry `converted` and linked | Not run | |
+| A7-06 | NFR-06 | int | CSV export as accountant | rupees with 2 decimals, approved/delivered only | Not run | |
+
+## A8 Sync hardening
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A8-01 | FR-112 | int | Replay 5 outbox saves out of order | final state = latest version; no duplicates | Not run | |
+| A8-02 | FR-113 | int | Offline edit vs online edit of same draft | one 409 conflict; no silent overwrite | Not run | |
+| A8-03 | FR-110 | int | `/api/health` p95 over 100 calls locally | < 100 ms | Not run | |

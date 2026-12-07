@@ -1,0 +1,41 @@
+# Testing rules (mandatory for every contributor and every AI agent)
+
+One milestone at a time: **build it, test it, record the evidence, then move on.** No work on
+the next milestone starts while the current one has a failing or untested case.
+
+## A milestone is done only when
+1. Its automated tests are written and pass: unit (`tests/unit`), integration
+   (`tests/integration`), end to end (`tests/e2e/*`) as listed for it in `tests/cases/`.
+2. Every case for that milestone in `tests/cases/PHASE_*.md` is marked **Pass** with evidence
+   (command output summary, screenshot path, or preview URL + device).
+3. Its items in `tests/UAT_CHECKLIST.md` are ticked on a real Android phone and a real iPhone
+   where the checklist says so.
+4. `PROGRESS.md` has an entry with the exact commands, results, failures and next step.
+5. `traceability.csv` has the milestone's FR IDs moved to `Done` with the evidence.
+6. The exit gate in `plans/IMPLEMENTATION.md` is met.
+
+## Never
+- Never mark a case Pass without running it. Never reuse results from an earlier run if any file
+  changed since.
+- Never skip, delete, weaken or mark `.skip`/`.only` a test to get green. A wrong test is fixed
+  in its own commit with the reason.
+- Never test against production data or the production database. Synthetic fixtures only.
+- Never call live external services in tests or CI (Supabase cloud, push services, Turnstile):
+  use the local Supabase stack and mocks.
+
+## Writing tests
+- Write the cases in `tests/cases/` **before** the code for the milestone. Expected results come
+  from `docs/PRD.md` and `docs/BUSINESS_RULES.md`, never from what the code happens to do.
+- Every FR ID in the milestone has at least one case; every 403/409 rule in `docs/API.md` has a
+  negative case.
+- Money and weight cases state exact paise and grams.
+- A bug found later gets a new case ID before it is fixed.
+
+## Failing or blocked
+- **Fail**: fix, re-run only the failing cases while fixing, then run the milestone's full set
+  once before marking done.
+- **Blocked** (waiting for an open decision or a PDF format): mark the case Blocked with the
+  decision ID. The milestone may close only if the safe default is tested and the project lead
+  approves in writing in `PROGRESS.md`.
+
+How an agent runs all this step by step: `tests/AGENT_RUNBOOK.md`.
