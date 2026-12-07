@@ -39,6 +39,8 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D47 | **Direct bill**: a walk-in customer who wants no quotation gets a bill straight away. Staff tap "New bill", enter customer and items with weights, pass the same bill confirmation (items-checked tick), and issue the bill. No quotation number, no confirm or approve step, no quotation PDF. Same bill number series and PDF. | devvvv, 2026-12-07 |
 | D48 | **No delivery to-do and no `delivered` status.** The sale ends when the bill is issued, for quotations and direct bills alike. Approved quotations go straight to billing. No loading slip. | devvvv, 2026-12-07 |
 | D49 | **Bill drafts are editable.** When the customer returns, staff take out the items and make the bill from what is actually taken: "Make bill" copies the approved quotation's lines into a bill draft where items, quantities, rates and weights can be added, removed or changed. The quotation itself stays unchanged. | devvvv, 2026-12-07 |
+| D50 | **Owner reports**: weekly and monthly statistics, item quantities and bill lists, downloadable as landscape PDF or Excel. **Owner and accountants** can see and export them (D51). | devvvv, 2026-12-07 |
+| D51 | Accountants can also see and export the reports; sales and office cannot. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)

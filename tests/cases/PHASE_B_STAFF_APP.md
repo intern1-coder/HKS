@@ -99,3 +99,11 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B7-08 | FR-112 | e2e | Back online | outbox syncs; real number; chip green; no duplicate in list | Not run | |
 | B7-09 | FR-113 | e2e | Conflict (server version changed) | Sync screen shows both versions; choosing one saves it | Not run | |
 | B7-10 | FR-112 | e2e | Close and reopen app while offline with pending item | pending item still there | Not run | |
+
+## B8 Owner reports
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| B8-01 | FR-95 | e2e | Owner opens More → Reports, picks This month | Summary shows the API figures | Not run | |
+| B8-02 | FR-99 | e2e | Download PDF and Excel for Items and Bills | files download with the documented names; PDF is landscape | Not run | |
+| B8-03 | FR-95 | e2e | Sales and office users; accountant user | sales, office: no Reports entry, `/reports` shows "Not allowed"; accountant: Reports works and downloads | Not run | |
+| B8-04 | FR-99 | manual | Open the Excel file on a phone and on a computer; open the PDF on Android and iPhone | readable; totals equal the app | Not run | |

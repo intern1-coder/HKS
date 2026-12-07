@@ -33,6 +33,7 @@ golden cases in `tests/fixtures/rules/`.
 | B5 | Bills tab and list, Make bill on approved quotations, New bill (direct, D47), bill editor (add, remove, change lines; kg.gm weights; D49), bill confirmation, issue, bill PDF download + share, bill cancel (owner) | S12–S14 | e2e: approve → make bill → change lines → weigh → issue → PDF; Make bill absent when not approved |
 | B6 | Home dashboard, settings, enquiries inbox with convert, customers, push opt-in | S3, S15, S16, S19 | e2e: enquiry → convert → draft quotation |
 | B7 | Connection monitor + status chip, offline mode (cache, outbox, provisional number), sync, conflict screen | S20 | e2e in Playwright offline mode; UAT in airplane mode on both phones |
+| B8 | Reports screen (owner and accountant): presets, custom range, Summary / Items / Bills tabs, PDF and Excel download | S21 | e2e: owner downloads both formats; sales and office never see Reports |
 
 ## Definition of done per milestone
 Cases written first and all Pass; UAT items ticked on both phones; commands and results in

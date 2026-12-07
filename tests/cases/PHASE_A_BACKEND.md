@@ -139,3 +139,16 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A8-01 | FR-112 | int | Replay 5 outbox saves out of order | final state = latest version; no duplicates | Not run | |
 | A8-02 | FR-113 | int | Offline edit vs online edit of same draft | one 409 conflict; no silent overwrite | Not run | |
 | A8-03 | FR-110 | int | `/api/health` p95 over 100 calls locally | < 100 ms | Not run | |
+
+## A9 Owner reports
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| A9-01 | FR-95 | int | `preset=this_week` on Wednesday 2026-12-09 10:00 IST; `last_month` on 2026-12-07 | from 2026-12-07 to 2026-12-13 (Mon–Sun, IST); 2026-11-01 to 2026-11-30 | Not run | |
+| A9-02 | FR-96 | int | Fixture: 10 quotations (6 approved, 4 not), 5 bills (2 direct, 1 cancelled) in the range | counts exact; bill total = sum of the 4 issued bills' snapshot totals to the paisa; cancelled listed apart | Not run | |
+| A9-03 | FR-96 | int | Same fixture grouped by salesperson and by week | each group's figures add up to the overall summary | Not run | |
+| A9-04 | FR-97 | int | Items report on the fixture | per item and size: quantity, unit, weight grams summed, amount; only issued bills | Not run | |
+| A9-05 | FR-98 | int | Bills report | one row per bill line; every issued bill in range present; none outside the range (IST day edges 00:00 and 23:59:59) | Not run | |
+| A9-06 | FR-99 | int | Download `summary.pdf`, `items.pdf`, `bills.pdf` | `application/pdf`; every page landscape A4 (842 × 595 pt); header, range and "Page x of y"; totals match the JSON | Not run | |
+| A9-07 | FR-99 | int | Download `.xlsx` for each report; open with openpyxl | one sheet per report; header frozen; money cells numeric with 2 decimals; totals row equals JSON totals exactly | Not run | |
+| A9-08 | FR-99 | int | Text of every report file | no "GST", "GSTIN", "HSN" or tax % | Not run | |
+| A9-09 | FR-95 | int | Any `/reports/*` as sales and office; as accountant | sales, office: 403 `forbidden_role`; accountant: 200 incl. PDF and Excel (D51) | Not run | |

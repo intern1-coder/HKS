@@ -39,7 +39,9 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
   quotations go to billing: Make bill copies the lines into an editable bill draft (add, remove,
   change items, weights, rates; quotation unchanged, D49), then confirmation and issue; quotation
   becomes `billed`. New `bill_items`, `bill_events`; bill drafts purged after 15 days. Bill and
-  B5 cases rewritten; FR-62–64 removed. Cases A5-15–A5-20; B5-12 unblocked.
+  B5 cases rewritten; FR-62–64 removed.
+- Owner reports (D50, FR-95–FR-99): weekly/monthly summary, item quantities and bill list as
+  landscape PDF or Excel; owner and accountants (D51); milestones A9 and B8 (roadmap step 8b). Cases A5-15–A5-20; B5-12 unblocked.
 
 ### Commands and results
 | Command | Result |

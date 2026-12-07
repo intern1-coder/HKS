@@ -44,6 +44,7 @@ Exit: Phase B can build every screen against mocks with no backend work pending.
 | A6 | Procrastinate set up (worker container, periodic tasks); `purge_unapproved_quotations` + `job_runs`; `/dashboard`; `/settings` | FR-85–87 | purge case with a 16-day and a 14-day fixture Pass; task idempotent |
 | A7 | Enquiries (`POST /api/public/enquiries` with Turnstile + rate limit), inbox API, convert, `notify_new_enquiry` push task (pywebpush), CSV export, `weekly_export` task, `rebuild_website` hook task | FR-90–92, NFR-06 | enquiry cases Pass with Turnstile and push mocked |
 | A8 | Sync hardening: outbox replay tests (same request 3×, out of order, stale version), `/health` latency budget | FR-110–113 (server side) | replay and conflict cases Pass |
+| A9 | Reports (owner and accountant, D51): `/reports/summary`, `/items`, `/bills` from issued bill snapshots and quotation statuses; presets in IST; landscape PDF template; Excel via openpyxl | FR-95–99 | report cases Pass; totals equal bill snapshots to the paisa |
 
 ## Definition of done per milestone
 Cases written first and all Pass; commands and results in `PROGRESS.md`; FR IDs updated in

@@ -29,6 +29,7 @@
 | `catalog.edit` | ✓ | | ✓ | |
 | `enquiries.manage` | ✓ | ✓ | ✓ | |
 | `exports.view` | ✓ | | ✓ | ✓ |
+| `reports.view` (reports, D50/D51) | ✓ | | | ✓ |
 | `settings.edit`, `users.manage` | ✓ | | | |
 
 The list lives in `backend/app/domain/permissions.py` and is returned by `/api/me`; the UI hides

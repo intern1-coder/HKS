@@ -89,4 +89,4 @@ npm run test:e2e            # Playwright (tests/e2e)
   bill is never edited, only cancelled and reissued.
 - **Enquiry**: quotation request from the website.
 - **Length**: pipe or rod length sold as 12 ft or 20 ft. **kg.gm**: weight like `12.345 kg`.
-- **Milestone**: P0 (foundations), A0–A8 (backend), B1–B7 (staff app), C1–C6 (website).
+- **Milestone**: P0 (foundations), A0–A9 (backend), B1–B8 (staff app), C1–C6 (website).

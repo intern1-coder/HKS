@@ -55,6 +55,22 @@ light-grey "CANCELLED" watermark. File name `Invoice-LE-INV-2026-001.pdf`.
 bills: date, number, bill number, customer, town, item, quantity, unit, weight kg, rate,
 amount, salesperson. Amounts in rupees with 2 decimals (`1234.50`), UTF-8 with BOM for Excel.
 
+## 5. Owner reports (FR-95–FR-99, D50)
+
+Landscape A4 PDF (WeasyPrint, same fonts and charcoal palette as the quotation; header with
+"Lakshmi Enterprises", report name, range and "Generated <date time IST>"; footer "Page x of y")
+or an Excel workbook (openpyxl).
+
+| Report | Columns |
+|---|---|
+| Summary | period (day or week), quotations made, confirmed, approved, unapproved, bills issued, direct bills, cancelled bills, bill total ₹, average bill ₹; a block per salesperson |
+| Items | item, size, unit, quantity, weight kg (per-kg items), amount ₹, number of bills |
+| Bills | bill no., date, customer, town, salesperson, source, item, size, quantity, unit, weight kg, rate ₹, amount ₹, bill total ₹ |
+
+Excel: one sheet per report, header row frozen, money as numbers with 2 decimals and `₹#,##,##0.00`
+format, weights with 3 decimals, dates as real dates, a totals row. No GST columns. Totals equal the
+sum of the issued bills' snapshots exactly.
+
 ## Changing a format
 
 Put the owner's sample in `docs/pdf/quotation/` or `docs/pdf/bill/`, update the

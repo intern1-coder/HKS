@@ -130,6 +130,20 @@ taken, including anything added or removed then [D49].
   and convert an enquiry into a draft quotation with customer details filled in.
 - FR-92 New enquiries send a push notification to owner and office.
 
+### Owner reports
+- FR-95 A **Reports** screen for the owner and accountants [D50, D51] with a date range and quick presets: this week,
+  last week, this month, last month (IST; weeks Monday to Sunday).
+- FR-96 **Summary** for the range: quotations made, confirmed, approved and still unapproved;
+  bills issued (count and total), direct bills vs bills from quotations, cancelled bills; average
+  bill value; the same figures per salesperson; a week-by-week or day-by-day breakdown.
+- FR-97 **Item quantities**: per item (product and size), quantity and unit sold, weight in kg
+  for per-kg items, and amount, from issued bills only.
+- FR-98 **Bill list**: every issued bill in the range with number, date, customer, town,
+  salesperson, source (quotation or direct), item lines with quantities, and total.
+- FR-99 Every report downloads as a **landscape A4 PDF** or an **Excel (.xlsx)** file. Money in
+  rupees with paise as on bills; no GST of any kind [D11, D12]. Cancelled bills are excluded from
+  totals and listed separately.
+
 ### Connectivity
 - FR-110 The app works online. When the connection is lost or very weak, it switches to
   offline mode automatically (D05).

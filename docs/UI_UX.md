@@ -6,7 +6,7 @@ in Figma frame names, test cases and branch reports.
 
 ## Staff app (`frontend/staff`)
 
-Bottom tabs: **Home · Quotations · Bills · Catalog · More** (More: Enquiries, Customers,
+Bottom tabs: **Home · Quotations · Bills · Catalog · More** (More: Reports (owner, accountant), Enquiries, Customers,
 Settings, Users, Admin catalog, Logout). Floating **+ New quotation** on Home and Quotations.
 Header shows the **connection chip** (green / amber "Weak network" / red "Offline · N waiting").
 
@@ -31,6 +31,7 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
 | S17 | Admin catalog | `/admin/catalog` | category/product CRUD, image upload, publish toggle | B3 |
 | S18 | Users | `/admin/users` | invite, role, deactivate | B2 |
 | S19 | Settings | `/admin/settings` | company details, terms | B6 |
+| S21 | Reports (owner, accountant) | `/reports` | presets (this week, last week, this month, last month) and custom range; tabs Summary, Items, Bills; Download PDF (landscape) / Excel | B8 |
 | S20 | Sync & conflicts | `/sync` | pending outbox items, Sync now, conflict compare (device vs server) | B7 |
 
 ### Behaviour notes

@@ -16,8 +16,9 @@ branch. **Do not start the next step until the exit gate of the current one is m
 | 6 | A5 → B5 | Bill drafts (Make bill, direct New bill, edit lines, weights), issue, cancel, bill PDF; bills list, bill editor, bill confirmation | Cases A5, B5 Pass; independent review of A5 recorded |
 | 7 | A6 → B6 (part) | Purge job, dashboard, settings; Home and Settings screens; **go-live pilot** (`plans/GO_LIVE.md`) | Cases A6 Pass; 2-week pilot run alongside the paper book |
 | 8 | A7, A8 → B6, B7 | Enquiries, push, CSV, sync support; inbox, customers, connection chip, offline outbox, conflicts | Cases A7, A8, B6, B7 Pass |
+| 8b | A9 → B8 | Owner reports: weekly/monthly stats, item quantities, bill lists; landscape PDF and Excel | Cases A9, B8 Pass; owner downloads a month's report on a phone |
 | 9 | C1–C6 | Marketing website | Cases C1–C6 Pass; website live, real enquiry reaches the app |
-| 10 | — | Later: Kannada/Hindi, reports, WhatsApp Business API, store apps | New scope approved in `00-decisions.md` |
+| 10 | — | Later: Kannada/Hindi, WhatsApp Business API, store apps | New scope approved in `00-decisions.md` |
 
 "A → B" means: finish and test the backend milestone first, then build the screens on top of it.
 During B milestones the app may still use the mock API (`MOCK_API=true`) for endpoints not yet built.

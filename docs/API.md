@@ -70,6 +70,10 @@ same branch as the regenerated `docs/openapi.json`.**
 | GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms |
 | POST `/push/subscriptions` · DELETE | any staff | Web Push subscription |
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |
+| GET `/reports/summary?from&to&preset&group` | `reports.view` | FR-96 as JSON; `preset` = `this_week`, `last_week`, `this_month`, `last_month` (overrides `from`/`to`); `group` = `day` or `week` |
+| GET `/reports/items?from&to&preset` | `reports.view` | FR-97 as JSON |
+| GET `/reports/bills?from&to&preset&page` | `reports.view` | FR-98 as JSON |
+| GET `/reports/{summary,items,bills}.{pdf,xlsx}?from&to&preset` | `reports.view` | landscape A4 PDF (WeasyPrint) or Excel (openpyxl); file name `Report-<type>-<from>-<to>.<ext>` |
 
 
 PDFs (ADR 0007; `application/pdf`, `Content-Disposition: attachment`):
