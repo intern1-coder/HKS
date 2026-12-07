@@ -19,4 +19,12 @@
 - [ ] Migration has forward/rollback notes (if any)
 - [ ] `docs/API.md` + `packages/contracts` updated together (if API changed)
 - [ ] Screenshots at 390 px (screens) and Figma frame link
+- [ ] Errors fixed in this milestone recorded in `docs/LESSONS_LEARNED.md` (IDs: )
 - [ ] Independent review recorded (A4, A5 only)
+
+## Test before merge
+- [ ] Agent check passed and reported on this PR (tests, scope, exit gate)
+- [ ] Developer tested the preview build on Android: <device, date>
+- [ ] Developer tested the preview build on iPhone: <device, date>
+- [ ] Milestone cases and UAT items recorded in `PROGRESS.md`
+- [ ] Merged by the developer only after all of the above

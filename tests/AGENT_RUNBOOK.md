@@ -16,7 +16,11 @@ skip steps, and do not mark anything Pass that you did not run in this session.
   routes has a negative case. If missing, add cases first (expected values from the docs) and
   commit them before code.
 
-## 3. Run the automated checks
+## 3. When something fails
+Before debugging, search `docs/LESSONS_LEARNED.md` for the error text or a tag and try the known
+fix first. After fixing a new error, add an entry (`.claude/rules/lessons-learned.md`).
+
+## 4. Run the automated checks
 
 ```bash
 pnpm install --frozen-lockfile
@@ -31,11 +35,11 @@ pnpm test:a11y                 # screens milestones
 Run only what the milestone needs (the case `Type` column says). While fixing, re-run only the
 failing tests; before marking the milestone done, run its full set once.
 
-## 4. Update the cases
+## 5. Update the cases
 For each case: set `Result` and `Evidence` (test name and the pass line, or failure summary).
 Manual cases you cannot perform (real phones) stay `Not run` and are listed for the developer.
 
-## 5. Record in PROGRESS.md
+## 6. Record in PROGRESS.md
 Add an entry at the top:
 
 ```
@@ -49,15 +53,24 @@ Owner: <name/agent>. FR IDs: <list>. Decisions applied: <Dxx or none>.
 | pnpm test | 84 passed |
 ### Cases
 <n> Pass, <n> Fail, <n> Blocked, <n> Not run (manual: <IDs>)
+### Lessons learned
+L-<nnn> added/updated, or none
 ### Blockers / next step
 - ...
 ```
 
-## 6. Update traceability.csv
+## 7. Update traceability.csv
 Only for FR IDs whose cases all Pass: `Status` = `Done`, `Evidence` = case IDs + test files.
 Partly covered → `In progress` with what is missing. Never `Done` without evidence.
 
-## 7. Report
+## 8. Report
 Tell the developer: milestone, pass/fail counts, failing case IDs with one-line reasons, manual
 UAT items waiting for them, and whether the exit gate in `plans/IMPLEMENTATION.md` is met.
 Do not start the next milestone yourself unless the developer asks after seeing the report.
+
+## 9. Check the PR before merge (agent side)
+On the milestone's PR: confirm CI is green on the latest commit, the diff stays in the milestone's
+lane and scope, every case for the milestone has a result and evidence, `PROGRESS.md`,
+`traceability.csv` and `docs/LESSONS_LEARNED.md` are updated, and the PR checklist is ticked
+truthfully. Post the report as a PR comment (no AI attribution) and tell the developer what is
+left for them: the preview URL to test on phones and the manual cases. Never merge.

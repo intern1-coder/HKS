@@ -24,6 +24,9 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
   testing, deployment, go-live, acceptance cases.
 - `tests/`: README, agent runbook, UAT checklist, written cases for P0, A0–A8, B1–B7, C1–C6.
 - `traceability.csv`: every FR/NFR with milestone and test intent, all `Not started`.
+- Test-before-merge gate (agent check, then developer tests the preview build on phones, then merge) in the rules, runbook, plans and PR template.
+- `docs/LESSONS_LEARNED.md` + `.claude/rules/lessons-learned.md`: search known fixes before debugging; record new ones.
+- `plans/GITHUB_WATCHER.md`: optional watcher for the developer's own Claude Code session.
 
 ### Commands and results
 | Command | Result |

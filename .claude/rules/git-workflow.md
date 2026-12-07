@@ -7,6 +7,10 @@ These rules apply to people and to any AI coding agent working in this repositor
 - Work on a feature branch named `<phase>/<slice>`, for example `backend/a2-auth`, `staff/b4-quotation-editor` or `web/c3-products`. Documentation-only changes use `docs/<topic>`.
 - One milestone slice per pull request, kept small enough to review.
 - Open a pull request into `main`. The project lead reviews and approves it. An AI agent never merges a pull request.
+- **Test before merge, always.** Nothing is merged until it is tested:
+  1. The agent checks the PR: automated tests green, changes match the milestone in `plans/phases/` and its exit gate, cases in `tests/cases/` updated with evidence. It reports the result on the PR and to the developer.
+  2. The developer tests the PR's preview build on a real Android phone and iPhone (`tests/UAT_CHECKLIST.md`) and runs the milestone's cases, then records the evidence in `PROGRESS.md`.
+  3. Only then does the developer merge. A failing or untested item blocks the merge.
 - Money and bill code (milestones A4 and A5) needs a reviewer who did not write it. While there is only one developer, run an independent `/code-review` pass and record its result in `PROGRESS.md` before merging.
 
 ## No AI attribution
@@ -30,4 +34,4 @@ These rules apply to people and to any AI coding agent working in this repositor
 ## Evidence
 - Run the relevant checks before opening a pull request. Record the exact commands and any failures in `PROGRESS.md`.
 - Update `traceability.csv` with real evidence only. Do not mark anything done without it.
-- Testing gates are in `.claude/rules/testing.md`.
+- Testing gates are in `.claude/rules/testing.md`; errors and fixes go in `docs/LESSONS_LEARNED.md` (`.claude/rules/lessons-learned.md`).
