@@ -32,6 +32,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D39 | PDF text style follows the **one-page template**: CAPITAL headings and short item names (`SS Pipe`, `SS Rod`, `SS Sheet`). | devvvv, 2026-12-07 |
 | D40 | The footer icons (phone, map pin, mail) stay; they are vector drawings, not pictures, so the no-images rule holds. | devvvv, 2026-12-07 |
 | D42 | Multi-page quotations show **"Page 1 of 2"**: small white text, right-aligned in the charcoal band at the bottom of every page. Single-page quotations show none. | devvvv, 2026-12-07 |
+| D43 | Quotation and bill headers show **only the company name "Lakshmi Enterprises"**: no tagline or sub-title on any PDF. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)
