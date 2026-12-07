@@ -39,5 +39,5 @@ content task in milestone C5.
 
 ## Seed file
 
-Milestone A3 turns this table into the category seed in `packages/db`. Edit this doc first,
+Milestone A3 turns this table into the category seed in `backend/scripts/seed.py`. Edit this doc first,
 then the seed, so they stay in step.

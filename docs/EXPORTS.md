@@ -1,13 +1,16 @@
 # Exports (PDFs and CSV)
 
-All PDFs are generated in the browser with `@react-pdf/renderer`, A4 portrait, saved to the device
-and shared through the Web Share API (WhatsApp, email, print). **No images** in any of them
-(an optional text logo only). Each PDF component is also rendered as HTML on its preview screen,
-so screen and PDF always match.
+**How PDFs are generated is open (D34).** The owner will supply the quotation and bill templates
+first ([D30], [D31]); the PDF approach is planned after that. What is fixed already: A4 portrait,
+**no images** (an optional text logo only), saved to the device and shareable (WhatsApp, email,
+print), screen and PDF show the same data, bill PDFs come only from the frozen bill snapshot and
+never change after issue, and no paid PDF API is planned.
+
+The layouts below are placeholders until the templates arrive.
 
 ## 1. Quotation PDF (placeholder until D30)
 
-Component `QuotationDocument`. Available after confirmation (FR-32). File name
+Quotation document. Available after confirmation (FR-32). File name
 `Quotation-LE-26-27-0042.pdf`.
 
 ```
@@ -25,17 +28,19 @@ Notes / terms
 Prepared by: <salesperson>                              For Lakshmi Enterprises
 ```
 
-Offline: the same document with a "PROVISIONAL, number pending" watermark.
+Offline: the review screen is marked "PROVISIONAL, number pending"; whether a provisional PDF
+can be made offline is part of D34.
 
 ## 2. Loading slip
 
-Component `LoadingSlipDocument`. From an approved quotation. No prices. Large text (14 pt+),
+Loading slip document. From an approved quotation. No prices. Large text (14 pt+),
 one row per line: item, size, quantity, unit, length option, sheet size, an empty box for the
 weight and a tick box. Header: quotation number, customer, town, approval date.
 
 ## 3. Bill PDF (placeholder until D31; tax per D12)
 
-Component `BillDocument`. Rendered **only from the bill snapshot**. Same structure titled
+Bill document. Rendered **only from the bill snapshot**; the issued PDF never changes (storing
+the file in the private S3 bucket is the default). Same structure titled
 **BILL**, with bill number and bill date, quotation number and approval date as reference, actual
 weights and final amounts (never "estimate"). Cancelled bills print with a "CANCELLED" watermark.
 File name `Bill-LE-B-26-27-0007.pdf`.
@@ -50,4 +55,4 @@ amount, salesperson. Amounts in rupees with 2 decimals (`1234.50`), UTF-8 with B
 
 Put the owner's sample in `design/quotation-format/` or `design/bill-format/`, update the
 layout here, close D30/D31 in `00-decisions.md`, and change only the matching `*Document`
-component. Its test cases (`tests/cases/PHASE_B_STAFF_APP.md`) must be updated in the same PR.
+template. Its test cases (`tests/cases/PHASE_B_STAFF_APP.md`) must be updated in the same PR.

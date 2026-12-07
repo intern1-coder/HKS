@@ -4,14 +4,15 @@ Every error met during development, with its fix, so the same error is never deb
 Rules: `.claude/rules/lessons-learned.md`.
 
 **Before debugging:** search this file for the error text or a keyword, for example
-`grep -n -i "pooler" docs/LESSONS_LEARNED.md`, or search for a tag like `#supabase`.
+`grep -n -i "asyncpg" docs/LESSONS_LEARNED.md`, or search for a tag like `#alembic`.
 **After fixing a new error:** add an entry at the top of "Entries" before the milestone is marked
 done. If a known fix did not work, update that entry instead of adding a duplicate.
 
 ## Tags
 
-`#setup` `#pnpm` `#nextjs` `#pwa` `#ios` `#android` `#supabase` `#drizzle` `#migration` `#auth`
-`#rls` `#api` `#money` `#pdf` `#offline` `#push` `#ci` `#playwright` `#vitest` `#deploy` `#website`
+`#setup` `#docker` `#uv` `#npm` `#vite` `#pwa` `#ios` `#android` `#fastapi` `#sqlalchemy` `#alembic`
+`#postgres` `#minio` `#s3` `#procrastinate` `#auth` `#api` `#money` `#pdf` `#offline` `#push` `#ci`
+`#pytest` `#playwright` `#vitest` `#deploy` `#website`
 Add a new tag here when no existing one fits.
 
 ## Entry format
@@ -31,15 +32,15 @@ Copy this block, newest first. Keep the error text exact so a search finds it.
 
 ## Entries
 
-### L-001 · Prepared statement errors through the Supabase pooler (example)
-- Date: 2026-12-07 · Milestone: example (written before coding, to show the format) · Tags: #supabase #drizzle #deploy
-- Error / symptom: `prepared statement "s1" already exists` on API calls after deploying to a
-  serverless host.
-- Where: any `/api/*` route on the preview deployment; works locally.
-- Root cause: the Supabase connection pooler in transaction mode does not support prepared
-  statements, and the Postgres driver uses them by default.
-- Fix: create the client with prepared statements off, e.g. `postgres(DATABASE_URL, { prepare: false })`,
-  and use the pooler connection string (port 6543) in `DATABASE_URL` for hosted environments.
-- Prevention: `docs/adr/0002-stack.md` notes it; an integration test runs against the pooler
-  string in CI before A1 is marked done.
+### L-001 · Integration tests fail: test database does not exist (example)
+- Date: 2026-12-07 · Milestone: example (written before coding, to show the format) · Tags: #pytest #postgres #docker
+- Error / symptom: `asyncpg.exceptions.InvalidCatalogNameError: database "lakshmi_test" does not exist`
+- Where: `uv run pytest ../tests/integration` right after `docker compose up` on a fresh machine.
+- Root cause: the PostgreSQL container only creates the main database; the test database is
+  never created.
+- Fix: add `infra/postgres-init/01-create-test-db.sql` (`CREATE DATABASE lakshmi_test;`), mount it
+  at `/docker-entrypoint-initdb.d/` in `infra/docker-compose.yml`, then
+  `docker compose -f infra/docker-compose.yml down -v && docker compose -f infra/docker-compose.yml up -d`.
+- Prevention: case P0-04 checks both databases exist; integration tests refuse to run unless the
+  database name ends in `_test`.
 - Seen again: —

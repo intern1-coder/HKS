@@ -9,30 +9,29 @@ This file is how the next developer or Claude session knows where things stand.
 | Step | Milestone | State | Next |
 |---|---|---|---|
 | 0 | Decisions with owner | In progress: D10, D16, D17 needed first; PDF samples D30, D31 awaited | Owner meeting |
-| 1 | P0 Foundations | Not started | Start after this docs PR merges |
+| 1 | P0 Foundations | Not started | Start after the team-stack docs PR merges |
 
-## 2026-12-07 — Planning docs (branch `docs/project-plan`)
+## 2026-12-07 — Switch the plan to the team stack (branch `docs/team-stack`)
 
-Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
+Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only). Requirements unchanged.
 
 ### Change
-- `CLAUDE.md`, `README.md`, `PROJECT_SPEC.md`: overview and entry points.
-- `.claude/rules/git-workflow.md` (adapted from the team's rules file) and `.claude/rules/testing.md`.
-- `docs/`: decision register, PRD, architecture, database, API contract, business rules, screens,
-  exports, security, design workflow, product catalog, ADRs 0001–0004.
-- `plans/`: sequential implementation plan, phases A (backend), B (staff app), C (website),
-  testing, deployment, go-live, acceptance cases.
-- `tests/`: README, agent runbook, UAT checklist, written cases for P0, A0–A8, B1–B7, C1–C6.
-- `traceability.csv`: every FR/NFR with milestone and test intent, all `Not started`.
-- Test-before-merge gate (agent check, then developer tests the preview build on phones, then merge) in the rules, runbook, plans and PR template.
-- `docs/LESSONS_LEARNED.md` + `.claude/rules/lessons-learned.md`: search known fixes before debugging; record new ones.
-- `plans/GITHUB_WATCHER.md`: optional watcher for the developer's own Claude Code session.
+- ADR 0005 (supersedes ADR 0002): React + TypeScript + Vite (staff PWA via `vite-plugin-pwa`,
+  website pre-rendered at build time), FastAPI (Python 3.12+), PostgreSQL 16 + SQLAlchemy +
+  Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` + npm.
+- PDF approach left open (D34) until the owner's templates arrive; no paid PDF API planned.
+- Updated architecture, database, API (session cookie + CSRF, PDF and public endpoints),
+  security, business rules (golden cases shared by Python and the TypeScript preview), screens,
+  exports, design, lessons-learned example, decisions (D02, D22, new D32 website rendering,
+  D33 hosting), plans, phases, tests, rules, CLAUDE.md, PR template.
 
 ### Commands and results
 | Command | Result |
 |---|---|
-| (none) | Docs only; no code to run |
+| (none) | Docs only |
 
 ### Blockers / next step
-- Owner to answer D10 (pipe pricing), D16 (who approves), D17 (login), and send PDF formats.
+- Owner: D10, D16, D17. User: D32 (website rendering), D33 (hosting), PDF templates (D30, D31),
+  then plan PDFs (D34).
 - Next: P0 on branch `chore/p0-foundations`.
+

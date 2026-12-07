@@ -10,7 +10,8 @@ Format and rules: `tests/README.md`. E2E at 390×844 and 1440×900. All start as
 | C3-01 | FR-101 | e2e | Products → category → product | images, grades, sizes, uses | Not run | |
 | C3-02 | FR-14 | e2e | Search page HTML for "₹" and rate fields on all product pages | none found | Not run | |
 | C3-03 | FR-14 | e2e | Unpublished product URL | 404 | Not run | |
-| C3-04 | FR-101 | e2e | Publish a product in staff app (staging) | appears on website after revalidation | Not run | |
+| C3-04 | FR-101 | e2e | Publish a product in staff app (staging) | `rebuild_website` hook fires; product appears after the rebuild | Not run | |
+| C3-05 | FR-108 | e2e | Fetch each page with JavaScript disabled | full page text and title present in the HTML (pre-rendered) | Not run | |
 | C4-01 | FR-105 | e2e | Submit form with valid data (Turnstile test key) | thank-you message; enquiry in staff inbox (staging) | Not run | |
 | C4-02 | FR-105 | e2e | Missing phone / invalid phone | inline errors; nothing sent | Not run | |
 | C4-03 | FR-105 | e2e | "Request a quote for this" on a product | form pre-filled with that product | Not run | |

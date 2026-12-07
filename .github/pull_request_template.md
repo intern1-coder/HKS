@@ -12,12 +12,12 @@
 
 ## Checklist
 - [ ] Test cases written first in `tests/cases/` and all Pass (IDs: )
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` green; integration/e2e as needed
+- [ ] Backend: `ruff`, `mypy`, `pytest` green; frontend: `npm run lint`, `typecheck`, `test` green; e2e as needed
 - [ ] UAT items ticked on Android and iPhone (preview URL) where listed
 - [ ] `PROGRESS.md` entry with commands and results
 - [ ] `traceability.csv` updated with evidence
-- [ ] Migration has forward/rollback notes (if any)
-- [ ] `docs/API.md` + `packages/contracts` updated together (if API changed)
+- [ ] Alembic migration has a working downgrade and forward/rollback notes (if any)
+- [ ] `docs/API.md` + regenerated `docs/openapi.json` updated together (if API changed)
 - [ ] Screenshots at 390 px (screens) and Figma frame link
 - [ ] Errors fixed in this milestone recorded in `docs/LESSONS_LEARNED.md` (IDs: )
 - [ ] Independent review recorded (A4, A5 only)

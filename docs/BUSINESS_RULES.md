@@ -1,7 +1,9 @@
 # Business rules
 
-Implemented once, in `packages/core`, as pure functions with unit tests. The API applies them;
-the UI only displays results (or a labelled preview). Open questions are marked `[Dxx]`.
+Authoritative implementation: pure Python functions in `backend/app/domain`, unit-tested with
+pytest. The staff app's labelled preview uses a TypeScript copy in `frontend/shared/preview`; both
+must pass the same golden cases in `tests/fixtures/rules/*.json`. The server value always wins.
+Open questions are marked `[Dxx]`.
 
 ## 1. Units and quantity input
 

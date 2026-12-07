@@ -16,10 +16,10 @@ until the agent has checked the PR and the developer has tested its preview buil
 
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
-1. **Staff app** (`apps/staff`): installable PWA for Android, iPhone and desktop. Catalog,
+1. **Staff app** (`frontend/staff`): installable PWA for Android, iPhone and desktop. Catalog,
    quotations, confirm, PDF, edit, approve, delivery weights (kg.gm), loading slip, bills from
    approved quotations, 15-day auto-delete, website enquiries, offline fallback. Includes admin.
-2. **Marketing website** (`apps/web`): products from the same catalog (no prices), company
+2. **Marketing website** (`frontend/web`): products from the same catalog (no prices), company
    story, steel guide, light Marwadi touch, request-a-quote form into the staff app.
 
 Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`).
@@ -49,28 +49,36 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 ## Non-negotiable rules (details in the files above)
 - Money in integer paise, weight in integer grams. No floats. Display `₹1,23,456.00`, `12.345 kg`.
 - The server is authoritative for totals, numbers, timestamps, status changes and permissions.
-- Business rules live in `packages/core` with unit tests; the API uses them.
+- Business rules live in `backend/app/domain` (Python, pytest); the staff app's labelled preview
+  copy in `frontend/shared/preview` must pass the same golden cases in `tests/fixtures/rules/`.
 - The browser never queries the database; it calls `/api/*`.
 - No images in quotations, loading slips or bills. Bills only from approved quotations, rendered
   from a frozen snapshot.
 - Open decision → build the safe default in `docs/00-decisions.md`; never guess.
-- API change → `docs/API.md` and `packages/contracts` in the same PR.
-- Stack change → new ADR first.
+- API change → `docs/API.md` and the regenerated `docs/openapi.json` in the same PR.
+- Stack (ADR 0005): React + TypeScript + Vite (PWA), FastAPI (Python 3.12+), PostgreSQL 16 +
+  SQLAlchemy + Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` and npm.
+  Stack change → new ADR first.
 - Times stored in UTC, shown in IST.
 - Synthetic data only in code, tests and fixtures.
 
 ## Commands
-Filled in by milestone P0. Expected:
+Confirmed by milestone P0 (fix here if the real scripts differ):
 
 ```bash
-pnpm install
-pnpm dev:staff            # http://localhost:3000
-pnpm dev:web              # http://localhost:3001
-pnpm lint && pnpm typecheck
-pnpm test                 # unit + contract
-pnpm db:start && pnpm db:reset
-pnpm test:integration
-pnpm test:e2e
+docker compose -f infra/docker-compose.yml up -d   # PostgreSQL 16, MinIO, API, worker
+cd backend
+uv sync
+uv run alembic upgrade head && uv run python scripts/seed.py
+uv run ruff check . && uv run ruff format --check . && uv run mypy app
+uv run pytest ../tests/unit ../tests/integration
+uv run python scripts/export_openapi.py --check      # docs/openapi.json up to date
+cd ../frontend
+npm ci
+npm run dev -w staff        # http://localhost:5173
+npm run dev -w web          # http://localhost:5174
+npm run lint && npm run typecheck && npm test   # ESLint, tsc, Vitest (incl. golden rule cases)
+npm run test:e2e            # Playwright (tests/e2e)
 ```
 
 ## Vocabulary

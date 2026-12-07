@@ -4,12 +4,14 @@ Format and rules: `tests/README.md`. All start as `Not run`.
 
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| P0-01 | — | manual | Fresh clone; `pnpm install --frozen-lockfile` | installs with no errors | Not run | |
-| P0-02 | — | manual | `pnpm lint && pnpm typecheck` | both exit 0 | Not run | |
-| P0-03 | — | unit | `pnpm test` with one sample test in `packages/core` | 1 passed | Not run | |
-| P0-04 | — | manual | `pnpm db:start && pnpm db:reset` | local Supabase up, empty schema applied | Not run | |
-| P0-05 | — | e2e | `pnpm test:e2e` with one smoke test per app | both apps load, title correct | Not run | |
-| P0-06 | — | manual | Open a PR | CI runs lint, typecheck, unit, e2e; all green | Not run | |
-| P0-07 | — | manual | Open the PR's preview URLs | staff app and website load over HTTPS | Not run | |
-| P0-08 | NFR-05 | manual | `git grep` for keys; check `.env.example` | no secret values committed; names only | Not run | |
-| P0-09 | — | manual | Commands section in `CLAUDE.md` | matches real scripts in `package.json` | Not run | |
+| P0-01 | — | manual | Fresh clone; `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL 16 and MinIO healthy | Not run | |
+| P0-02 | — | manual | `cd backend && uv sync --locked`; `cd frontend && npm ci` | both install with no errors | Not run | |
+| P0-03 | — | manual | `uv run ruff check . && uv run mypy app`; `npm run lint && npm run typecheck` | all exit 0 | Not run | |
+| P0-04 | — | int | `uv run pytest ../tests/integration -k smoke` | connects to `lakshmi_test`; main and test databases both exist | Not run | |
+| P0-05 | — | unit | `uv run pytest ../tests/unit` and `npm test` with one sample test each | 1 passed each | Not run | |
+| P0-06 | — | e2e | `npm run test:e2e` with one smoke test per front end | staff app and website load, title correct | Not run | |
+| P0-07 | — | int | GET `http://localhost:8000/api/health` | 200 `{ok:true}` | Not run | |
+| P0-08 | — | manual | Open a PR | CI runs ruff, mypy, pytest, ESLint, tsc, Vitest, Playwright; all green | Not run | |
+| P0-09 | — | manual | Open the PR's preview URLs | staff app and website load over HTTPS | Not run | |
+| P0-10 | NFR-05 | manual | `git grep` for keys; check `.env.example` | no secret values committed; names only | Not run | |
+| P0-11 | — | manual | Commands section in `CLAUDE.md` | matches the real scripts | Not run | |

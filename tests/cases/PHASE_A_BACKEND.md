@@ -1,13 +1,15 @@
 # Test cases: Phase A (backend)
 
 Format and rules: `tests/README.md`. Money in paise, weight in grams. All start as `Not run`.
-Seed users: `owner@test`, `sales@test`, `office@test`, `accountant@test`.
+Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
+`accountant@example.test`. Integration tests run against Docker PostgreSQL (`lakshmi_test`) and MinIO.
 
 ## A0 Contract and mocks
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| A0-01 | — | unit | Validate every MSW mock response against its `packages/contracts` schema | all valid | Not run | |
-| A0-02 | — | unit | Every endpoint in `docs/API.md` has a schema and a mock | table and contracts match (script check) | Not run | |
+| A0-01 | — | int | With `MOCK_API=true`, call every endpoint; validate each response against `docs/openapi.json` | all valid | Not run | |
+| A0-02 | — | unit | Every endpoint in `docs/API.md` exists in `docs/openapi.json`; `export_openapi.py --check` | match; schema up to date | Not run | |
+| A0-04 | — | unit | Golden rule cases in `tests/fixtures/rules/*.json` load and validate | valid JSON, exact paise/grams | Not run | |
 | A0-03 | — | unit | Mock error responses | all match `{error:{code,message,details}}` | Not run | |
 
 ## A1 Skeleton
@@ -15,25 +17,29 @@ Seed users: `owner@test`, `sales@test`, `office@test`, `accountant@test`.
 |---|---|---|---|---|---|---|
 | A1-01 | — | int | GET `/api/health` | 200 `{ok:true,time}`; no DB query | Not run | |
 | A1-02 | — | int | Migrate up, down, up on local DB | all succeed; schema identical | Not run | |
-| A1-03 | NFR-05 | int | Query any table with the anon key via Supabase REST | no rows / permission denied | Not run | |
+| A1-03 | NFR-05 | manual | Check `infra/docker-compose.yml` and staging firewall | PostgreSQL and MinIO admin ports not exposed publicly | Not run | |
+| A1-04 | — | int | Tests started with a `DATABASE_URL` not ending in `_test` | refuse to run | Not run | |
 
 ## A2 Auth, roles, users
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| A2-01 | FR-01 | int | GET `/api/me` without token | 401 `unauthenticated` | Not run | |
+| A2-01 | FR-01 | int | GET `/api/me` without session cookie | 401 `unauthenticated` | Not run | |
+| A2-07 | FR-01 | int | POST login wrong password 5 times, then right password | 401 ×5 (same message as unknown email), then 423 `account_locked` | Not run | |
+| A2-08 | FR-01 | int | State-changing request without `X-CSRF-Token` | 403 `csrf_failed` | Not run | |
+| A2-09 | FR-01 | int | Login | cookie HTTP-only, Secure, SameSite=Lax; DB stores only token hashes; password stored as Argon2 | Not run | |
 | A2-02 | FR-01 | int | GET `/api/me` as sales | 200, role `sales`, permission list per SECURITY.md | Not run | |
 | A2-03 | FR-02 | int | POST `/api/users` as sales | 403 `forbidden_role`, `details.permission = users.manage` | Not run | |
 | A2-04 | FR-02 | int | Owner deactivates sales; sales calls `/api/me` | 401 | Not run | |
 | A2-05 | FR-02 | int | Owner deactivates the only owner (self) | 409, refused | Not run | |
-| A2-06 | — | unit | Permission matrix in `packages/core` vs SECURITY.md table | identical for all 4 roles | Not run | |
+| A2-06 | — | unit | Permission matrix in `backend/app/domain/permissions.py` vs SECURITY.md table | identical for all 4 roles | Not run | |
 
 ## A3 Catalog
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
 | A3-01 | FR-10 | int | Office creates category + product with variant | 201; listed in `/api/products?category=` | Not run | |
 | A3-02 | FR-10 | int | Sales creates a product | 403 | Not run | |
-| A3-03 | FR-11 | int | Request upload URL, upload JPEG, attach | image listed with storage path | Not run | |
-| A3-04 | FR-14 | int | Public catalog function for website | only published items; no `rate` fields at all | Not run | |
+| A3-03 | FR-11 | int | Upload a 4000 px JPEG to a product | stored in MinIO resized to max 1600 px; image listed with its key | Not run | |
+| A3-04 | FR-14 | int | GET `/api/public/catalog` | only published items; no `rate` fields at all | Not run | |
 | A3-05 | FR-13 | int | Search `q=1.5` | variants with 1.5" returned | Not run | |
 | A3-06 | — | int | Seed | categories match `PRODUCT_CATALOG.md` | Not run | |
 
@@ -83,8 +89,9 @@ Seed users: `owner@test`, `sales@test`, `office@test`, `accountant@test`.
 ## A6 Jobs, dashboard, settings
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| A6-01 | FR-85 | int | Seed drafts 16 d and 14 d old, confirmed 16 d, cancelled 16 d; run purge | 16-day draft, confirmed, cancelled deleted; 14-day kept; `job_runs` count 3 | Not run | |
+| A6-01 | FR-85 | int | Seed drafts 16 d and 14 d old, confirmed 16 d, cancelled 16 d; run the `purge_unapproved_quotations` task | 16-day draft, confirmed, cancelled deleted; 14-day kept; `job_runs` count 3 | Not run | |
 | A6-02 | FR-86 | int | Approved 30 d, delivered 30 d, cancelled-bill quotation 30 d; run purge | none deleted | Not run | |
+| A6-06 | FR-85 | int | Run the purge task twice | second run deletes 0; no error | Not run | |
 | A6-03 | FR-87 | unit | `daysUntilExpiry` at 12, 13, 15, 16 days | 3, 2, 0, expired | Not run | |
 | A6-04 | — | int | GET `/api/dashboard` | counts match seed | Not run | |
 | A6-05 | — | int | PATCH settings as sales | 403; as owner → saved | Not run | |
@@ -92,10 +99,10 @@ Seed users: `owner@test`, `sales@test`, `office@test`, `accountant@test`.
 ## A7 Enquiries, push, exports
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| A7-01 | FR-105 | int | POST `/api/enquiry` with valid mocked Turnstile | 201; enquiry `new` | Not run | |
+| A7-01 | FR-105 | int | POST `/api/public/enquiries` with valid mocked Turnstile | 201; enquiry `new` | Not run | |
 | A7-02 | FR-105 | int | No/invalid Turnstile token | 400 | Not run | |
 | A7-03 | FR-105 | int | 6 posts from one IP within an hour | 6th → 429 `rate_limited` | Not run | |
-| A7-04 | FR-92 | int | New enquiry with mocked push service | push sent to owner and office subscriptions only | Not run | |
+| A7-04 | FR-92 | int | New enquiry, run `notify_new_enquiry` with mocked push service | push sent to owner and office subscriptions only | Not run | |
 | A7-05 | FR-91 | int | Convert enquiry | draft quotation with name/phone/town; enquiry `converted` and linked | Not run | |
 | A7-06 | NFR-06 | int | CSV export as accountant | rupees with 2 decimals, approved/delivered only | Not run | |
 
