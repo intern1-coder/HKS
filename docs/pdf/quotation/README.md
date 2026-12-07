@@ -23,7 +23,7 @@ developer supplies the item list (D38).
 | Rule | `#D8D8DA` | thin lines under the customer block, table and above the footer |
 | Text | charcoal on white; white on charcoal | |
 | Body font | **Carlito** (open font, same widths as Calibri), regular and bold | all text except below |
-| Serif font | **Tinos** (open font, same widths as Times New Roman) | tagline in the name box, "Terms & Conditions" heading |
+| Serif font | **Tinos** (open font, same widths as Times New Roman) | "Terms & Conditions" heading |
 
 Margins about 15 mm left and right, 8 mm top. Fonts are bundled with the template, never taken
 from the server, so output is identical everywhere. Carlito contains the ₹ sign.
@@ -31,8 +31,10 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
 ## Layout, top to bottom
 
 1. **Header** (every page)
-   - Left: charcoal box (about 56 × 25 mm) with the company name in white bold, a thin white
-     line, and the tagline "Stainless Steel and HPL Sheets" in Tinos.
+   - Left: charcoal box (about 56 × 25 mm) with only the company name "Lakshmi Enterprises" in
+     white bold, centred. No tagline: the template's "Stainless Steel and HPL Sheets" line and the
+     thin line above it are removed and that phrase appears nowhere on the PDF (developer,
+     2026-12-07).
    - Right: the word "QUOTATION" in large bold charcoal (about 27 pt).
 2. **Customer block** (every page)
    - Left: label "QUOTATION TO", customer name (16 pt bold), "Phone: …", "Town/City: …".
@@ -71,7 +73,7 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
 
 | On the PDF | Source |
 |---|---|
-| Company name, tagline, office contact, phone, address, email, note, terms | `settings` (editable by the owner) |
+| Company name, office contact, phone, address, email, note, terms | `settings` (editable by the owner) |
 | Quotation No, Quotation Date | `quotations.number`, `quoted_at` (server time, shown in IST) |
 | Customer name, phone, town | the quotation's customer |
 | Quoted by | the salesperson's `full_name` |

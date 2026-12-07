@@ -12,7 +12,7 @@ come only from the frozen bill snapshot and never change after issue.
 The full layout, colours, fonts and field sources are in `docs/pdf/quotation/README.md`,
 next to the two template PDFs. Summary:
 
-- Header on every page: charcoal name box with tagline; "QUOTATION" on the right.
+- Header on every page: charcoal box with the company name only (no tagline); "QUOTATION" on the right.
 - Customer block (name, phone, town) with Quotation No and Quotation Date; "Quoted by" strip with
   the salesperson and office contact.
 - Table: `#`, Item description, Size / length, Unit, Qty, Rate (₹), Amount (₹); header repeats
