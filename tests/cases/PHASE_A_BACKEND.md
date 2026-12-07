@@ -67,7 +67,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-18 | FR-113 | int | PUT with stale version | 409 `version_conflict`, `details.server` present | Not run | |
 | A4-19 | FR-112 | int | Same PUT (same id, same version) sent 3 times | one quotation, one number | Not run | |
 | A4-20 | FR-80 | int | List with status, date, salesperson, town filters and `q` by phone/number | correct subsets, paginated | Not run | |
-| A4-21 | FR-61 | int | GET `/api/deliveries` | only approved, oldest approval first | Not run | |
+| A4-21 | FR-61 | int | GET approved quotation; GET confirmed one | approved: `can_make_bill: true`; confirmed: false; no `/deliveries` endpoint exists (404) | Not run | |
 | A4-22 | FR-42 | int | Quotation payload | has no image fields | Not run | |
 | A4-23 | — | int | Accountant PUT quotation | 403 | Not run | |
 | A4-24 | FR-24 | int | Quotation, customer, settings and bill snapshot payloads | no GST, GSTIN, HSN or tax-percentage fields (D11, D12) | Not run | |
@@ -82,21 +82,22 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; unit `kg`; no count of lengths (D37) | Not run | |
 | A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s on the staging server | Not run | |
 
-## A5 Delivery and bills
+## A5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| A5-01 | FR-63 | int | PUT weights 180250 g on pipe line | amount 4416125; totals recomputed; event `weights_entered` | Not run | |
-| A5-02 | FR-64 | int | Deliver with an unweighed per-kg line | 409 `weights_missing`, `details.item_ids` | Not run | |
-| A5-03 | FR-64 | int | Deliver after weighing | delivered, `delivered_at` server time | Not run | |
-| A5-04 | FR-70 | int | Bill on draft / confirmed | 409 `invalid_transition` | Not run | |
-| A5-05 | FR-71 | int | Bill without `checked:true` | 409 `not_checked` | Not run | |
-| A5-06 | FR-72 | int | Bill with unweighed pipe line | 409 `weights_missing` | Not run | |
-| A5-07 | FR-73 | int | Bill valid | number `LE/INV/2026/001` (D13), snapshot equals quotation, `issued_at` server time | Not run | |
-| A5-08 | FR-73 | int | Second bill on same quotation | 409 `bill_exists` | Not run | |
-| A5-09 | FR-74 | int | Edit quotation with issued bill | 409 `quotation_locked` | Not run | |
-| A5-10 | FR-74 | int | Sales cancels bill | 403; owner with reason → cancelled, quotation editable | Not run | |
-| A5-11 | FR-73 | int | Change product name after billing | bill snapshot unchanged | Not run | |
-| A5-12 | FR-73 | int | Bill with stale version | 409 `version_conflict` | Not run | |
+| A5-01 | FR-70 | int | Make bill on an approved quotation | bill `draft`, number null, lines copied exactly (paise, grams), `quotation_id` set | Not run | |
+| A5-02 | FR-71 | int | In the draft: remove a line, add a line, change a quantity and a rate | draft totals recomputed by the server; quotation lines, totals and `version` unchanged | Not run | |
+| A5-03 | FR-72 | int | PUT `actual_grams` 180250 on a pipe line at ₹245.00/kg | amount 4416125 paise; event `weights_entered` | Not run | |
+| A5-04 | FR-70 | int | Make bill on draft / confirmed quotation | 409 `invalid_transition` | Not run | |
+| A5-05 | FR-71 | int | Issue without `checked:true` | 409 `not_checked` | Not run | |
+| A5-06 | FR-72 | int | Issue with an unweighed pipe line | 409 `weights_missing`, `details.item_ids` | Not run | |
+| A5-07 | FR-73 | int | Issue a valid draft | number `LE/INV/2026/001` (D13), snapshot equals the draft lines, `issued_at` server time; quotation `billed`, `billed_at` set | Not run | |
+| A5-08 | FR-70 | int | Make bill again on a quotation with a draft or issued bill | 409 `bill_exists` | Not run | |
+| A5-09 | FR-74 | int | Edit a quotation that has a bill draft; one with an issued bill | 409 `quotation_locked` both | Not run | |
+| A5-10 | FR-74 | int | Sales cancels an issued bill; owner cancels with reason | 403; owner: bill `cancelled`, quotation back to `approved`, Make bill allowed again | Not run | |
+| A5-11 | FR-73 | int | Change product name after issue | bill snapshot unchanged | Not run | |
+| A5-12 | FR-73 | int | Issue with stale version | 409 `version_conflict` | Not run | |
+| A5-14 | FR-71 | int | PUT an issued bill; DELETE an issued bill; DELETE a draft as its creator | 409 `invalid_transition` twice; draft deleted, quotation stays approved | Not run | |
 | A5-13 | FR-75 | int | Issue a bill; GET `/bills/{id}/pdf` twice; then edit a product name | PDF stored at `pdf_key`; both downloads byte-identical; still identical after the product edit | Not run | |
 | A5-15 | FR-75 | int | Render fixture `tests/fixtures/pdf/bill-6-lines.json` (one-page invoice data) | 1 page; text in order: Lakshmi Enterprises, address, phone, LE monogram, Billed To, customer, Invoice No. `LE/INV/2026/001`, Invoice Date `07 December 2026`, 6 rows, Subtotal and Total `₹ 63,765.00`, "Rupees Sixty-Three Thousand Seven Hundred Sixty-Five Only", Thank You!, contact row; no "Stainless Steel and HPL Sheets" | Not run | |
 | A5-16 | FR-75 | int | Render `bill-24-lines.json` (two-page invoice data) | 2 pages; rows 01–18 then 19–24; header, billed-to block, table header, INVOICE side title and contact row on both pages; totals, words and Thank You! only on page 2; Total `₹ 1,31,275.00` (Indian grouping); words "Rupees One Lakh Thirty-One Thousand Two Hundred Seventy-Five Only"; "Page 1 of 2" | Not run | |
@@ -104,19 +105,19 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-18 | FR-75 | int | Text and images of every bill PDF | no "GST", "GSTIN", "HSN", "CGST", "SGST", "IGST" or tax %; `pdfimages` lists 0 images | Not run | |
 | A5-19 | FR-74 | int | Cancel a bill, download its PDF | same layout with a light-grey "CANCELLED" watermark; the original stored file is kept | Not run | |
 | A5-20 | NFR-08 | unit | Amount in words for 0.50, 1,00,000.00, 12,34,567.89 and 1,00,00,000.00 rupees | "Rupees Zero and Fifty Paise Only"; "Rupees One Lakh Only"; "Rupees Twelve Lakh Thirty-Four Thousand Five Hundred Sixty-Seven and Eighty-Nine Paise Only"; "Rupees One Crore Only" | Not run | |
-| A5-21 | FR-76 | int | PUT `kind: direct` as sales; as accountant | sales: created, number null, status draft; accountant: 403 | Not run | |
-| A5-22 | FR-76 | int | Confirm or approve a direct sale | 409 `invalid_transition` | Not run | |
-| A5-23 | FR-77 | int | Bill a direct sale with an unweighed pipe line; without `checked` | 409 `weights_missing`; 409 `not_checked` | Not run | |
-| A5-24 | FR-77/79 | int | Bill a weighed, checked direct sale | bill `LE/INV/…` from the same series as quotation bills; snapshot has no quotation number; status `delivered` with bill time (D48) | Not run | |
-| A5-25 | FR-78 | int | GET `/quotations`; GET `/bills?source=direct`; purge after 16 days | direct sale absent from quotations list; listed under direct bills; unbilled direct draft deleted, billed one kept | Not run | |
+| A5-21 | FR-76 | int | PUT `/bills/{new id}` without quotation as sales; as accountant | sales: direct bill draft, no quotation; accountant: 403 | Not run | |
+| A5-22 | FR-76 | int | Direct draft: confirm/approve endpoints do not apply; GET `/quotations` | no quotation row created; not listed in quotations | Not run | |
+| A5-23 | FR-77 | int | Issue a direct draft with an unweighed pipe line; without `checked` | 409 `weights_missing`; 409 `not_checked` | Not run | |
+| A5-24 | FR-77/79 | int | Issue a weighed, checked direct draft | number from the same `LE/INV` series as quotation bills; snapshot has no quotation number; nothing left to deliver | Not run | |
+| A5-25 | FR-78 | int | GET `/bills?source=direct`; `?status=draft` | direct bills only; drafts only | Not run | |
 | A5-26 | FR-75 | int | Text of a bill PDF from a quotation and of a direct bill PDF | "Quotation No. LE/QTN/…" under Invoice Date on the first; no Quotation No. line on the direct bill; contact row on every page, Thank You! only on the last (D45) | Not run | |
-| A5-14 | FR-62 | int | GET `/quotations/{id}/loading-slip.pdf` for approved; for confirmed | approved: no prices or amounts, 0 images; confirmed: 409 `pdf_not_available` | Not run | |
 
 ## A6 Jobs, dashboard, settings
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
 | A6-01 | FR-85 | int | Seed drafts 16 d and 14 d old, confirmed 16 d, cancelled 16 d; run the `purge_unapproved_quotations` task | 16-day draft, confirmed, cancelled deleted; 14-day kept; `job_runs` count 3 | Not run | |
-| A6-02 | FR-86 | int | Approved 30 d, delivered 30 d, cancelled-bill quotation 30 d; run purge | none deleted | Not run | |
+| A6-02 | FR-86 | int | Approved 30 d, billed 30 d, quotation with a cancelled bill 30 d; run purge | none deleted | Not run | |
+| A6-07 | FR-78 | int | Bill draft 16 d old (from a quotation) and direct bill draft 16 d old; issued bill 30 d; run purge | both drafts deleted, quotation stays approved; issued bill kept | Not run | |
 | A6-06 | FR-85 | int | Run the purge task twice | second run deletes 0; no error | Not run | |
 | A6-03 | FR-87 | unit | `daysUntilExpiry` at 12, 13, 15, 16 days | 3, 2, 0, expired | Not run | |
 | A6-04 | — | int | GET `/api/dashboard` | counts match seed | Not run | |
@@ -130,7 +131,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A7-03 | FR-105 | int | 6 posts from one IP within an hour | 6th → 429 `rate_limited` | Not run | |
 | A7-04 | FR-92 | int | New enquiry, run `notify_new_enquiry` with mocked push service | push sent to owner and office subscriptions only | Not run | |
 | A7-05 | FR-91 | int | Convert enquiry | draft quotation with name/phone/town; enquiry `converted` and linked | Not run | |
-| A7-06 | NFR-06 | int | CSV export as accountant | rupees with 2 decimals, approved/delivered only | Not run | |
+| A7-06 | NFR-06 | int | CSV export as accountant | rupees with 2 decimals, approved/billed quotations and issued bills only | Not run | |
 
 ## A8 Sync hardening
 | ID | FR | Type | Steps | Expected | Result | Evidence |

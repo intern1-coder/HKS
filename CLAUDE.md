@@ -18,8 +18,8 @@ the agent has checked the branch and the developer has tested its preview build.
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
 1. **Staff app** (`frontend/staff`): installable PWA for Android, iPhone and desktop. Catalog,
-   quotations, confirm, PDF, edit, approve, delivery weights (kg.gm), loading slip, bills from
-   approved quotations, 15-day auto-delete, website enquiries, offline fallback. Includes admin.
+   quotations, confirm, PDF, edit, approve, editable bill drafts with kg.gm weights, bills from
+   approved quotations or direct, 15-day auto-delete, website enquiries, offline fallback. Includes admin.
 2. **Marketing website** (`frontend/web`): products from the same catalog (no prices), company
    story, steel guide, light Marwadi touch, request-a-quote form into the staff app.
 
@@ -53,8 +53,8 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 - Business rules live in `backend/app/domain` (Python, pytest); the staff app's labelled preview
   copy in `frontend/shared/preview` must pass the same golden cases in `tests/fixtures/rules/`.
 - The browser never queries the database; it calls `/api/*`.
-- No images in quotations, loading slips or bills. Bills only from approved quotations, rendered
-  from a frozen snapshot.
+- No images in quotations or bills. Bills only from approved quotations or as direct bills,
+  edited as drafts, then issued and rendered from a frozen snapshot.
 - Open decision → build the safe default in `docs/00-decisions.md`; never guess.
 - API change → `docs/API.md` and the regenerated `docs/openapi.json` on the same branch.
 - Stack (ADR 0005): React + TypeScript + Vite (PWA), FastAPI (Python 3.12+), PostgreSQL 16 +
@@ -83,9 +83,10 @@ npm run test:e2e            # Playwright (tests/e2e)
 ```
 
 ## Vocabulary
-- **Quotation**: statuses `draft`, `confirmed`, `approved`, `delivered`, `cancelled`.
-- **Bill**: issued from an approved quotation after the items-checked step; own number series;
-  never edited, only cancelled and reissued.
+- **Quotation**: statuses `draft`, `confirmed`, `approved`, `billed`, `cancelled`.
+- **Bill**: a draft made from an approved quotation (Make bill) or direct (New bill), edited to
+  match the items taken, then issued after the items-checked step; own number series; an issued
+  bill is never edited, only cancelled and reissued.
 - **Enquiry**: quotation request from the website.
 - **Length**: pipe or rod length sold as 12 ft or 20 ft. **kg.gm**: weight like `12.345 kg`.
 - **Milestone**: P0 (foundations), A0–A8 (backend), B1–B7 (staff app), C1–C6 (website).

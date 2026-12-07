@@ -39,4 +39,3 @@ bill file); paid API (monthly cost and customer data leaves our servers).
   The staff app keeps each downloaded PDF on the device so it can be shared again offline.
 - Quotation PDFs are rendered on demand from current data (quotations can be edited).
   Bill PDFs are rendered once from the frozen snapshot at issue and stored in S3 (`pdf_key`).
-- Loading slips use the same template style without prices.

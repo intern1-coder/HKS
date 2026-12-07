@@ -117,7 +117,7 @@ too weak. The server cannot see a phone's signal, so the device measures it:
 | View recent quotations (last 50 opened + last 7 days) | Yes (IndexedDB) |
 | Create a quotation / edit a draft | Yes, provisional number, synced later |
 | Confirmation screen, marked "Provisional"; no new PDF offline (earlier PDFs re-shareable) | Yes |
-| Confirm, approve, weights, deliver, bill, edit confirmed/approved | No (need server time and number) |
+| Confirm, approve, bills (drafts, weights, issue), edit confirmed/approved | No (need server time and number) |
 
 Sync: client-generated UUIDs make saves idempotent; each quotation has a `version`; a stale
 version returns `409 version_conflict` and the app shows both versions for the user to choose.

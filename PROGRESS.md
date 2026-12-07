@@ -34,7 +34,12 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
   closed. Bill numbers follow the template, `LE/INV/2026/001` (D13 updated). Header shows only
   "Lakshmi Enterprises" on quotations and bills (D43). Answers: contact row on every page,
   Thank You! on the last (D45); quotation number under Invoice Date (D46). New requirement:
-  direct bill for walk-in customers (D47, FR-76–FR-79); open D48 (finished at issue). Cases A5-15–A5-20; B5-12 unblocked.
+  direct bill for walk-in customers (D47, FR-76–FR-79).
+- Flow change: no delivery to-do, no `delivered` status, no loading slip (D48). Approved
+  quotations go to billing: Make bill copies the lines into an editable bill draft (add, remove,
+  change items, weights, rates; quotation unchanged, D49), then confirmation and issue; quotation
+  becomes `billed`. New `bill_items`, `bill_events`; bill drafts purged after 15 days. Bill and
+  B5 cases rewritten; FR-62–64 removed. Cases A5-15–A5-20; B5-12 unblocked.
 
 ### Commands and results
 | Command | Result |
@@ -43,7 +48,7 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 | Sum of template amounts | quotations 63,765.00 and 1,18,695.00; invoices 63,765.00 and 1,31,275.00; all match |
 
 ### Blockers / next step
-- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles), D48 (direct sale finished at bill issue).
+- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles).
 - Next: P0 on branch `chore/p0-foundations`.
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)

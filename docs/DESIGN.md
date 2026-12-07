@@ -26,7 +26,7 @@ Lakshmi Enterprises (Figma)
 ├── 10 Staff app       screens S1-S20, mobile + desktop
 ├── 11 Staff flows     prototypes
 ├── 20 Website         pages, mobile + desktop
-├── 30 Print           quotation PDF, loading slip (A4)
+├── 30 Print           quotation and bill PDFs (A4)
 └── 99 Archive / explorations
 ```
 
@@ -41,7 +41,7 @@ Frame names match screen IDs (`S7 Quotation editor`, `W1 Home`) so code, docs an
   display face for website headings only.
 - **Motifs (website only)**: thin bandhani dot or leheriya wave pattern as dividers/backgrounds,
   used sparingly.
-- **Status colours**: draft grey, confirmed blue, approved green, delivered teal, cancelled red,
+- **Status colours**: draft grey, confirmed blue, approved green, billed teal, cancelled red,
   expiring amber.
 
 Export Figma Variables to `frontend/shared/tokens.json` (Tokens Studio or a small script) and

@@ -16,10 +16,11 @@ Use the branch **preview URL** from Vercel. Devices: one Android phone (Chrome) 
 | B4 | Print the PDF (share sheet → print, or desktop) on A4 | ☐ | ☐ | |
 | B4 | Edit next day: add and remove a line; confirmed → draft; re-confirm | ☐ | ☐ | |
 | B4 | Approve: approval time shown; both dates on detail and PDF | ☐ | ☐ | |
-| B5 | Enter weight `180.250` for the pipe; total updates; "Estimate" disappears | ☐ | ☐ | |
-| B5 | Loading slip PDF: big text, no prices, tick boxes; loading staff can read it | ☐ | ☐ | |
+| B5 | Make bill, then enter weight `180.250` for the pipe in the bill draft; total updates | ☐ | ☐ | |
+| B5 | In the bill draft, remove a line and add an extra item; the quotation is unchanged | ☐ | ☐ | |
+| B5 | Walk-in: New bill from Home, weigh, tick, issue; PDF has no quotation number | ☐ | ☐ | |
 | B5 | Bill confirmation: tick required; bill PDF has bill no., weights, no images; quotation now locked | ☐ | ☐ | |
-| B5 | Owner cancels bill with reason; quotation editable again | ☐ | ☐ | |
+| B5 | Owner cancels bill with reason; quotation back to approved | ☐ | ☐ | |
 | A6 | Next morning: a 16-day-old seeded draft is gone, approved ones remain | ☐ (dashboard) | | |
 | B6 | Push notification arrives for a new enquiry (iPhone: installed app only) | ☐ | ☐ | |
 | B6 | Convert enquiry → draft quotation with customer filled | ☐ | ☐ | |

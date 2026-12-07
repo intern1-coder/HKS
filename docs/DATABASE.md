@@ -54,37 +54,48 @@ last_seen_at, user_agent`. Deleting a session signs that device out.
 | Column | Notes |
 |---|---|
 | id | uuid, may be generated on the device |
-| kind | `quotation` (default) or `direct` (direct sale for a direct bill, D47) |
-| number | unique; `LE/QTN/2026/001` (D36); null while never synced, and always null for `direct` |
+| number | unique; `LE/QTN/2026/001` (D36); null only while never synced |
 | revision | int, +1 per edit after approval |
 | version | int, +1 per save; optimistic concurrency |
 | customer_id, customer_name, customer_phone, customer_town | snapshot |
-| status | `draft`,`confirmed`,`approved`,`delivered`,`cancelled` |
+| status | `draft`,`confirmed`,`approved`,`billed`,`cancelled` |
 | salesperson_id | → users |
 | subtotal_paise, discount_paise, round_off_paise, total_paise | written by the API from `backend/app/domain` |
 | has_estimates | bool |
 | notes, internal_notes | notes printed; internal never printed |
 | enquiry_id | → enquiries |
-| quoted_at, confirmed_at, approved_at, delivered_at, cancelled_at | server time |
-| approved_by, delivered_by | → users |
+| quoted_at, confirmed_at, approved_at, billed_at, cancelled_at | server time |
+| approved_by | → users |
 | client_created_at | device time for offline-created drafts (display only) |
 
 Check constraints: `total_paise = subtotal_paise - discount_paise + round_off_paise`;
-`approved_at is not null` when status in (`approved`,`delivered`).
+`approved_at is not null` when status in (`approved`,`billed`).
 
 **quotation_items**: `id, quotation_id, position, product_id null, variant_id null, description,
 unit, quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
-pricing_basis, rate_paise, estimated_grams, actual_grams, amount_paise, is_estimate, is_loaded, note`.
+pricing_basis, rate_paise, estimated_grams, amount_paise, is_estimate, note` (actual weights live
+on bill lines, D49).
 
 **quotation_events** (insert-only: a trigger refuses UPDATE; rows go only with their quotation): `id,
 quotation_id, actor_id, type` (`created`,`edited`,`confirmed`,`approved`,`revised`,
-`weights_entered`,`billed`,`bill_cancelled`,`delivered`,`cancelled`,`pdf_generated`),
+`billed`,`bill_cancelled`,`cancelled`,`pdf_generated`),
 `payload jsonb, created_at`.
 
-**bills**: `id, quotation_id, number unique, status` (`issued`,`cancelled`), `snapshot jsonb, pdf_key` (S3 key of the stored PDF),
-`total_paise, checked_confirmed bool (must be true), issued_at, issued_by, cancelled_at,
-cancelled_by, cancel_reason`. Partial unique index: one `issued` bill per quotation. A quotation
-with any bill is excluded from the purge.
+**bills**: `id, quotation_id null` (null for a direct bill, D47), `number unique null` (set at
+issue), `status` (`draft`,`issued`,`cancelled`), `version, customer_id, customer_name,
+customer_phone, customer_town, subtotal_paise, discount_paise, round_off_paise, total_paise,
+created_by, created_at, checked_confirmed bool, issued_at, issued_by, snapshot jsonb` (frozen at
+issue), `pdf_key` (S3 key of the stored PDF), `cancelled_at, cancelled_by, cancel_reason`. Partial
+unique index: one `draft` or `issued` bill per quotation. A quotation with any bill is excluded
+from the purge; bill drafts older than 15 days are purged.
+
+**bill_items**: `id, bill_id, position, product_id null, variant_id null, description, unit,
+quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
+pricing_basis, rate_paise, actual_grams, amount_paise, note`. Copied from the quotation's lines
+by "Make bill", then freely edited until issue (D49).
+
+**bill_events** (insert-only): `id, bill_id, actor_id, type` (`created`,`edited`,`weights_entered`,
+`issued`,`cancelled`,`discarded`), `payload jsonb, created_at`.
 
 **counters**: `series` (`quotation`,`bill`), `period` (calendar year such as `2026` for quotations, D36; also the calendar year for bills, D13), `next_value`; row-locked on allocation.
 
@@ -104,7 +115,7 @@ auto-delete days (15), logo path.
 | Task | Schedule (IST) | What |
 |---|---|---|
 | `purge_unapproved_quotations` | periodic, daily 02:00 | delete per `BUSINESS_RULES.md` §7 in one transaction; write a `job_runs` row |
-| `weekly_export` | periodic, Sunday 03:00 | CSV of approved/delivered quotations and bills to the private S3 bucket |
+| `weekly_export` | periodic, Sunday 03:00 | CSV of approved/billed quotations and issued bills to the private S3 bucket |
 | `notify_new_enquiry` | on enquiry insert | Web Push to owner and office subscriptions |
 | `rebuild_website` | on catalog publish change (debounced) | trigger the website's pre-render build hook (D32) |
 

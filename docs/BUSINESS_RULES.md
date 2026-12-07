@@ -42,9 +42,10 @@ Quotation totals:
 ## 3. Quotation statuses
 
 ```
- draft ──confirm──▶ confirmed ──approve──▶ approved ──deliver──▶ delivered
-   ▲                  │  │                    │
-   └──── any edit ────┘  └─cancel─▶ cancelled ◀── cancel (owner only, no issued bill)
+ draft ──confirm──▶ confirmed ──approve──▶ approved ──bill issued──▶ billed
+   ▲                  │  │                    │  ▲                     │
+   └──── any edit ────┘  └─cancel─▶ cancelled ◀┘  └──── bill cancelled ─┘
+                                (owner, no bill)
 ```
 
 | From → To | Who | Conditions | Server stamps |
@@ -53,20 +54,22 @@ Quotation totals:
 | draft → confirmed | sales, office, owner | ≥ 1 line, all lines have qty and rate | `confirmed_at` |
 | confirmed → draft | automatic | any edit | — |
 | confirmed → approved | sales, office, owner [D35] | customer accepted (tick) | `approved_at`, `approved_by` |
-| approved → delivered | sales, office, owner | all per-kg lines weighed | `delivered_at` |
+| approved → billed | automatic | its bill is issued | `billed_at` |
+| billed → approved | automatic | its bill is cancelled (owner) | — |
 | draft/confirmed → cancelled | sales, office, owner | — | `cancelled_at` |
-| approved → cancelled | owner | no issued bill | `cancelled_at` |
+| approved → cancelled | owner | no bill draft or issued bill | `cancelled_at` |
 
 Timestamps always come from the server clock; the client never sends them.
 
-What staff see along the way [D35]: `confirmed` (PDF given, 15-day clock running) → `approved`
-(green tick; listed in Delivery to-do for packing and loading) → weights entered → bill issued
-(bill number shown) → `delivered`. "Ready for delivery" and "billed" are views of an approved
-quotation (in the to-do list, has a bill), not extra statuses.
+What staff see [D35, D48, D49]: `confirmed` (PDF given, 15-day clock running) → `approved` (green
+tick; customer is back) → staff take out the items and make the bill draft from the quotation,
+changing lines to match what is taken → bill issued → `billed`. There is no delivery list and no
+`delivered` status.
 
 ## 4. Editing
 
-- Allowed while there is no **issued bill** (`quotation_locked` otherwise).
+- Allowed while the quotation has no bill draft or issued bill (`quotation_locked` otherwise).
+  Changes made at billing time go into the bill draft, never back into the quotation [D49].
 - Editing `confirmed` → back to `draft`.
 - Editing `approved` → stays approved, `revision + 1`, event `revised` [D15].
 - Every save sends the `version` it started from; a mismatch → `409 version_conflict`.
@@ -74,17 +77,21 @@ quotation (in the to-do list, has a bill), not extra statuses.
 
 ## 5. Bills
 
-- `canGenerateBill`: (kind `quotation` with status `approved`, or kind `direct` with status
-  `draft`), no issued bill, every per-kg line has actual weight, request has `checked = true` and
-  the current `version`.
-- **Direct sale** (kind `direct`, D47): created by "New bill"; no quotation number; never
-  confirmed or approved; weights entered on the same screen; on bill issue its status becomes
-  `delivered` with the bill time (D48). Bill snapshot has no quotation number.
+- **Bill draft**: made by "Make bill" on an approved quotation (copy of its lines, linked by
+  `quotation_id`) or by "New bill" (direct, no quotation, D47). One bill draft or issued bill per
+  quotation at a time (`bill_exists`). The draft has its own lines: add, remove, change items,
+  quantities, rates and actual weights freely; totals use the same rules as §2 with actual
+  weights only [D49].
+- `canIssueBill`: bill status `draft`, ≥ 1 line, every per-kg line has an actual weight, request
+  has `checked = true` and the current `version`.
+- On issue: number allocated, snapshot frozen, PDF stored; a linked quotation becomes `billed`.
 - Bill number: own series `LE/INV/<YYYY>/<NNN>` [D13], allocated inside the transaction.
 - The bill stores a frozen **snapshot** (customer, lines, weights, totals, settings text). Its PDF
   is rendered only from the snapshot.
-- An issued bill makes the quotation read-only. Owner cancels with a reason → bill `cancelled`
-  (kept), quotation editable again; a new bill gets a new number.
+- Owner cancels an issued bill with a reason → bill `cancelled` (kept); a linked quotation goes
+  back to `approved` and can be billed again; the new bill gets a new number.
+- A bill draft can be discarded by its creator or the owner; drafts not issued within 15 days are
+  deleted (§7).
 - The bill is an internal bill, not a tax invoice: no tax lines [D12].
 
 ## 6. Numbering
@@ -100,7 +107,8 @@ quotation (in the to-do list, has a bill), not extra statuses.
 
 - Daily at 02:00 IST: delete quotations with status `draft`, `confirmed` or `cancelled` where
   `quoted_at + 15 days < now()` [D19]. Items and events cascade.
-- Never deleted: `approved`, `delivered`, or any quotation with a bill (issued or cancelled).
+- Never deleted: `approved` or `billed` quotations, or any quotation with a bill.
+- Bill drafts older than 15 days (from creation) are deleted; issued and cancelled bills never are.
 - "Expires in N days" badge when `N ≤ 3`.
 - Each run writes a `job_runs` row with the count deleted.
 

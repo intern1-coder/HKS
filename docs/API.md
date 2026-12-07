@@ -32,11 +32,11 @@ same branch as the regenerated `docs/openapi.json`.**
 | 404 | `not_found` | |
 | 409 | `version_conflict` | stale `version` on save; `details.server` holds the current quotation |
 | 409 | `invalid_transition` | status change not allowed (`BUSINESS_RULES.md` §3) |
-| 409 | `weights_missing` | deliver or bill with unweighed per-kg lines; `details.item_ids` |
-| 409 | `quotation_locked` | edit/cancel while an issued bill exists |
-| 409 | `bill_exists` | generating a second bill |
+| 409 | `weights_missing` | issuing a bill with unweighed per-kg lines; `details.item_ids` |
+| 409 | `quotation_locked` | edit/cancel a quotation that has a bill draft or issued bill |
+| 409 | `bill_exists` | Make bill when the quotation already has a bill draft or issued bill |
 | 409 | `not_checked` | bill request without `checked: true` |
-| 409 | `pdf_not_available` | quotation PDF before `confirmed`, or loading slip before `approved` |
+| 409 | `pdf_not_available` | quotation PDF before `confirmed`, or bill PDF before issue |
 | 429 | `rate_limited` | enquiry form |
 
 ## Endpoints
@@ -46,25 +46,24 @@ same branch as the regenerated `docs/openapi.json`.**
 | GET `/health` | public | `{ ok, time }`, no DB call; used by the connection monitor |
 | POST `/auth/login` · POST `/auth/logout` | public / any staff | start and end a session (sets/clears cookie, returns CSRF token) |
 | GET `/me` | any staff | profile and permission list |
-| GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, to deliver, new enquiries, expiring soon |
+| GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, approved (to bill), bill drafts, new enquiries, expiring soon |
 | GET `/categories` · POST · PATCH `/{id}` · DELETE `/{id}` | view: any staff; write: `catalog.edit` | categories |
 | GET `/products?category&q&page` · GET `/{id}` | any staff | search and detail (with variants, images, rates) |
 | POST `/products` · PATCH `/{id}` · DELETE `/{id}` | `catalog.edit` | product CRUD |
 | POST `/products/{id}/images` (multipart) · DELETE `/images/{id}` | `catalog.edit` | upload (resized to max 1600 px, stored in S3), delete image |
 | GET `/customers?phone&q` · GET `/{id}` | `quotations.view` | lookup by phone, history |
-| GET `/quotations?status&from&to&salesperson&town&q&page` | `quotations.view` | list (FR-80/81); kind `quotation` only |
+| GET `/quotations?status&from&to&salesperson&town&q&page` | `quotations.view` | list (FR-80/81) |
 | GET `/quotations/{id}` · GET `/{id}/events` | `quotations.view` | detail, activity log |
-| PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: `kind` (`quotation` default, or `direct` on create; needs `bills.issue`), customer, items (inputs only), discount, round_off, notes; returns server totals and number (null for `direct`) |
+| PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: customer, items (inputs only), discount, round_off, notes; returns server totals and number |
 | POST `/quotations/{id}/confirm` | `quotations.edit` | draft → confirmed |
 | POST `/quotations/{id}/approve` | `quotations.approve` | confirmed → approved |
 | POST `/quotations/{id}/cancel` | `quotations.edit` (approved: `quotations.cancel_approved`) | → cancelled |
-| PUT `/quotations/{id}/weights` | `deliveries.edit` | `[{ item_id, actual_grams }]`; recomputes amounts |
-| PUT `/quotations/{id}/loaded` | `deliveries.edit` | `[{ item_id, is_loaded }]` |
-| POST `/quotations/{id}/deliver` | `deliveries.edit` | approved → delivered |
-| GET `/deliveries` | `quotations.view` | approved quotations, oldest first |
-| POST `/quotations/{id}/bill` | `bills.issue` | body `{ version, checked: true }` → bill with snapshot; approved quotation, or `direct` draft (then status → `delivered`) |
-| GET `/bills/{id}` · GET `/bills?from&to&q&source` | `quotations.view` | bill and list; `source` = `quotation` or `direct` |
-| POST `/bills/{id}/cancel` | `bills.cancel` | body `{ reason }` |
+| POST `/quotations/{id}/bill` | `bills.issue` | Make bill: approved quotation → new bill draft with a copy of its lines; 409 `invalid_transition` if not approved, `bill_exists` if it has one |
+| PUT `/bills/{id}` | `bills.issue` | create a direct bill draft (no `quotation_id`) or update a draft (idempotent, `version`): customer, items with `actual_grams`, discount, round_off; returns server totals |
+| POST `/bills/{id}/issue` | `bills.issue` | body `{ version, checked: true }` → number, snapshot, stored PDF; linked quotation → `billed` |
+| DELETE `/bills/{id}` | `bills.issue` (creator) or owner | discard a draft only |
+| GET `/bills/{id}` · GET `/bills?status&from&to&q&source` | `quotations.view` | bill and list; `source` = `quotation` or `direct` |
+| POST `/bills/{id}/cancel` | `bills.cancel` | issued bill; body `{ reason }`; linked quotation → `approved` |
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
 | GET `/users` · POST · PATCH `/{id}` | `users.manage` | create with a temporary password (changed at first login), role, deactivate, reset password |
@@ -78,8 +77,7 @@ PDFs (ADR 0007; `application/pdf`, `Content-Disposition: attachment`):
 | Endpoint | Permission | Notes |
 |---|---|---|
 | GET `/quotations/{id}/pdf` | `quotations.view` | `confirmed` onward, else 409 `pdf_not_available`; rendered on demand; `Quotation-LE-QTN-2026-001.pdf` |
-| GET `/quotations/{id}/loading-slip.pdf` | `deliveries.edit` | `approved` onward; no prices |
-| GET `/bills/{id}/pdf` | `quotations.view` | the PDF stored at issue (`pdf_key`); cancelled bills carry a CANCELLED watermark |
+| GET `/bills/{id}/pdf` | `quotations.view` | issued or cancelled bills only; the PDF stored at issue (`pdf_key`); cancelled bills carry a CANCELLED watermark |
 
 Public (used by the website):
 

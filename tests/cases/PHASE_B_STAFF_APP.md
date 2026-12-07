@@ -57,22 +57,22 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B4-19 | — | e2e | Accountant | sees list and PDF; no edit/approve/cancel buttons | Not run | |
 | B4-20 | NFR-04 | e2e | Compare screen total, PDF total, API total | identical to the paisa | Not run | |
 
-## B5 Deliveries and bills
+## B5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| B5-01 | FR-61 | e2e | Deliveries tab | approved quotations, oldest first | Not run | |
-| B5-02 | FR-63 | e2e | Enter `180.250` on pipe line | amount ₹44,161.25; estimate chip gone | Not run | |
-| B5-03 | FR-63 | e2e | Enter `180.2505` | validation error (max 3 decimals) | Not run | |
-| B5-04 | FR-62 | e2e | Loading slip PDF | no prices; item, size, qty, unit, tick boxes; no images | Not run | |
-| B5-05 | FR-64 | e2e | Mark delivered with unweighed pipe | blocked with message naming the line | Not run | |
-| B5-06 | FR-70 | e2e | Draft / confirmed quotation | no "Generate bill" button | Not run | |
-| B5-07 | FR-71 | e2e | Bill confirmation without tick | Confirm button disabled | Not run | |
-| B5-08 | FR-71/72 | e2e | Approved with unweighed line → bill screen | line highlighted "weight needed"; cannot confirm | Not run | |
-| B5-09 | FR-73/75 | e2e | Tick → Confirm and generate bill → PDF | bill no. `LE/INV/…`, actual weights, final amounts, no "estimate", no images | Not run | |
-| B5-10 | FR-74 | e2e | After bill, open edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
-| B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); edit enabled | Not run | |
-| B5-13 | FR-76/77 | e2e | Home → New bill → customer, pipe line with weight 180.250 kg, sheet line → Done → tick → Confirm and generate bill | bill PDF opens; no quotation number; no confirmation-for-customer or approve screens shown | Not run | |
-| B5-14 | FR-78 | e2e | Bills list "Direct bills" filter; Quotations list | direct bill listed under Direct bills; not in Quotations | Not run | |
+| B5-01 | FR-61 | e2e | Open an approved quotation; open a confirmed one; look at the tabs | approved: Make bill button; confirmed: none; no Deliveries tab anywhere | Not run | |
+| B5-02 | FR-72 | e2e | Make bill → enter `180.250` on the pipe line | amount ₹44,161.25 | Not run | |
+| B5-03 | FR-72 | e2e | Enter `180.2505` | validation error (max 3 decimals) | Not run | |
+| B5-04 | FR-71 | e2e | In the bill draft remove a line, add an extra item, change a quantity; then open the quotation | bill totals update; quotation shows its original lines | Not run | |
+| B5-05 | FR-71 | e2e | Leave the bill draft and come back from the Bills list | changes kept; draft badge shown | Not run | |
+| B5-06 | FR-70 | e2e | Draft / confirmed quotation | no "Make bill" button | Not run | |
+| B5-07 | FR-71 | e2e | Bill confirmation without tick | Issue button disabled | Not run | |
+| B5-08 | FR-72 | e2e | Bill draft with unweighed pipe → Done | line highlighted "weight needed"; cannot issue | Not run | |
+| B5-09 | FR-73/75 | e2e | Tick → Issue bill → PDF | bill no. `LE/INV/…`, Quotation No. shown, actual weights, final amounts, no "estimate", no images; quotation shows Billed | Not run | |
+| B5-10 | FR-74 | e2e | After issue, open the quotation's edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
+| B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); quotation back to Approved with Make bill | Not run | |
+| B5-13 | FR-76/77 | e2e | Home → New bill → customer, pipe line with weight 180.250 kg, sheet line → Done → tick → Issue bill | bill PDF opens; no quotation number; no confirmation-for-customer or approve screens shown | Not run | |
+| B5-14 | FR-78 | e2e | Bills list "Direct" filter; Quotations list | direct bill listed under Direct; not in Quotations | Not run | |
 | B5-12 | FR-75 | manual | Print the 6-line and 24-line bill fixtures next to `docs/pdf/bill/*.pdf` | same layout, colours, fonts and page breaks; differences listed in `PROGRESS.md` | Not run | |
 
 ## B6 Home, settings, enquiries, customers

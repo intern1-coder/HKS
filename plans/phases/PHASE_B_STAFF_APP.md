@@ -13,7 +13,7 @@ Test cases: `tests/cases/PHASE_B_STAFF_APP.md`.
 - No secrets in the browser; no direct database access.
 - Mobile first (360 px), large tap targets, labels on every input, never colour alone.
 - Screens match an approved Figma frame (`docs/DESIGN.md`); frame link in the branch report.
-- No images in quotation, loading slip or bill PDFs.
+- No images in quotation or bill PDFs.
 
 ## Step B0: Typed client (needs A0)
 Typed client generated from `docs/openapi.json` (`openapi-typescript` + `openapi-fetch`) in
@@ -30,7 +30,7 @@ golden cases in `tests/fixtures/rules/`.
 | B2 | Login, session guard, install help card, users admin | S1, S2, S18 | keyboard and a11y checks; role-based menu |
 | B3 | Catalog browsing, search, full-screen gallery, admin catalog with image upload | S4–S6, S17 | e2e: add product with image → visible in catalog |
 | B4 | Quotation editor with unit-aware quantity input, add-item sheet, review/confirm, quotation PDF download + share (server PDF, kept on device for offline re-share), list with filters and expiry badge, detail with timeline and activity log, edit and approve | S7–S11 | e2e: create → review → confirm → PDF → edit → approve; amounts equal server values |
-| B5 | Deliveries to-do, weight entry (kg.gm), loaded ticks, loading slip PDF, mark delivered, bill confirmation, bill PDF download + share, bill cancel (owner), New bill (direct bill, D47) | S12–S14 | e2e: approve → weigh → bill → PDF; bill button absent when not approved |
+| B5 | Bills tab and list, Make bill on approved quotations, New bill (direct, D47), bill editor (add, remove, change lines; kg.gm weights; D49), bill confirmation, issue, bill PDF download + share, bill cancel (owner) | S12–S14 | e2e: approve → make bill → change lines → weigh → issue → PDF; Make bill absent when not approved |
 | B6 | Home dashboard, settings, enquiries inbox with convert, customers, push opt-in | S3, S15, S16, S19 | e2e: enquiry → convert → draft quotation |
 | B7 | Connection monitor + status chip, offline mode (cache, outbox, provisional number), sync, conflict screen | S20 | e2e in Playwright offline mode; UAT in airplane mode on both phones |
 

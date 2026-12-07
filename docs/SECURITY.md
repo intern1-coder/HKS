@@ -24,8 +24,7 @@
 | `quotations.edit` (create, edit, confirm, cancel unapproved) | ✓ | ✓ | ✓ | |
 | `quotations.approve` | ✓ | ✓ | ✓ | |
 | `quotations.cancel_approved` | ✓ | | | |
-| `deliveries.edit` (weights, loaded, deliver) | ✓ | ✓ | ✓ | |
-| `bills.issue` (incl. direct bills, D47) | ✓ | ✓ | ✓ | |
+| `bills.issue` (make, edit, weigh, issue bills, incl. direct, D47/D49) | ✓ | ✓ | ✓ | |
 | `bills.cancel` | ✓ | | | |
 | `catalog.edit` | ✓ | | ✓ | |
 | `enquiries.manage` | ✓ | ✓ | ✓ | |

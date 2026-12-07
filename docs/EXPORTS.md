@@ -32,11 +32,9 @@ next to the two template PDFs. Summary:
   button says "Needs connection". PDFs downloaded earlier stay on the device and can be shared
   offline.
 
-## 2. Loading slip
+## 2. Loading slip (removed)
 
-Same look as the quotation template (header, customer block, footer). From an approved quotation. No prices. Large text (14 pt+),
-one row per line: item, size, quantity, unit, length option, sheet size, an empty box for the
-weight and a tick box. Header: quotation number, customer, town, approval date.
+Not needed: staff take the items out in front of the customer and bill what is taken (D48).
 
 ## 3. Bill PDF (owner's format, D31; no tax lines, D12)
 
@@ -53,7 +51,7 @@ light-grey "CANCELLED" watermark. File name `Invoice-LE-INV-2026-001.pdf`.
 
 ## 4. CSV for accountants
 
-`/api/exports/quotations.csv?from&to`: one row per line of approved/delivered quotations and
+`/api/exports/quotations.csv?from&to`: one row per line of approved/billed quotations and
 bills: date, number, bill number, customer, town, item, quantity, unit, weight kg, rate,
 amount, salesperson. Amounts in rupees with 2 decimals (`1234.50`), UTF-8 with BOM for Excel.
 

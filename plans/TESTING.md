@@ -30,7 +30,7 @@ Targets: `backend/app/domain` 100% line coverage; every FR in `traceability.csv`
 passing case before it is `Done`.
 
 PDF checks: e2e tests extract the PDF text and compare numbers, names and totals with the API
-response (no images present, no prices on the loading slip).
+response (no images present).
 
 Commands (confirmed at P0):
 

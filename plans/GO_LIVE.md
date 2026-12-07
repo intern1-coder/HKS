@@ -8,12 +8,11 @@
   place, or placeholders accepted in writing by the owner [D30, D31].
 - User accounts for every staff member with the right role.
 - Every staff phone has the app installed (printed install card); notifications allowed.
-- Short training (30 min): new quotation, review/confirm/share, approve, deliveries and weights,
-  bill, what the connection chip means.
+- Short training (30 min): new quotation, review/confirm/share, approve, make bill (change lines, weights),
+  issue bill, direct bill, what the connection chip means.
 
 ## Pilot (2 weeks)
 - Every quotation is made in the app; the paper book is kept in parallel as a backup.
-- Loading staff work only from the loading slip.
 - Daily 5-minute check with the owner: problems, wrong items, slow screens. Log in `PROGRESS.md`.
 - Count wrong or missed items per week and compare with the two weeks before.
 
