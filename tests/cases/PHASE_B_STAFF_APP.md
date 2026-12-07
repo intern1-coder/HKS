@@ -47,8 +47,8 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B4-10 | FR-40/42 | e2e | Download PDF; extract text | number, date, customer, lines, totals, salesperson match API; no image objects in PDF | Not run | |
 | B4-11 | FR-41 | e2e | PDF layout | matches `docs/EXPORTS.md` §1 (placeholder until D30) | Blocked (D30) for final format | |
 | B4-12 | FR-50/51 | e2e | Edit confirmed quotation: remove a line | back to draft; PDF button hidden | Not run | |
-| B4-13 | FR-60 | e2e | Approve (sales) | confirm tap; approval time shown; detail shows quotation date and approval date | Not run | |
-| B4-14 | FR-60 | e2e | Office user views confirmed quotation | no Approve button | Not run | |
+| B4-13 | FR-60 | e2e | Search the list by quotation number, tap the tick on the confirmed row (sales) | one confirm tap; tick turns green; approval time shown next to quotation date | Not run | |
+| B4-14 | FR-60 | e2e | Office user taps tick on a confirmed quotation; accountant views the same list | office: approved, green; accountant: no tick button | Not run | |
 | B4-15 | FR-52 | e2e | Edit approved | stays Approved; "Rev 1" shown; activity log shows change | Not run | |
 | B4-16 | FR-80 | e2e | List filters (status tabs, date, salesperson, town) and search by phone/number | correct rows | Not run | |
 | B4-17 | FR-87 | e2e | Seeded draft 13 days old | badge "expires in 2 days" | Not run | |
@@ -70,7 +70,7 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B5-09 | FR-73/75 | e2e | Tick → Confirm and generate bill → PDF | bill no. `LE/B/…`, actual weights, final amounts, no "estimate", no images | Not run | |
 | B5-10 | FR-74 | e2e | After bill, open edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
 | B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); edit enabled | Not run | |
-| B5-12 | FR-75 | e2e | Bill layout | per `docs/EXPORTS.md` §3 (placeholder until D31; tax per D12) | Blocked (D31) for final format | |
+| B5-12 | FR-75 | e2e | Bill layout | per `docs/EXPORTS.md` §3 (placeholder until D31; no GST, GSTIN or tax % anywhere, D12) | Blocked (D31) for final format | |
 
 ## B6 Home, settings, enquiries, customers
 | ID | FR | Type | Steps | Expected | Result | Evidence |

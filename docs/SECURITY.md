@@ -22,7 +22,7 @@
 |---|---|---|---|---|
 | `quotations.view` | ✓ | ✓ | ✓ | ✓ |
 | `quotations.edit` (create, edit, confirm, cancel unapproved) | ✓ | ✓ | ✓ | |
-| `quotations.approve` | ✓ | ✓ | [D16] | |
+| `quotations.approve` | ✓ | ✓ | ✓ | |
 | `quotations.cancel_approved` | ✓ | | | |
 | `deliveries.edit` (weights, loaded, deliver) | ✓ | ✓ | ✓ | |
 | `bills.issue` | ✓ | ✓ | ✓ | |

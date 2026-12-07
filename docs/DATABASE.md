@@ -20,7 +20,7 @@ rollback notes in the PR. Rules behind the columns: `BUSINESS_RULES.md`.
 
 ```
 users ─┐ sessions
-          ├─< quotations >── customers           counters (series, fy, next)
+          ├─< quotations >── customers           counters (series, period, next)
 categories ─< products ─< product_variants       settings (one row)
                └─< product_images                job_runs
 quotations ─< quotation_items                    push_subscriptions
@@ -47,7 +47,7 @@ last_seen_at, user_agent`. Deleting a session signs that device out.
 
 **product_images**: `id, product_id, storage_path, alt_text, sort_order`.
 
-**customers**: `id, name, phone unique, town, address, gstin, notes`.
+**customers**: `id, name, phone unique, town, address, notes` (no GSTIN, D11).
 
 **quotations**
 
@@ -85,13 +85,13 @@ quotation_id, actor_id, type` (`created`,`edited`,`confirmed`,`approved`,`revise
 cancelled_by, cancel_reason`. Partial unique index: one `issued` bill per quotation. A quotation
 with any bill is excluded from the purge.
 
-**counters**: `series` (`quotation`,`bill`), `fy`, `next_value`; row-locked on allocation.
+**counters**: `series` (`quotation`,`bill`), `period` (FY label such as `26-27` for quotations, `all` for bills, D13), `next_value`; row-locked on allocation.
 
 **enquiries**: `id, name, phone, town, email, message, status` (`new`,`contacted`,`converted`,
 `closed`), `assigned_to, staff_notes, quotation_id, ip_hash, read_at, created_at`.
 **enquiry_items**: `id, enquiry_id, product_id null, text, quantity_note`.
 
-**settings** (one row): company name, address, phones, GSTIN, quotation terms, bill terms,
+**settings** (one row): company name, address, phones, quotation terms, bill terms,
 auto-delete days (15), logo path.
 
 **push_subscriptions**: `id, user_id, endpoint unique, p256dh, auth, device_label`.

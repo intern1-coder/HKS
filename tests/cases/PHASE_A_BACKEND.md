@@ -60,7 +60,8 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-12 | FR-31 | int | Confirm valid draft | status confirmed, `confirmed_at` set, event logged | Not run | |
 | A4-13 | FR-51 | int | Edit confirmed | status draft, version +1 | Not run | |
 | A4-14 | FR-60 | int | Approve as sales | `approved_at` = server now (±2 s), `approved_by` set; client-sent time ignored | Not run | |
-| A4-15 | FR-60 | int | Approve as office / accountant | 403 (D16 default) | Not run | |
+| A4-15 | FR-60 | int | Approve as accountant | 403 `forbidden_role` | Not run | |
+| A4-25 | FR-60 | int | Approve as office; approve a draft | office: 200, approved (D35); draft: 409 `invalid_transition` | Not run | |
 | A4-16 | FR-52 | int | Edit approved | stays approved, revision 1, event `revised` with before/after | Not run | |
 | A4-17 | FR-53 | int | GET events after A4-12…16 | one event per action in order | Not run | |
 | A4-18 | FR-113 | int | PUT with stale version | 409 `version_conflict`, `details.server` present | Not run | |
@@ -69,6 +70,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-21 | FR-61 | int | GET `/api/deliveries` | only approved, oldest approval first | Not run | |
 | A4-22 | FR-42 | int | Quotation payload | has no image fields | Not run | |
 | A4-23 | — | int | Accountant PUT quotation | 403 | Not run | |
+| A4-24 | FR-24 | int | Quotation, customer, settings and bill snapshot payloads | no GST, GSTIN, HSN or tax-percentage fields (D11, D12) | Not run | |
 
 ## A5 Delivery and bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
@@ -79,7 +81,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-04 | FR-70 | int | Bill on draft / confirmed | 409 `invalid_transition` | Not run | |
 | A5-05 | FR-71 | int | Bill without `checked:true` | 409 `not_checked` | Not run | |
 | A5-06 | FR-72 | int | Bill with unweighed pipe line | 409 `weights_missing` | Not run | |
-| A5-07 | FR-73 | int | Bill valid | number `LE/B/26-27/0001`, snapshot equals quotation, `issued_at` server time | Not run | |
+| A5-07 | FR-73 | int | Bill valid | number `LE/B/0001` (no year, never resets), snapshot equals quotation, `issued_at` server time | Not run | |
 | A5-08 | FR-73 | int | Second bill on same quotation | 409 `bill_exists` | Not run | |
 | A5-09 | FR-74 | int | Edit quotation with issued bill | 409 `quotation_locked` | Not run | |
 | A5-10 | FR-74 | int | Sales cancels bill | 403; owner with reason → cancelled, quotation editable | Not run | |

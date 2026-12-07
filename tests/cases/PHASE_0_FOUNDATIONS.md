@@ -15,3 +15,4 @@ Format and rules: `tests/README.md`. All start as `Not run`.
 | P0-09 | — | manual | Open the PR's preview URLs | staff app and website load over HTTPS | Not run | |
 | P0-10 | NFR-05 | manual | `git grep` for keys; check `.env.example` | no secret values committed; names only | Not run | |
 | P0-11 | — | manual | Commands section in `CLAUDE.md` | matches the real scripts | Not run | |
+| P0-12 | NFR-05 | manual | On a Vercel preview URL, sign in to the staff app (`/api/*` rewritten to staging) | session cookie set on the preview origin; signed-in calls work; no CORS errors (ADR 0006) | Not run | |

@@ -10,3 +10,4 @@ A stack change needs a new ADR before code. Business decisions live in `../00-de
 | [0003](0003-money-and-weight-integers.md) | Money in paise, weight in grams | Accepted |
 | [0004](0004-online-first-offline-fallback.md) | Online-first with device-measured offline fallback | Accepted |
 | [0005](0005-team-stack.md) | Team stack: React + Vite, FastAPI, PostgreSQL, S3, Procrastinate, Docker Compose | Accepted |
+| [0006](0006-hosting-vercel-and-backend-host.md) | Front ends on Vercel, backend on a separate container host | Proposed (backend host D33) |

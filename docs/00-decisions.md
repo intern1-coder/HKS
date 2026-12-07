@@ -19,30 +19,33 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D06 | Approved quotations can be turned into a **bill** (separate PDF format) after a confirmation step that checks items, quantities and weights. | devvvv, 2026-12-07 |
 | D07 | Stock is **not** tracked in this system (a separate stock app exists). | devvvv, 2026-12-07 |
 | D08 | Unapproved quotations are deleted automatically after 15 days. Quotations and bills never carry images. | devvvv, 2026-12-07 |
+| D11 | Quotation rates **include all taxes**. Quotations show **no GST** of any kind: no GST lines, no tax percentages, no GSTIN. | devvvv, 2026-12-07 |
+| D12 | The bill is an **internal bill**, not a GST tax invoice. No GST lines, tax percentages, GSTIN or HSN codes. Any tax invoice is made outside this system. | devvvv, 2026-12-07 |
+| D13 | Bills use our **own simple number series** `LE/B/0001`, `LE/B/0002`, … that never resets. One active bill per quotation. | devvvv, 2026-12-07 |
+| D17 | **Each person has their own login** (email + password created by the owner) with one role that decides what they can do. No shared logins, no phone OTP. | devvvv, 2026-12-07 |
+| D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with PR previews. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
+| D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go to packing and delivery, then weights, bill confirmation and the bill. Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
+| D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)
 
 | ID | Question | Safe default built until answered | Affects |
 |---|---|---|---|
 | D10 | How are pipes and rods priced: rate per kg × weighed kg, or rate per length? Is the quotation total an estimate until weighed? | Rate per kg; optional estimated weight at quotation; actual kg.gm at delivery sets the final amount | BUSINESS_RULES §2 |
-| D11 | Should quotations show GST (rate, CGST/SGST, GSTIN)? Are rates GST-inclusive? | Rates inclusive, no tax lines | EXPORTS, BUSINESS_RULES |
-| D12 | Is the **bill a GST tax invoice** (GSTIN, HSN codes, CGST/SGST/IGST, legal invoice series) or a plain bill, with the tax invoice made elsewhere (e.g. Tally)? | Plain bill, no tax lines | bills, EXPORTS |
-| D13 | Bill number format, yearly reset, one bill per quotation? | `LE/B/26-27/0001`, resets 1 April, one active bill per quotation | DATABASE §bills |
 | D14 | Quotation number format and yearly reset | `LE/26-27/0001`, resets 1 April | DATABASE §quotations |
 | D15 | After approval, who may edit? Does a changed approved quotation need re-approval? | Sales/office/owner may edit; it becomes a new revision, stays approved, change logged | BUSINESS_RULES §4 |
-| D16 | May office staff approve? May accountants edit anything? | Office cannot approve; accountants read-only | SECURITY §roles |
-| D17 | Login method: phone OTP (SMS costs money) or email + password? | Email + password created by the owner | A2 |
+| D16 | Which roles exist and what each may do. Is a separate delivery/loading role needed? May accountants edit anything? (Approval is open to sales, office and owner, D35.) | Roles owner, sales, office, accountant; accountants read-only; loading staff use the office role | SECURITY §roles |
 | D18 | Are deliveries ever split across days or vehicles? | Not in v1; whole quotation at once | A5 |
 | D19 | 15-day deletion counted from creation or from last edit? Do cancelled ones go too? Keep a trash bin? | From creation; draft, confirmed and cancelled deleted; no trash | BUSINESS_RULES §6 |
-| D20 | Which customer fields beyond name, phone, town? (address, GSTIN) | Optional address and GSTIN | DATABASE §customers |
+| D20 | Which customer fields beyond name, phone, town? | Optional address (no GSTIN, D11) | DATABASE §customers |
 | D21 | Website languages | English first; Kannada/Hindi later | Phase C |
-| D22 | Monthly hosting budget (small server for API + worker + PostgreSQL, object storage, static hosting, backups) | Local Docker during development; paid hosting before go-live | DEPLOYMENT |
+| D22 | Monthly hosting budget (Vercel plan, small server for API + worker + PostgreSQL, object storage, backups) | Local Docker during development; paid hosting before go-live | DEPLOYMENT |
 | D23 | Domain name and who owns it | Buy before step 7 (go-live) | DEPLOYMENT |
 | D24 | Confirm product list, sizes, grades; who takes product photos | Taxonomy in PRODUCT_CATALOG as draft | A3, B3 |
 | D25 | Logo and brand colours: existing or new? | New simple wordmark designed in Figma | DESIGN |
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
-| D33 | Production hosting: where the API, worker and PostgreSQL run (e.g. a small VPS in India with Docker Compose, or a managed container host + managed PostgreSQL), which S3 provider holds images, and where the static front ends are served | Staging on one small server with Docker Compose; front ends on a static host with PR previews | DEPLOYMENT, step 7 |
+| D33 | Backend hosting: front ends are on Vercel (D28), but Vercel cannot run the API's worker or PostgreSQL. Where do the API, worker and PostgreSQL run, and which S3 provider holds images? | One small server in an Indian region with Docker Compose (ADR 0006, recommended); Vercel rewrites `/api/*` to it | DEPLOYMENT, step 7 |
 | D34 | **PDF generation approach** (library, server or browser, offline behaviour): planned after the owner's templates arrive (D30, D31) | Not built until decided; screens show the HTML review and bill confirmation views | EXPORTS, A4/A5, B4/B5 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
