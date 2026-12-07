@@ -37,7 +37,7 @@ Quotation totals:
 - `total = subtotal − discount + round_off`; `round_off` brings the total to the nearest rupee
   (−50 to +50 paise) when "round off" is on.
 - `has_estimates = any per_kg line without actual weight`. Shown as "Estimate" on screen and PDF.
-- GST: rates are GST-inclusive, no tax lines [D11].
+- Taxes: rates include all taxes. No GST lines, tax percentages or GSTIN anywhere [D11, D12].
 
 ## 3. Quotation statuses
 
@@ -71,18 +71,19 @@ Timestamps always come from the server clock; the client never sends them.
 
 - `canGenerateBill`: status `approved`, no issued bill, every per-kg line has actual weight,
   request has `checked = true` and the current `version`.
-- Bill number: own series `LE/B/<FY>/<0001>` [D13], allocated inside the transaction.
+- Bill number: own series `LE/B/0001` that never resets [D13], allocated inside the transaction.
 - The bill stores a frozen **snapshot** (customer, lines, weights, totals, settings text). Its PDF
   is rendered only from the snapshot.
 - An issued bill makes the quotation read-only. Owner cancels with a reason → bill `cancelled`
   (kept), quotation editable again; a new bill gets a new number.
-- Tax lines only if D12 says the bill is a tax invoice.
+- The bill is an internal bill, not a tax invoice: no tax lines [D12].
 
 ## 6. Numbering
 
-- Indian financial year runs 1 April – 31 March; `FY` label `26-27`.
-- Quotation: `LE/<FY>/<0001>` [D14]; bill: `LE/B/<FY>/<0001>` [D13]. Sequences reset on 1 April.
-- Numbers allocated with a locked counter row per series and year: no duplicates under
+- Quotation: `LE/<FY>/<0001>` [D14], where the Indian financial year runs 1 April – 31 March
+  (`FY` label `26-27`) and the sequence resets on 1 April.
+- Bill: `LE/B/<0001>` [D13], one continuous series that never resets.
+- Numbers allocated with a locked counter row per series and period: no duplicates under
   concurrency; gaps allowed only for deleted quotations.
 - Offline drafts show `PROVISIONAL` until synced.
 

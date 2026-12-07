@@ -70,7 +70,7 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B5-09 | FR-73/75 | e2e | Tick → Confirm and generate bill → PDF | bill no. `LE/B/…`, actual weights, final amounts, no "estimate", no images | Not run | |
 | B5-10 | FR-74 | e2e | After bill, open edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
 | B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); edit enabled | Not run | |
-| B5-12 | FR-75 | e2e | Bill layout | per `docs/EXPORTS.md` §3 (placeholder until D31; tax per D12) | Blocked (D31) for final format | |
+| B5-12 | FR-75 | e2e | Bill layout | per `docs/EXPORTS.md` §3 (placeholder until D31; no GST, GSTIN or tax % anywhere, D12) | Blocked (D31) for final format | |
 
 ## B6 Home, settings, enquiries, customers
 | ID | FR | Type | Steps | Expected | Result | Evidence |

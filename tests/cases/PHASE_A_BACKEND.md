@@ -69,6 +69,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-21 | FR-61 | int | GET `/api/deliveries` | only approved, oldest approval first | Not run | |
 | A4-22 | FR-42 | int | Quotation payload | has no image fields | Not run | |
 | A4-23 | — | int | Accountant PUT quotation | 403 | Not run | |
+| A4-24 | FR-24 | int | Quotation, customer, settings and bill snapshot payloads | no GST, GSTIN, HSN or tax-percentage fields (D11, D12) | Not run | |
 
 ## A5 Delivery and bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
@@ -79,7 +80,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-04 | FR-70 | int | Bill on draft / confirmed | 409 `invalid_transition` | Not run | |
 | A5-05 | FR-71 | int | Bill without `checked:true` | 409 `not_checked` | Not run | |
 | A5-06 | FR-72 | int | Bill with unweighed pipe line | 409 `weights_missing` | Not run | |
-| A5-07 | FR-73 | int | Bill valid | number `LE/B/26-27/0001`, snapshot equals quotation, `issued_at` server time | Not run | |
+| A5-07 | FR-73 | int | Bill valid | number `LE/B/0001` (no year, never resets), snapshot equals quotation, `issued_at` server time | Not run | |
 | A5-08 | FR-73 | int | Second bill on same quotation | 409 `bill_exists` | Not run | |
 | A5-09 | FR-74 | int | Edit quotation with issued bill | 409 `quotation_locked` | Not run | |
 | A5-10 | FR-74 | int | Sales cancels bill | 403; owner with reason → cancelled, quotation editable | Not run | |

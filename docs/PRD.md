@@ -40,8 +40,8 @@ Permissions per action are in `SECURITY.md`.
 - FR-14 The website shows the same catalog (published items only, never rates).
 
 ### Create a quotation
-- FR-20 Customer name, 10-digit phone and town/city are required; address and GSTIN optional
-  [D20]. Known customers are suggested by phone.
+- FR-20 Customer name, 10-digit phone and town/city are required; address optional
+  [D20]; no GSTIN [D11]. Known customers are suggested by phone.
 - FR-21 Auto-filled: quotation number, date/time, salesperson, office contact number.
 - FR-22 Add items from the catalog or as free text.
 - FR-23 Quantity input follows the product's selling unit: pieces for fittings, sheets plus
@@ -89,7 +89,7 @@ Permissions per action are in `SECURITY.md`.
   lines and totals; its PDF is rendered only from that copy.
 - FR-74 With an issued bill the quotation is locked. The owner can cancel the bill with a reason
   (kept on record); then the quotation can be edited and billed again.
-- FR-75 Bill PDF has its own format [D31], tax treatment per [D12], no images, shareable and
+- FR-75 Bill PDF has its own format [D31], no tax lines (internal bill, not a GST invoice) [D12], no images, shareable and
   printable.
 
 ### Quotation list
@@ -150,5 +150,5 @@ Permissions per action are in `SECURITY.md`.
 
 ## 6. Out of scope (v1)
 
-Stock tracking, payments, online ordering, customer logins, GST returns/e-invoicing (unless
-D12 makes the bill a tax invoice), Tally integration, store app releases.
+Stock tracking, payments, online ordering, customer logins, GST of any kind (quotations
+and bills carry no GST, D11/D12), GST returns/e-invoicing, Tally integration, store app releases.

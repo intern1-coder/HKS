@@ -3,7 +3,8 @@
 **How PDFs are generated is open (D34).** The owner will supply the quotation and bill templates
 first ([D30], [D31]); the PDF approach is planned after that. What is fixed already: A4 portrait,
 **no images** (an optional text logo only), saved to the device and shareable (WhatsApp, email,
-print), screen and PDF show the same data, bill PDFs come only from the frozen bill snapshot and
+print), screen and PDF show the same data, **no GST of any kind** (no GST lines, tax percentages,
+GSTIN or HSN codes; rates include all taxes, D11/D12), bill PDFs come only from the frozen bill snapshot and
 never change after issue, and no paid PDF API is planned.
 
 The layouts below are placeholders until the templates arrive.
@@ -37,7 +38,7 @@ Loading slip document. From an approved quotation. No prices. Large text (14 pt+
 one row per line: item, size, quantity, unit, length option, sheet size, an empty box for the
 weight and a tick box. Header: quotation number, customer, town, approval date.
 
-## 3. Bill PDF (placeholder until D31; tax per D12)
+## 3. Bill PDF (placeholder until D31; no tax lines, D12)
 
 Bill document. Rendered **only from the bill snapshot**; the issued PDF never changes (storing
 the file in the private S3 bucket is the default). Same structure titled

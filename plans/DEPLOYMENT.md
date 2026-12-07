@@ -1,16 +1,16 @@
 # Deployment and how to see the output
 
-Stack: ADR 0005. Hosting choice is open (D33); this is the default plan.
+Stack: ADR 0005. Hosting: ADR 0006. Front ends on Vercel (D28); backend host open (D33), this is the default plan.
 
 ## Environments
 
 | Env | Backend (API + worker) | Database / files | Front ends | Use | Data |
 |---|---|---|---|---|---|
 | Local | `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL 16 + MinIO in Docker | `npm run dev -w staff` (:5173), `npm run dev -w web` (:5174) | development, tests | seed (synthetic) |
-| Staging | Docker Compose on one small server (`api-staging.<domain>`) | PostgreSQL in the same Compose, MinIO or a staging bucket | preview URL per PR on a static host, pointed at the staging API | phone testing, owner demos | seed (synthetic) |
-| Production | API + worker containers (D33) | PostgreSQL 16 with daily backups; S3 bucket (D33) | `staff.<domain>`, `www.<domain>` [D23] | live | real |
+| Staging | Docker Compose on one small server (`api-staging.<domain>`) | PostgreSQL in the same Compose, MinIO or a staging bucket | Vercel preview URL per PR, `/api/*` rewritten to the staging API | phone testing, owner demos | seed (synthetic) |
+| Production | API + worker containers (D33) | PostgreSQL 16 with daily backups; S3 bucket (D33) | Vercel: `staff.<domain>`, `www.<domain>` [D23] | live | real |
 
-Front-end PR previews: the static host (e.g. Cloudflare Pages or Netlify) builds `frontend/staff`
+Front-end PR previews: Vercel builds `frontend/staff`
 and `frontend/web` for every PR and posts the preview URLs. Backend changes reach staging after
 merge; a backend PR the staff app depends on is tested locally, or deployed to staging from the
 branch on request.

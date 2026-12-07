@@ -144,7 +144,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | Tests | pytest, Vitest + Testing Library, Playwright |
 | Quality | Ruff, mypy, ESLint, Prettier, GitHub Actions CI |
 | Errors | Sentry (backend and front ends) |
-| Hosting | D33: Docker containers on a small server or container host in India; static front ends on a CDN with PR previews (`plans/DEPLOYMENT.md`) |
+| Hosting | Front ends on Vercel with PR previews (D28); `/api/*` rewritten to the backend. Backend (API, worker, PostgreSQL) on a separate host, D33 (ADR 0006) |
 
 ## 6. Repository layout
 
