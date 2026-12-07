@@ -55,6 +55,9 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-07 | FR-20 | int | PUT quotation with phone "98765 43210" | customer phone `+919876543210`; missing town → 400 | Not run | |
 | A4-08 | FR-21 | int | PUT new quotation | number `LE/QTN/2026/001` format (D36); `quoted_at` server time; salesperson = caller | Not run | |
 | A4-09 | FR-21 | int | 20 parallel creates | 20 distinct consecutive numbers | Not run | |
+| A4-36 | FR-21 | int | Server clock at 2026-12-31 23:59:30 IST: create a quotation; then at 2027-01-01 00:00:30 IST create another (last 2026 number `LE/QTN/2026/042`) | first `LE/QTN/2026/043`; second `LE/QTN/2027/001`; the 2026 counter is untouched | Not run | |
+| A4-37 | FR-21 | int | Same moment in UTC: 2026-12-31 18:45 UTC (= 2027-01-01 00:15 IST) | number uses 2027 (IST year), `LE/QTN/2027/…` | Not run | |
+| A4-38 | FR-21 | int | 1,000th quotation of a year | `LE/QTN/2026/999` then `LE/QTN/2026/1000` (grows to 4 digits) | Not run | |
 | A4-10 | FR-24 | int | PUT with client-sent `amount_paise` / `total_paise` wrong | ignored; server values returned | Not run | |
 | A4-11 | FR-31 | int | Confirm draft with 0 lines | 409 `invalid_transition` | Not run | |
 | A4-12 | FR-31 | int | Confirm valid draft | status confirmed, `confirmed_at` set, event logged | Not run | |
@@ -80,6 +83,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-32 | NFR-04 | int | Compare PDF totals with GET `/quotations/{id}` | identical to the paisa; discount and round-off rows shown only when not zero | Not run | |
 | A4-33 | FR-32 | int | GET `/quotations/{id}/pdf` for a draft; as accountant for a confirmed one | draft: 409 `pdf_not_available`; accountant: 200 | Not run | |
 | A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; unit `kg`; no count of lengths (D37) | Not run | |
+| A4-39 | FR-41 | int | Text of a rendered quotation PDF | note reads "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days."; the word "delivery" does not appear (D52) | Not run | |
 | A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s on the staging server | Not run | |
 
 ## A5 Bills
@@ -92,6 +96,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-05 | FR-71 | int | Issue without `checked:true` | 409 `not_checked` | Not run | |
 | A5-06 | FR-72 | int | Issue with an unweighed pipe line | 409 `weights_missing`, `details.item_ids` | Not run | |
 | A5-07 | FR-73 | int | Issue a valid draft | number `LE/INV/2026/001` (D13), snapshot equals the draft lines, `issued_at` server time; quotation `billed`, `billed_at` set | Not run | |
+| A5-27 | FR-73 | int | Issue a bill at 2026-12-31 23:59:30 IST (last `LE/INV/2026/015`), then one at 2027-01-01 00:00:30 IST; issue a 2026 bill draft created in December on 2 January | `LE/INV/2026/016`; `LE/INV/2027/001`; the December draft gets `LE/INV/2027/002` (year of issue) | Not run | |
 | A5-08 | FR-70 | int | Make bill again on a quotation with a draft or issued bill | 409 `bill_exists` | Not run | |
 | A5-09 | FR-74 | int | Edit a quotation that has a bill draft; one with an issued bill | 409 `quotation_locked` both | Not run | |
 | A5-10 | FR-74 | int | Sales cancels an issued bill; owner cancels with reason | 403; owner: bill `cancelled`, quotation back to `approved`, Make bill allowed again | Not run | |

@@ -99,6 +99,8 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
 - Quotation: `LE/QTN/<YYYY>/<NNN>` as in the owner's template [D36], calendar year, resets on
   1 January; three digits, growing to four after 999.
 - Bill: `LE/INV/<YYYY>/<NNN>` as in the invoice template [D13], calendar year, resets on 1 January.
+- The year comes from the IST date of allocation: a number allocated at 23:59 IST on 31 December
+  takes that year; one allocated at 00:00 IST on 1 January starts the new year at `001`.
 - Numbers allocated with a locked counter row per series and period: no duplicates under
   concurrency; gaps allowed only for deleted quotations.
 - Offline drafts show `PROVISIONAL` until synced.

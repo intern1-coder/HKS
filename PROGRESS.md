@@ -41,7 +41,9 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
   becomes `billed`. New `bill_items`, `bill_events`; bill drafts purged after 15 days. Bill and
   B5 cases rewritten; FR-62–64 removed.
 - Owner reports (D50, FR-95–FR-99): weekly/monthly summary, item quantities and bill list as
-  landscape PDF or Excel; owner and accountants (D51); milestones A9 and B8 (roadmap step 8b). Cases A5-15–A5-20; B5-12 unblocked.
+  landscape PDF or Excel; owner and accountants (D51); milestones A9 and B8 (roadmap step 8b).
+- Review fixes: yearly number reset cases A4-36–A4-38 and A5-27 (IST year, 31 Dec / 1 Jan
+  boundary, 4-digit growth); quotation note reworded without "delivery" (D52, case A4-39). Cases A5-15–A5-20; B5-12 unblocked.
 
 ### Commands and results
 | Command | Result |

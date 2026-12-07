@@ -41,6 +41,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D49 | **Bill drafts are editable.** When the customer returns, staff take out the items and make the bill from what is actually taken: "Make bill" copies the approved quotation's lines into a bill draft where items, quantities, rates and weights can be added, removed or changed. The quotation itself stays unchanged. | devvvv, 2026-12-07 |
 | D50 | **Owner reports**: weekly and monthly statistics, item quantities and bill lists, downloadable as landscape PDF or Excel. **Owner and accountants** can see and export them (D51). | devvvv, 2026-12-07 |
 | D51 | Accountants can also see and export the reports; sales and office cannot. | devvvv, 2026-12-07 |
+| D52 | Quotation note wording: "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days." Replaces the sample's "at delivery" (no delivery step, D48); a final-PDF fix like D42 and D43. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)

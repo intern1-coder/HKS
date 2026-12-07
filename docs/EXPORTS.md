@@ -24,8 +24,7 @@ next to the two template PDFs. Summary:
 - Per-kg lines (pipes, rods): kg only (D37). Size / length shows size and length option; Qty
   shows the estimated kg until weighed, then the actual kg.gm.
 - Style of the one-page template for every quotation: CAPITAL headings, short item names such as
-  `SS Pipe` (D39). Items and units in the templates are placeholders until the item list (D38). The note says amounts are final after
-  weighing.
+  `SS Pipe` (D39). Items and units in the templates are placeholders until the item list (D38). The note reads "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made." (D52).
 - File name `Quotation-LE-QTN-2026-001.pdf`. Rendered on demand from current data; available
   from `confirmed` onward (FR-32).
 - Offline: no PDF. The confirmation screen is marked "PROVISIONAL, number pending" and the PDF

@@ -61,7 +61,8 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
    - Right: "Sub Total" row, then a charcoal "TOTAL" box with white bold `₹ 63,765.00`.
    - Discount and round-off rows appear between them only when not zero (BUSINESS_RULES §2).
    - Left (one page) or below (two pages): "NOTE" with the note text from settings:
-     "Pipe and rod amounts are finalized after weighing at delivery. Rates are valid for 15 days."
+     "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days." (D52; the sample PDFs still show the older
+     "finalized after weighing at delivery", which is fixed in the final PDFs like D42 and D43.)
 6. **Terms & Conditions** (last page only): Tinos heading, bullet list from settings.
 7. **Footer** (every page, fixed to the bottom, D40): thin rule; three columns, each a small
    charcoal line icon to the left of its label and value: phone handset left (about 15 mm from
@@ -100,3 +101,4 @@ spacing, about 6 to 7 lines fit on a single page and 12 fit on each page that co
 | Units and items | placeholders incl. `ft` | Final list from the developer (D38) |
 | One style | one-page CAPITALS and "SS" vs two-page Title Case | One-page style (D39) |
 | Page numbers | none in the template | "Page 1 of 2" in the bottom band (D42) |
+| Note text | "finalized after weighing at delivery" | Reworded, no delivery step (D52) |
