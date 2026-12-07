@@ -73,13 +73,13 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-24 | FR-24 | int | Quotation, customer, settings and bill snapshot payloads | no GST, GSTIN, HSN or tax-percentage fields (D11, D12) | Not run | |
 | A4-26 | FR-40 | int | Render fixture `tests/fixtures/pdf/quotation-6-lines.json` (the one-page template's dummy data) in the API image | 200 `application/pdf`; A4 portrait; exactly 1 page; fonts Carlito/Tinos embedded | Not run | |
 | A4-27 | FR-41 | int | Extract text of A4-26 | in order: name box, QUOTATION, customer block, Quotation No `LE/QTN/2026/001`, date `07 December 2026`, Quoted by, Office Contact, 6 rows with exact rates/amounts, Sub Total `₹ 63,765.00`, TOTAL `₹ 63,765.00`, Note, Terms, footer phone/address/email | Not run | |
-| A4-28 | FR-41 | int | Render `quotation-18-lines.json` (two-page template data) | exactly 2 pages; page 1 rows 01–12, page 2 rows 13–18; header, customer block, quoted-by strip, table header and footer on both pages; totals, note and terms only on page 2; TOTAL `₹ 1,18,695.00`; "Page 1 of 2" (D41) | Not run | |
+| A4-28 | FR-41 | int | Render `quotation-18-lines.json` (two-page template data) | exactly 2 pages; page 1 rows 01–12, page 2 rows 13–18; header, customer block, quoted-by strip, table header and footer on both pages; totals, note and terms only on page 2; TOTAL `₹ 1,18,695.00`; "Page 1 of 2" / "Page 2 of 2" in the bottom band (D42); A4-26 shows no page number | Not run | |
 | A4-29 | FR-41 | int | 7, 8 and 13 lines; one line with a 3-line description | no row split across pages; totals, note and terms never separated; page count matches the flow rule | Not run | |
 | A4-30 | FR-42 | int | `pdfimages -list` on every rendered PDF | 0 raster images | Not run | |
 | A4-31 | FR-24 | int | Text of every rendered PDF | no "GST", "GSTIN", "HSN", "CGST", "SGST", "IGST" or "%" tax wording (D11) | Not run | |
 | A4-32 | NFR-04 | int | Compare PDF totals with GET `/quotations/{id}` | identical to the paisa; discount and round-off rows shown only when not zero | Not run | |
 | A4-33 | FR-32 | int | GET `/quotations/{id}/pdf` for a draft; as accountant for a confirmed one | draft: 409 `pdf_not_available`; accountant: 200 | Not run | |
-| A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; Size / length shows length and count (D37) | Not run | |
+| A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; unit `kg`; no count of lengths (D37) | Not run | |
 | A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s on the staging server | Not run | |
 
 ## A5 Delivery and bills

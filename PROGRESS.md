@@ -8,7 +8,7 @@ This file is how the next developer or Claude session knows where things stand.
 
 | Step | Milestone | State | Next |
 |---|---|---|---|
-| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36–D41 template questions, D10, D16, D33 open; bill format D31 awaited | Answer D36–D41 |
+| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 awaited | Answer D36–D41 |
 | 1 | P0 Foundations | Not started | Start when the developer says go |
 
 ## 2026-12-07 — Quotation PDF template and branch-only workflow (branch `docs/quotation-pdf`)
@@ -24,7 +24,9 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 - PDF endpoints and `pdf_not_available` in `docs/API.md`; quotation PDF added to A4, loading slip
   and bill PDF to A5; cases A4-26–A4-35, A5-13–A5-14, B4-22; B4-11 and B7-06 unblocked.
 - Quotation number default now follows the template, `LE/QTN/2026/001` (D36 replaces D14).
-- New questions D36–D41 from the template check.
+- Template answers: any `LE` number (template form kept, D36); pipes and rods kg only (D37);
+  items and units wait for the item list (D38); one-page style with `SS` names (D39); footer
+  icons kept (D40); "Page 1 of 2" in the bottom band (D42).
 - Workflow: agents never open pull requests. They push a feature branch and send the handoff in
   `tests/AGENT_RUNBOOK.md` §9; the developer reviews and merges. Rules, plans and tests updated.
 
@@ -35,7 +37,7 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 | Sum of template amounts | 63,765.00 and 1,18,695.00, both match the templates' totals |
 
 ### Blockers / next step
-- Developer: D36–D41 (template questions), D33 (backend host), D16 (roles). Bill format (D31).
+- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles). Bill format (D31).
 - Next: P0 on branch `chore/p0-foundations`.
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)

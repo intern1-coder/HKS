@@ -20,9 +20,11 @@ next to the two template PDFs. Summary:
 - Last page only: Sub Total, (Discount, Round off when not zero), TOTAL box, Note, Terms.
 - Footer on every page: phone, address, email, charcoal band.
 - Page count follows the lines automatically: about 6 to 7 lines fit on one page; more lines flow
-  to a second page (about 12 lines per continuing page). "Page x of y" on multi-page PDFs (D41).
-- Per-kg lines (pipes, rods): Size / length shows the length option and count (D37); Qty shows
-  the estimated kg until weighed, then the actual kg.gm. The note says amounts are final after
+  to a second page (about 12 lines per continuing page). "Page x of y" on multi-page PDFs, in the bottom band (D42).
+- Per-kg lines (pipes, rods): kg only (D37). Size / length shows size and length option; Qty
+  shows the estimated kg until weighed, then the actual kg.gm.
+- Style of the one-page template for every quotation: CAPITAL headings, short item names such as
+  `SS Pipe` (D39). Items and units in the templates are placeholders until the item list (D38). The note says amounts are final after
   weighing.
 - File name `Quotation-LE-QTN-2026-001.pdf`. Rendered on demand from current data; available
   from `confirmed` onward (FR-32).

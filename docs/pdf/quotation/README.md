@@ -9,8 +9,9 @@ The developer's templates. All item data in them is dummy (synthetic).
 
 Both are A4 portrait (210 × 297 mm), text only. They contain no raster images. The three
 footer icons are vector drawings. The layout below is what `backend/app/pdf/templates/quotation.html`
-must reproduce (ADR 0007). Open questions about the templates are D36–D41 in
-`docs/00-decisions.md`.
+must reproduce (ADR 0007). Decisions about the templates: D36–D42 in
+`docs/00-decisions.md`. The items and units in the templates are placeholders until the
+developer supplies the item list (D38).
 
 ## Look
 
@@ -45,10 +46,10 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
    | Column | Align | Source |
    |---|---|---|
    | `#` | left | line number, two digits (`01`), continues across pages (`13` on page 2) |
-   | Item description | left | product name + grade/variant (wraps; a row never splits across pages) |
+   | Item description | left | short product name + grade (`SS Pipe - 304 Grade`, D39) (wraps; a row never splits across pages) |
    | Size / length | left | variant size; sheet size; length option such as `20 ft` |
-   | Unit | centre | `kg`, `pcs`, `sheets`, `ft` (D38) |
-   | Qty | centre | quantity in that unit (per-kg lines: kg, see D37) |
+   | Unit | centre | `kg`, `pcs`, `sheets` (final list with the item list, D38) |
+   | Qty | centre | quantity in that unit; pipes and rods in kg only (D37) |
    | Rate (₹) | right | `285.00`, Indian grouping, no ₹ sign in rows |
    | Amount (₹) | right | `7,125.00` |
 
@@ -60,8 +61,11 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
    - Left (one page) or below (two pages): "NOTE" with the note text from settings:
      "Pipe and rod amounts are finalized after weighing at delivery. Rates are valid for 15 days."
 6. **Terms & Conditions** (last page only): Tinos heading, bullet list from settings.
-7. **Footer** (every page, fixed to the bottom): thin rule; three columns with vector icons:
-   Phone, Address (two lines), Email; then a charcoal band to the bottom edge.
+7. **Footer** (every page, fixed to the bottom, D40): thin rule; three columns, each a small
+   charcoal line icon to the left of its label and value: phone handset left (about 15 mm from
+   the left edge), map pin centre (Address, two lines), envelope right (Email). Then a charcoal
+   band to the bottom edge. On multi-page PDFs the band carries "Page 1 of 2" in small white text,
+   right-aligned (D42).
 
 ## Fields and where they come from
 
@@ -84,13 +88,13 @@ spacing, about 6 to 7 lines fit on a single page and 12 fit on each page that co
 
 | Rule | Template | Result |
 |---|---|---|
-| No images in quotations | no raster images; only three vector footer icons | OK (icons: D40) |
+| No images in quotations | no raster images; only three vector footer icons | OK (icons kept, D40) |
 | No GST, tax % or GSTIN (D11) | none | OK |
 | Salesperson shown above the items | "Quoted by" strip | OK |
 | Weights note for pipes and rods | note under totals | OK |
 | 15-day validity matches the 15-day delete | "Rates are valid for 15 days." | OK |
-| Number format (earlier default `LE/26-27/0001`) | `LE/QTN/2026/001` | Template adopted as default; confirm: D36 |
-| Pipes sold in 12/20 ft lengths with estimated kg | Qty shows kg only, no count of lengths | Question: D37 |
-| Units pcs, sheets, lengths, kg | also `ft` (handrail per foot) | Question: D38 |
-| One style | one-page uses CAPITALS and "SS"; two-page uses Title Case and "Stainless Steel" | Question: D39 |
-| Page numbers on multi-page PDFs | none | Question: D41 |
+| Number format | `LE/QTN/2026/001` | Adopted (D36) |
+| Pipes and rods | Qty in kg only | Adopted (D37) |
+| Units and items | placeholders incl. `ft` | Final list from the developer (D38) |
+| One style | one-page CAPITALS and "SS" vs two-page Title Case | One-page style (D39) |
+| Page numbers | none in the template | "Page 1 of 2" in the bottom band (D42) |

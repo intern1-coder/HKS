@@ -27,6 +27,11 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go to packing and delivery, then weights, bill confirmation and the bill. Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
 | D30 | **Quotation PDF format** received: one-page and two-page templates in `docs/pdf/quotation/`; layout written down in its README and `EXPORTS.md` §1. | devvvv, 2026-12-07 |
 | D34 | **PDFs rendered on the server** from HTML/CSS templates with WeasyPrint; no paid PDF API. Page count follows the number of lines automatically. See ADR 0007. | devvvv, 2026-12-07 |
+| D36 | Quotation number: any format starting with `LE` is fine; we use the template's `LE/QTN/<YYYY>/<NNN>` (calendar year, resets 1 January, 3 digits growing to 4 after 999). Replaces D14. | devvvv, 2026-12-07 |
+| D37 | Pipes and rods show **kg only** on the PDF (Qty = estimated kg, then weighed kg.gm); no count of lengths. Size / length shows size and length option (e.g. `1 in OD x 1.2 mm / 20 ft`). | devvvv, 2026-12-07 |
+| D39 | PDF text style follows the **one-page template**: CAPITAL headings and short item names (`SS Pipe`, `SS Rod`, `SS Sheet`). | devvvv, 2026-12-07 |
+| D40 | The footer icons (phone, map pin, mail) stay; they are vector drawings, not pictures, so the no-images rule holds. | devvvv, 2026-12-07 |
+| D42 | Multi-page quotations show **"Page 1 of 2"**: small white text, right-aligned in the charcoal band at the bottom of every page. Single-page quotations show none. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)
@@ -47,12 +52,8 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
 | D33 | Backend hosting: front ends are on Vercel (D28), but Vercel cannot run the API's worker or PostgreSQL. Where do the API, worker and PostgreSQL run, and which S3 provider holds images? | One small server in an Indian region with Docker Compose (ADR 0006, recommended); Vercel rewrites `/api/*` to it | DEPLOYMENT, step 7 |
-| D36 | Quotation number: the template shows `LE/QTN/2026/001`. Use that (calendar year, resets 1 January, 3 digits growing to 4 when needed), or a financial-year form such as `LE/QTN/26-27/0001` resetting 1 April? (Replaces D14.) | `LE/QTN/<YYYY>/<NNN>` as in the template, resets 1 January | BUSINESS_RULES §6, DATABASE |
-| D37 | Pipes and rods: the template's Qty shows kg (e.g. 25 kg). Should the PDF also show the number of lengths (e.g. `20 ft × 10 nos`)? | Size / length column shows `<size> / 20 ft × 10 nos`; Qty shows the estimated or weighed kg | EXPORTS §1 |
-| D38 | The template has a per-foot line (handrail, unit `ft`). Add a "per foot" pricing unit? | Add unit `ft`: amount = feet × rate, no weighing | BUSINESS_RULES §2, PRODUCT_CATALOG |
-| D39 | Text style: one-page template uses CAPITALS and "SS"; two-page uses Title Case and "Stainless Steel". Which one for both? | One-page style (CAPITAL headings), item names as stored in the catalog | EXPORTS §1 |
-| D40 | Footer icons (phone, map pin, mail) are small vector drawings, not pictures. Allowed under "no images"? | Allowed: they are part of the template, not product photos | EXPORTS §1 |
-| D41 | Add "Page 1 of 2" on multi-page quotations? Show "Rev N" next to the number after an approved quotation is edited? | Page numbers on multi-page PDFs only; "Rev N" only when N ≥ 1 | EXPORTS §1 |
+| D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives | BUSINESS_RULES §2, PRODUCT_CATALOG |
+| D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
 ## Waiting for input files
