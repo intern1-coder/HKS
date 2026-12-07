@@ -15,6 +15,15 @@ Rules: `.claude/rules/testing.md`. Folder guide and gates: `tests/README.md`. Wr
 | Manual UAT | real Android + iPhone | install, share sheet, print, airplane mode, real staff | per milestone |
 | Pilot | 2 weeks in the shop | paper book vs app, loading mistakes counted | step 7 |
 
+## Test before merge
+
+Every milestone PR goes through the same gate (`.claude/rules/testing.md`):
+agent check on the PR (automated tests, scope vs plan, exit gate, report) → developer tests the
+preview build on Android and iPhone and runs the manual cases → evidence in `PROGRESS.md` →
+developer merges. Agents never merge.
+
+Errors met while testing are looked up in, and added to, `docs/LESSONS_LEARNED.md`.
+
 Targets: `packages/core` 100% line coverage; every FR in `traceability.csv` linked to at least one
 passing case before it is `Done`.
 

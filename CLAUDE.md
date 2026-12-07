@@ -5,11 +5,14 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 ## Read first, every session
 1. `.claude/rules/git-workflow.md`: branches, PRs, no AI attribution, lanes, data safety.
 2. `.claude/rules/testing.md`: a milestone is not done until its tests pass and evidence is recorded.
-3. `PROGRESS.md`: where the work stands and what is next.
-4. The phase file for your milestone in `plans/phases/`.
+3. `.claude/rules/lessons-learned.md`: search `docs/LESSONS_LEARNED.md` before debugging any
+   error; add an entry after fixing a new one.
+4. `PROGRESS.md`: where the work stands and what is next.
+5. The phase file for your milestone in `plans/phases/`.
 
 Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
-evidence, then stop and report. Do not start the next milestone unless asked.
+evidence, then stop and report. Do not start the next milestone unless asked. Nothing is merged
+until the agent has checked the PR and the developer has tested its preview build; agents never merge.
 
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
@@ -40,6 +43,8 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 | Environments, preview URLs, env var names | `plans/DEPLOYMENT.md` |
 | Test cases, runbook, UAT | `tests/` |
 | Requirement → test → status | `traceability.csv` |
+| Known errors and their fixes | `docs/LESSONS_LEARNED.md` |
+| Optional GitHub watcher (your own Claude Code session) | `plans/GITHUB_WATCHER.md` |
 
 ## Non-negotiable rules (details in the files above)
 - Money in integer paise, weight in integer grams. No floats. Display `₹1,23,456.00`, `12.345 kg`.

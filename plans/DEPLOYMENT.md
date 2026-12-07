@@ -40,7 +40,7 @@ For the owner: send the preview link with three lines on what to try.
 
 ## Release
 
-1. Merge to `main` after review → production deploy (from step 7 on).
+1. Merge to `main` only after the test-before-merge gate (agent check + developer test of the preview build on both phones + evidence in `PROGRESS.md`) → production deploy (from step 7 on).
 2. Migrations: run against `lakshmi-dev` in the PR; against production only after backup, with the
    lead's go-ahead, then deploy.
 3. Tag `v0.<step>.0`; note it in `PROGRESS.md`.

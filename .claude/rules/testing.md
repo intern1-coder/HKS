@@ -13,6 +13,16 @@ the next milestone starts while the current one has a failing or untested case.
 4. `PROGRESS.md` has an entry with the exact commands, results, failures and next step.
 5. `traceability.csv` has the milestone's FR IDs moved to `Done` with the evidence.
 6. The exit gate in `plans/IMPLEMENTATION.md` is met.
+7. Every error fixed during the milestone has an entry in `docs/LESSONS_LEARNED.md`.
+8. The PR passed the test-before-merge gate below.
+
+## Test before merge
+1. Agent check: runs the milestone's automated tests on the PR branch, confirms the change matches
+   the milestone and exit gate, updates the cases, and posts a short report (pass/fail counts,
+   failing IDs, manual items left) on the PR and to the developer.
+2. Developer check: opens the PR's preview URL on a real Android phone and iPhone, does the
+   milestone's UAT items and manual cases, and records the evidence in `PROGRESS.md`.
+3. Merge only after both checks pass. Agents never merge. Nothing untested reaches `main`.
 
 ## Never
 - Never mark a case Pass without running it. Never reuse results from an earlier run if any file

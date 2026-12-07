@@ -30,7 +30,7 @@ marketing website for Lakshmi Enterprises (formerly Hare Krishna Steel), Mysuru.
 ## Repository layout
 
 ```
-.claude/rules/  git workflow and testing rules
+.claude/rules/  git workflow, testing and lessons-learned rules
 docs/           decisions, PRD, architecture, database, API, business rules, screens, exports, security, design, catalog, ADRs
 plans/          implementation plan, phases (A backend, B staff app, C website), testing, deployment, go-live, acceptance cases
 tests/          test cases per phase, agent runbook, UAT checklist (code folders come later)

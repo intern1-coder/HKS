@@ -31,7 +31,9 @@ During B milestones the app may still use MSW mocks for endpoints not yet built.
 5. Run the checks in `tests/AGENT_RUNBOOK.md`; fix until all cases Pass.
 6. Do the UAT items for the milestone on real phones using the PR preview URL.
 7. Record evidence in `PROGRESS.md` and `traceability.csv`; open the PR (template checklist).
-8. Project lead reviews and merges. Tag `v0.<step>.0` at the end of each step.
+8. Test before merge: the agent checks the PR and reports; you test the preview build on both
+   phones and record it; then you merge. Tag `v0.<step>.0` at the end of each step.
+9. Any error fixed along the way goes into `docs/LESSONS_LEARNED.md`; search it first next time.
 
 ## Branch workflow
 
