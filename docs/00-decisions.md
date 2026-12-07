@@ -2,8 +2,8 @@
 
 Every business or technical question gets an ID here. **Open** items are never guessed in code:
 build the **safe default** written in the table, keep it configurable where possible, and
-mention the ID in the PR. When a decision is made, change the status to **Accepted**, record
-who decided and when, and update every doc it touches in the same PR.
+mention the ID in the branch report. When a decision is made, change the status to **Accepted**, record
+who decided and when, and update every doc it touches on the same branch.
 
 Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (needs an input file).
 
@@ -21,21 +21,36 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D08 | Unapproved quotations are deleted automatically after 15 days. Quotations and bills never carry images. | devvvv, 2026-12-07 |
 | D11 | Quotation rates **include all taxes**. Quotations show **no GST** of any kind: no GST lines, no tax percentages, no GSTIN. | devvvv, 2026-12-07 |
 | D12 | The bill is an **internal bill**, not a GST tax invoice. No GST lines, tax percentages, GSTIN or HSN codes. Any tax invoice is made outside this system. | devvvv, 2026-12-07 |
-| D13 | Bills use our **own simple number series** `LE/B/0001`, `LE/B/0002`, … that never resets. One active bill per quotation. | devvvv, 2026-12-07 |
+| D13 | Bills use our **own number series** in the invoice template's form `LE/INV/<YYYY>/<NNN>` (`LE/INV/2026/001`), calendar year, resets 1 January like quotations (any `LE` number is fine, D36). One active bill per quotation. | devvvv, 2026-12-07 |
 | D17 | **Each person has their own login** (email + password created by the owner) with one role that decides what they can do. No shared logins, no phone OTP. | devvvv, 2026-12-07 |
-| D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with PR previews. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
-| D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go to packing and delivery, then weights, bill confirmation and the bill. Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
+| D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with a preview for every pushed branch. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
+| D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go straight to billing (D48, D49). Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
+| D30 | **Quotation PDF format** received: one-page and two-page templates in `docs/pdf/quotation/`; layout written down in its README and `EXPORTS.md` §1. | devvvv, 2026-12-07 |
+| D34 | **PDFs rendered on the server** from HTML/CSS templates with WeasyPrint; no paid PDF API. Page count follows the number of lines automatically. See ADR 0007. | devvvv, 2026-12-07 |
+| D36 | Quotation number: any format starting with `LE` is fine; we use the template's `LE/QTN/<YYYY>/<NNN>` (calendar year, resets 1 January, 3 digits growing to 4 after 999). Replaces D14. | devvvv, 2026-12-07 |
+| D37 | Pipes and rods show **kg only** on the PDF (Qty = estimated kg, then weighed kg.gm); no count of lengths. Size / length shows size and length option (e.g. `1 in OD x 1.2 mm / 20 ft`). | devvvv, 2026-12-07 |
+| D39 | PDF text style follows the **one-page template**: CAPITAL headings and short item names (`SS Pipe`, `SS Rod`, `SS Sheet`). | devvvv, 2026-12-07 |
+| D40 | The footer icons (phone, map pin, mail) stay; they are vector drawings, not pictures, so the no-images rule holds. | devvvv, 2026-12-07 |
+| D42 | Multi-page quotations show **"Page 1 of 2"**: small white text, right-aligned in the charcoal band at the bottom of every page. Single-page quotations show none. | devvvv, 2026-12-07 |
+| D43 | Quotation and bill headers show **only the company name "Lakshmi Enterprises"**: no tagline or sub-title on any PDF. | devvvv, 2026-12-07 |
+| D31 | **Bill (invoice) PDF format** received: one-page and two-page templates in `docs/pdf/bill/`; layout in its README and `EXPORTS.md` §3. Titled INVOICE but internal, no GST (D12). | devvvv, 2026-12-07 |
+| D45 | Bill footer: the contact details (phone, address, email) appear on **every page**; the last page also has "Thank You!". | devvvv, 2026-12-07 |
+| D46 | Bills made from a quotation show **"Quotation No."** under the Invoice Date; direct bills leave that line out. | devvvv, 2026-12-07 |
+| D47 | **Direct bill**: a walk-in customer who wants no quotation gets a bill straight away. Staff tap "New bill", enter customer and items with weights, pass the same bill confirmation (items-checked tick), and issue the bill. No quotation number, no confirm or approve step, no quotation PDF. Same bill number series and PDF. | devvvv, 2026-12-07 |
+| D48 | **No delivery to-do and no `delivered` status.** The sale ends when the bill is issued, for quotations and direct bills alike. Approved quotations go straight to billing. No loading slip. | devvvv, 2026-12-07 |
+| D49 | **Bill drafts are editable.** When the customer returns, staff take out the items and make the bill from what is actually taken: "Make bill" copies the approved quotation's lines into a bill draft where items, quantities, rates and weights can be added, removed or changed. The quotation itself stays unchanged. | devvvv, 2026-12-07 |
+| D50 | **Owner reports**: weekly and monthly statistics, item quantities and bill lists, downloadable as landscape PDF or Excel. **Owner and accountants** can see and export them (D51). | devvvv, 2026-12-07 |
+| D51 | Accountants can also see and export the reports; sales and office cannot. | devvvv, 2026-12-07 |
+| D52 | Quotation note wording: "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days." Replaces the sample's "at delivery" (no delivery step, D48); a final-PDF fix like D42 and D43. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)
 
 | ID | Question | Safe default built until answered | Affects |
 |---|---|---|---|
-| D10 | How are pipes and rods priced: rate per kg × weighed kg, or rate per length? Is the quotation total an estimate until weighed? | Rate per kg; optional estimated weight at quotation; actual kg.gm at delivery sets the final amount | BUSINESS_RULES §2 |
-| D14 | Quotation number format and yearly reset | `LE/26-27/0001`, resets 1 April | DATABASE §quotations |
+| D10 | How are pipes and rods priced: rate per kg × weighed kg, or rate per length? Is the quotation total an estimate until weighed? | Rate per kg; optional estimated weight at quotation; actual kg.gm entered in the bill sets the final amount | BUSINESS_RULES §2 |
 | D15 | After approval, who may edit? Does a changed approved quotation need re-approval? | Sales/office/owner may edit; it becomes a new revision, stays approved, change logged | BUSINESS_RULES §4 |
-| D16 | Which roles exist and what each may do. Is a separate delivery/loading role needed? May accountants edit anything? (Approval is open to sales, office and owner, D35.) | Roles owner, sales, office, accountant; accountants read-only; loading staff use the office role | SECURITY §roles |
-| D18 | Are deliveries ever split across days or vehicles? | Not in v1; whole quotation at once | A5 |
+| D16 | Which roles exist and what each may do. May accountants edit anything? (Approval is open to sales, office and owner, D35.) | Roles owner, sales, office, accountant; accountants read-only | SECURITY §roles |
 | D19 | 15-day deletion counted from creation or from last edit? Do cancelled ones go too? Keep a trash bin? | From creation; draft, confirmed and cancelled deleted; no trash | BUSINESS_RULES §6 |
 | D20 | Which customer fields beyond name, phone, town? | Optional address (no GSTIN, D11) | DATABASE §customers |
 | D21 | Website languages | English first; Kannada/Hindi later | Phase C |
@@ -46,12 +61,11 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
 | D33 | Backend hosting: front ends are on Vercel (D28), but Vercel cannot run the API's worker or PostgreSQL. Where do the API, worker and PostgreSQL run, and which S3 provider holds images? | One small server in an Indian region with Docker Compose (ADR 0006, recommended); Vercel rewrites `/api/*` to it | DEPLOYMENT, step 7 |
-| D34 | **PDF generation approach** (library, server or browser, offline behaviour): planned after the owner's templates arrive (D30, D31) | Not built until decided; screens show the HTML review and bill confirmation views | EXPORTS, A4/A5, B4/B5 |
+| D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives | BUSINESS_RULES §2, PRODUCT_CATALOG |
+| D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
 ## Waiting for input files
 
 | ID | Needed | Placeholder in use | Where to put it |
 |---|---|---|---|
-| D30 | **Quotation PDF format** (sample from owner) | Layout in EXPORTS §1 | `design/quotation-format/` |
-| D31 | **Bill PDF format** (sample from owner, separate from quotation) | Layout in EXPORTS §3 | `design/bill-format/` |

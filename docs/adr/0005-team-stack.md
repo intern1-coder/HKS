@@ -18,7 +18,7 @@ needed here.)
 | UI | Tailwind CSS + shadcn/ui (Radix), shared in `frontend/shared` |
 | Front-end data | TanStack Query, React Hook Form + Zod, typed API client generated from `docs/openapi.json` (`openapi-typescript` + `openapi-fetch`) |
 | Offline store | Dexie (IndexedDB) for the outbox and cached quotations (ADR 0004) |
-| PDFs | **Open (D34)**: planned after the owner's quotation and bill templates arrive. Leaning: no paid PDF API |
+| PDFs | WeasyPrint on the server from HTML/CSS templates (decided later in ADR 0007) |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
 | Database | PostgreSQL 16, SQLAlchemy 2.x (async, asyncpg), Alembic migrations |
 | Files | S3-compatible object storage via boto3; MinIO locally; production provider open (D33) |
@@ -44,8 +44,8 @@ needed here.)
 Unchanged: PWA (ADR 0001), integer paise and grams (ADR 0003), online-first with offline fallback
 (ADR 0004), all requirements and business rules.
 
-## PDFs (open, D34)
-Not decided in this ADR. The user will supply the quotation and bill templates first; the PDF
+## PDFs (decided in ADR 0007)
+Not decided in this ADR; see ADR 0007 (WeasyPrint). The user will supply the quotation and bill templates first; the PDF
 approach (which library, server or browser, offline behaviour) is planned after that and recorded
 in a new ADR. Candidates noted so far: server-side HTML/CSS rendering in Python (e.g. WeasyPrint),
 ReportLab, or browser-side rendering. A paid PDF API is not planned.
@@ -64,6 +64,6 @@ Until the user decides, plan for option 1.
 ## Consequences
 - Production runs Docker containers (API, worker) next to PostgreSQL and S3; static front ends
   are served from Vercel (D28, ADR 0006).
-- PR preview URLs exist for the front ends; they talk to a shared staging API (or the mock API).
+- Branch preview URLs exist for the front ends; they talk to a shared staging API (or the mock API).
 - Two copies of the preview maths (Python authoritative, TypeScript preview) need the shared
   golden tests; the server value always wins.

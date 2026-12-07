@@ -12,7 +12,7 @@ Stitch is for fast exploration; Figma is the single source of truth for what get
    the shared components and variables (auto layout, tokens) so it is buildable.
 4. **Prototype**: link the flow (e.g. New quotation → Add item → Review → Confirm → PDF).
    Show it to the owner/sales staff on a phone; collect changes.
-5. **Approve**: mark the frame "Ready for dev" in Figma. Add the frame link to the PR.
+5. **Approve**: mark the frame "Ready for dev" in Figma. Add the frame link to the branch report.
 6. **Build**: Claude Code can read the frame through the Figma MCP (`get_design_context`) and
    map it to `frontend/shared` components. Use tokens, never hard-coded colours.
 
@@ -26,7 +26,7 @@ Lakshmi Enterprises (Figma)
 ├── 10 Staff app       screens S1-S20, mobile + desktop
 ├── 11 Staff flows     prototypes
 ├── 20 Website         pages, mobile + desktop
-├── 30 Print           quotation PDF, loading slip (A4)
+├── 30 Print           quotation and bill PDFs (A4)
 └── 99 Archive / explorations
 ```
 
@@ -41,7 +41,7 @@ Frame names match screen IDs (`S7 Quotation editor`, `W1 Home`) so code, docs an
   display face for website headings only.
 - **Motifs (website only)**: thin bandhani dot or leheriya wave pattern as dividers/backgrounds,
   used sparingly.
-- **Status colours**: draft grey, confirmed blue, approved green, delivered teal, cancelled red,
+- **Status colours**: draft grey, confirmed blue, approved green, billed teal, cancelled red,
   expiring amber.
 
 Export Figma Variables to `frontend/shared/tokens.json` (Tokens Studio or a small script) and

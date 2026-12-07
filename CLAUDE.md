@@ -3,7 +3,7 @@
 Guidance for Claude Code, Antigravity agents and any human developer in this repository.
 
 ## Read first, every session
-1. `.claude/rules/git-workflow.md`: branches, PRs, no AI attribution, lanes, data safety.
+1. `.claude/rules/git-workflow.md`: branches (no pull requests), no AI attribution, lanes, data safety.
 2. `.claude/rules/testing.md`: a milestone is not done until its tests pass and evidence is recorded.
 3. `.claude/rules/lessons-learned.md`: search `docs/LESSONS_LEARNED.md` before debugging any
    error; add an entry after fixing a new one.
@@ -11,14 +11,15 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 5. The phase file for your milestone in `plans/phases/`.
 
 Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
-evidence, then stop and report. Do not start the next milestone unless asked. Nothing is merged
-until the agent has checked the PR and the developer has tested its preview build; agents never merge.
+evidence, then stop and report. Do not start the next milestone unless asked. Agents push a feature
+branch and report its name; they never open pull requests and never merge. Nothing is merged until
+the agent has checked the branch and the developer has tested its preview build.
 
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
 1. **Staff app** (`frontend/staff`): installable PWA for Android, iPhone and desktop. Catalog,
-   quotations, confirm, PDF, edit, approve, delivery weights (kg.gm), loading slip, bills from
-   approved quotations, 15-day auto-delete, website enquiries, offline fallback. Includes admin.
+   quotations, confirm, PDF, edit, approve, editable bill drafts with kg.gm weights, bills from
+   approved quotations or direct, 15-day auto-delete, website enquiries, offline fallback. Includes admin.
 2. **Marketing website** (`frontend/web`): products from the same catalog (no prices), company
    story, steel guide, light Marwadi touch, request-a-quote form into the staff app.
 
@@ -34,7 +35,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 | Tables | `docs/DATABASE.md` |
 | API contract and error codes | `docs/API.md` |
 | Money, units, statuses, bills, numbering, 15-day rule | `docs/BUSINESS_RULES.md` |
-| Screens (S1–S20, W1–W8) | `docs/UI_UX.md` |
+| Screens (S1–S21, W1–W8) | `docs/UI_UX.md` |
 | PDFs and CSV | `docs/EXPORTS.md` |
 | Roles and permissions | `docs/SECURITY.md` |
 | Stitch + Figma process | `docs/DESIGN.md` |
@@ -52,10 +53,10 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 - Business rules live in `backend/app/domain` (Python, pytest); the staff app's labelled preview
   copy in `frontend/shared/preview` must pass the same golden cases in `tests/fixtures/rules/`.
 - The browser never queries the database; it calls `/api/*`.
-- No images in quotations, loading slips or bills. Bills only from approved quotations, rendered
-  from a frozen snapshot.
+- No images in quotations or bills. Bills only from approved quotations or as direct bills,
+  edited as drafts, then issued and rendered from a frozen snapshot.
 - Open decision → build the safe default in `docs/00-decisions.md`; never guess.
-- API change → `docs/API.md` and the regenerated `docs/openapi.json` in the same PR.
+- API change → `docs/API.md` and the regenerated `docs/openapi.json` on the same branch.
 - Stack (ADR 0005): React + TypeScript + Vite (PWA), FastAPI (Python 3.12+), PostgreSQL 16 +
   SQLAlchemy + Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` and npm.
   Stack change → new ADR first.
@@ -82,9 +83,10 @@ npm run test:e2e            # Playwright (tests/e2e)
 ```
 
 ## Vocabulary
-- **Quotation**: statuses `draft`, `confirmed`, `approved`, `delivered`, `cancelled`.
-- **Bill**: issued from an approved quotation after the items-checked step; own number series;
-  never edited, only cancelled and reissued.
+- **Quotation**: statuses `draft`, `confirmed`, `approved`, `billed`, `cancelled`.
+- **Bill**: a draft made from an approved quotation (Make bill) or direct (New bill), edited to
+  match the items taken, then issued after the items-checked step; own number series; an issued
+  bill is never edited, only cancelled and reissued.
 - **Enquiry**: quotation request from the website.
 - **Length**: pipe or rod length sold as 12 ft or 20 ft. **kg.gm**: weight like `12.345 kg`.
-- **Milestone**: P0 (foundations), A0–A8 (backend), B1–B7 (staff app), C1–C6 (website).
+- **Milestone**: P0 (foundations), A0–A9 (backend), B1–B8 (staff app), C1–C6 (website).

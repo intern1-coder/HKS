@@ -16,7 +16,7 @@ and the rest needs a second host.
 
 ## Decision (proposed)
 1. **Vercel** hosts `frontend/staff` (the PWA) and `frontend/web` (the pre-rendered website),
-   with a preview URL for every pull request.
+   with a preview URL for every pushed branch.
 2. Each Vercel project **rewrites `/api/*` to the backend** (`vercel.json` rewrite to the API's
    URL). The browser then talks to one origin, so the session cookie stays first-party and
    `SameSite=Lax` works on production and on `*.vercel.app` preview URLs. Verified in P0
@@ -31,7 +31,7 @@ and the rest needs a second host.
    and worker plus a managed PostgreSQL 16. Same images, higher monthly cost, less upkeep.
 
 ## Consequences
-- `plans/DEPLOYMENT.md` uses Vercel for front ends and PR previews.
+- `plans/DEPLOYMENT.md` uses Vercel for front ends and branch previews.
 - Preview builds point their `/api` rewrite at the staging API (or run with the mock API).
 - CORS can stay strict, because browsers call the API through the rewrite on the same origin.
 - D33 stays open for the backend host and S3 provider until the developer picks one.

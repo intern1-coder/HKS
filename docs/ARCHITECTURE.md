@@ -48,7 +48,7 @@ Stack decision: ADR 0005 (team stack). PWA: ADR 0001. Money: ADR 0003. Offline: 
 | `backend/app/workers` | A | Procrastinate tasks and periodic schedules |
 | `infra/` | A | `docker-compose.yml` (PostgreSQL 16, MinIO, API, worker), Dockerfiles |
 | `docs/openapi.json` | A | Generated from FastAPI, committed; the contract for the front ends |
-| `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, PDF download/share (approach per D34) |
+| `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, PDF download/share, PDFs kept on the device for offline re-share |
 | `frontend/shared` | B | UI components, design tokens, generated API client, preview maths, connection monitor |
 | `frontend/web` | C (website) | Marketing pages, MDX content, pre-rendering |
 
@@ -116,8 +116,8 @@ too weak. The server cannot see a phone's signal, so the device measures it:
 | Browse catalog with images | Yes (service-worker cache) |
 | View recent quotations (last 50 opened + last 7 days) | Yes (IndexedDB) |
 | Create a quotation / edit a draft | Yes, provisional number, synced later |
-| Review screen, marked "Provisional" (offline PDF behaviour decided with D34) | Yes |
-| Confirm, approve, weights, deliver, bill, edit confirmed/approved | No (need server time and number) |
+| Confirmation screen, marked "Provisional"; no new PDF offline (earlier PDFs re-shareable) | Yes |
+| Confirm, approve, bills (drafts, weights, issue), edit confirmed/approved | No (need server time and number) |
 
 Sync: client-generated UUIDs make saves idempotent; each quotation has a `version`; a stale
 version returns `409 version_conflict` and the app shows both versions for the user to choose.
@@ -131,7 +131,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | PWA | `vite-plugin-pwa` (Workbox), web manifest; Dexie (IndexedDB) for offline |
 | UI | Tailwind CSS + shadcn/ui; tokens from Figma |
 | Front-end data | TanStack Query, React Hook Form + Zod, client generated from `docs/openapi.json` |
-| PDFs | **Open (D34)**: planned after the owner's quotation and bill templates arrive. Leaning: no paid PDF API |
+| PDFs | WeasyPrint on the server, HTML/CSS templates in `backend/app/pdf/templates/`, bundled Carlito/Tinos fonts (ADR 0007) |
 | Website rendering | Build-time pre-rendering of public pages (D32) |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings; `uv` |
 | Database | PostgreSQL 16, SQLAlchemy 2.x async (asyncpg), Alembic |
@@ -144,7 +144,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | Tests | pytest, Vitest + Testing Library, Playwright |
 | Quality | Ruff, mypy, ESLint, Prettier, GitHub Actions CI |
 | Errors | Sentry (backend and front ends) |
-| Hosting | Front ends on Vercel with PR previews (D28); `/api/*` rewritten to the backend. Backend (API, worker, PostgreSQL) on a separate host, D33 (ADR 0006) |
+| Hosting | Front ends on Vercel with branch previews (D28); `/api/*` rewritten to the backend. Backend (API, worker, PostgreSQL) on a separate host, D33 (ADR 0006) |
 
 ## 6. Repository layout
 
@@ -158,5 +158,5 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 ├── frontend/               staff/, web/, shared/, package.json (npm workspaces)                               (B1, C2)
 ├── infra/                  docker-compose.yml, Dockerfiles                                                     (P0)
 ├── tests/                  cases/, runbook, UAT, unit/, integration/, e2e/, fixtures/
-└── design/                 quotation-format/, bill-format/
+└── docs/pdf/               quotation/, bill/ (templates + layout specs)
 ```

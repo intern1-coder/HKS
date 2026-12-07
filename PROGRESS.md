@@ -8,8 +8,52 @@ This file is how the next developer or Claude session knows where things stand.
 
 | Step | Milestone | State | Next |
 |---|---|---|---|
-| 0 | Decisions with owner | In progress: D11, D12, D13, D17, D28, D29, D35 answered; D10, D16, D33 open; PDF samples D30, D31 awaited | Backend host (D33) |
-| 1 | P0 Foundations | Not started | Start after the owner-answers docs PR merges |
+| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 received | Answer D36–D41 |
+| 1 | P0 Foundations | Not started | Start when the developer says go |
+
+## 2026-12-07 — Quotation PDF template and branch-only workflow (branch `docs/quotation-pdf`)
+
+Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
+
+### Change
+- Saved the developer's quotation templates (one page, two pages; dummy items) in
+  `docs/pdf/quotation/` and wrote the exact layout, colours, fonts, field sources and page
+  flow in its README. D30 closed.
+- ADR 0007: PDFs rendered on the server from HTML/CSS with WeasyPrint, bundled Carlito/Tinos fonts.
+  D34 closed. Page count follows the lines automatically (no separate one-page/two-page choice).
+- PDF endpoints and `pdf_not_available` in `docs/API.md`; quotation PDF added to A4, bill PDF to A5
+  (a loading slip was planned here and later removed, D48); cases A4-26–A4-35, A5-13–A5-14, B4-22; B4-11 and B7-06 unblocked.
+- Quotation number default now follows the template, `LE/QTN/2026/001` (D36 replaces D14).
+- Template answers: any `LE` number (template form kept, D36); pipes and rods kg only (D37);
+  items and units wait for the item list (D38); one-page style with `SS` names (D39); footer
+  icons kept (D40); "Page 1 of 2" in the bottom band (D42).
+- Workflow: agents never open pull requests. They push a feature branch and send the handoff in
+  `tests/AGENT_RUNBOOK.md` §9; the developer reviews and merges. Rules, plans and tests updated.
+
+- Invoice templates (one page, two pages) saved in `docs/pdf/bill/` with their layout spec; D31
+  closed. Bill numbers follow the template, `LE/INV/2026/001` (D13 updated). Header shows only
+  "Lakshmi Enterprises" on quotations and bills (D43). Answers: contact row on every page,
+  Thank You! on the last (D45); quotation number under Invoice Date (D46). New requirement:
+  direct bill for walk-in customers (D47, FR-76–FR-79).
+- Flow change: no delivery to-do, no `delivered` status, no loading slip (D48). Approved
+  quotations go to billing: Make bill copies the lines into an editable bill draft (add, remove,
+  change items, weights, rates; quotation unchanged, D49), then confirmation and issue; quotation
+  becomes `billed`. New `bill_items`, `bill_events`; bill drafts purged after 15 days. Bill and
+  B5 cases rewritten; FR-62–64 removed.
+- Owner reports (D50, FR-95–FR-99): weekly/monthly summary, item quantities and bill list as
+  landscape PDF or Excel; owner and accountants (D51); milestones A9 and B8 (roadmap step 8b).
+- Review fixes: yearly number reset cases A4-36–A4-38 and A5-27 (IST year, 31 Dec / 1 Jan
+  boundary, 4-digit growth); quotation note reworded without "delivery" (D52, case A4-39). Cases A5-15–A5-20; B5-12 unblocked.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `pdfinfo`, `pdffonts`, `pdfimages -list`, `pdftotext -layout` on both templates | A4; Carlito + Tinos; 0 raster images; text extracted for the spec |
+| Sum of template amounts | quotations 63,765.00 and 1,18,695.00; invoices 63,765.00 and 1,31,275.00; all match |
+
+### Blockers / next step
+- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles).
+- Next: P0 on branch `chore/p0-foundations`.
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)
 

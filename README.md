@@ -12,10 +12,11 @@ marketing website for Lakshmi Enterprises (formerly Hare Krishna Steel), Mysuru.
 2. A salesperson builds the quotation in the app (pieces, sheets with size, pipes in 12/20 ft
    lengths, rates), shows the review screen, confirms, and shares the PDF.
 3. The quotation can be edited later; once agreed it is **approved** (server-stamped time) and
-   moves to the delivery to-do list.
-4. At loading, pipes and rods are weighed (kg.gm); the loading slip (no prices) guides packing.
-5. After a final check of items and quantities, a **bill** is generated from the approved
-   quotation. Unapproved quotations are deleted after 15 days.
+   the staff take the items out in front of the customer.
+4. A **bill** draft is made from the approved quotation and changed to match what is actually
+   taken; pipes and rods are weighed (kg.gm).
+5. After a final check of items and quantities, the bill is issued. Walk-in customers can get a
+   direct bill with no quotation. Unapproved quotations are deleted after 15 days.
 6. Website visitors browse products and request a quotation; it lands in the app's inbox.
 
 ## Start here
@@ -40,6 +41,6 @@ Docker Compose, `uv` and npm. Reasons: `docs/adr/0005-team-stack.md`.
 docs/           decisions, PRD, architecture, database, API, business rules, screens, exports, security, design, catalog, ADRs
 plans/          implementation plan, phases (A backend, B staff app, C website), testing, deployment, go-live, acceptance cases
 tests/          test cases per phase, agent runbook, UAT checklist (code folders come later)
-design/         owner's quotation and bill PDF samples (to be added)
+docs/pdf/       quotation and bill PDF templates and their layout specs
 backend/ frontend/ infra/   created in milestone P0
 ```

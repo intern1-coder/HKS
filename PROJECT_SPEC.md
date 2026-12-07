@@ -7,16 +7,16 @@ buffing, SS furniture).
 ## What we build
 1. **Staff app**: installable PWA for Android, iPhone and desktop. Catalog with images to show
    customers; quotations with unit-aware quantities; review and confirm; PDF; edit; approve with
-   server timestamps; delivery to-do with kg.gm weights and loading slip; bills from approved
-   quotations; 15-day auto-delete of unapproved quotations; website enquiries inbox; works online
+   server timestamps; bills from approved quotations (editable drafts with kg.gm weights) or
+   direct bills for walk-ins; 15-day auto-delete of unapproved quotations; website enquiries inbox; works online
    with an offline fallback on weak networks.
 2. **Marketing website**: products and categories from the same catalog (no prices), company
    story, Indian steel industry guide, light Marwadi touch, request-a-quote form into the app.
 
 ## Inputs and outputs
-- Inputs: catalog data and photos (owner/office), quotations (staff), weights at delivery,
+- Inputs: catalog data and photos (owner/office), quotations (staff), weights at billing,
   enquiries (website visitors).
-- Outputs: quotation PDF, loading slip PDF, bill PDF, accountant CSV, push notifications.
+- Outputs: quotation PDF, bill PDF, accountant CSV, push notifications.
 
 ## Constraints
 Single developer; no app stores; INR with Indian number format; IST; stock tracked elsewhere;

@@ -1,6 +1,6 @@
 # Product requirements (PRD)
 
-Requirement IDs (`FR-xx`, `NFR-xx`) are used in `traceability.csv`, PR titles and
+Requirement IDs (`FR-xx`, `NFR-xx`) are used in `traceability.csv`, commit messages and
 `PROGRESS.md`. Never renumber; add new IDs at the end of a group. `[Dxx]` points to an open
 decision in `00-decisions.md`; build its safe default until answered.
 
@@ -14,13 +14,13 @@ wrongly delivered. There is no record of quotations, approvals or deliveries.
 
 | Role | Who | Summary |
 |---|---|---|
-| `owner` | K Ram and family | Everything, including users, settings, cancelling bills |
-| `sales` | Counter staff | Quotations end to end, approve (tick), weights, bills |
+| `owner` | K Ram and family | Everything, including users, settings, cancelling bills, reports |
+| `sales` | Counter staff | Quotations end to end, approve (tick), bills incl. direct bills and weights |
 | `office` | Office staff | Like sales, including approve [D35]; manages catalog and enquiries |
-| `accountant` | Accountants | Read-only, PDF and CSV export [D16] |
+| `accountant` | Accountants | Read-only, PDF and CSV export, reports [D16, D51] |
 | Visitor | Website customers | Browse products, send an enquiry; no login |
 
-Loading staff have no login. They work from the printed or shared **loading slip**.
+Staff who only take out items have no login of their own unless the owner creates one [D16].
 Permissions per action are in `SECURITY.md`.
 
 ## 3. Staff app
@@ -71,29 +71,45 @@ Permissions per action are in `SECURITY.md`.
 - FR-52 Editing an `approved` quotation creates a new revision and keeps it approved [D15].
 - FR-53 Every change is logged with who, when, before and after.
 
-### Approve, delivery to-do, weights
+### Approve
 - FR-60 When the customer comes back within 15 days and accepts, any staff user who can create
   quotations (sales, office, owner) finds it by number and taps the **tick**: status `approved`,
   shown **green** [D35]. Approval time comes from the server clock. Quotation date and approval
   date are always shown side by side.
-- FR-61 Approved quotations appear in **Delivery to-do**, oldest first.
-- FR-62 A **loading slip** (no prices, large text, tick box per line) can be printed or shared.
-- FR-63 Staff enter the **actual weight in kg.gm** for pipe and rod lines after weighing; the
-  amount is recalculated.
-- FR-64 Staff mark the quotation **Delivered** (server time). No partial delivery in v1 [D18].
+- FR-61 An approved quotation shows a **Make bill** action (Quotations list and detail). There is
+  no delivery to-do list [D48].
+- FR-62 (Removed 2026-12-07: no loading slip; staff take the items out in front of the customer.)
+- FR-63 (Moved: weights are entered in the bill, FR-72.)
+- FR-64 (Removed 2026-12-07: no delivery step; `billed` is the last status [D48].)
 
-### Bill (from approved quotations only)
-- FR-70 "Generate bill" exists only on **approved** quotations.
-- FR-71 A **Bill confirmation** screen lists every line (item, size, quantity, unit, actual
-  weight, rate, amount). Staff tick "Items and quantities checked" and confirm. Corrections made
-  from this screen edit the quotation (FR-52) first.
-- FR-72 Every per-kg line needs an actual weight before billing; bills never show estimates.
-- FR-73 A bill gets its own number series [D13], server time, issuer, and a frozen copy of
-  lines and totals; its PDF is rendered only from that copy.
-- FR-74 With an issued bill the quotation is locked. The owner can cancel the bill with a reason
-  (kept on record); then the quotation can be edited and billed again.
-- FR-75 Bill PDF has its own format [D31], no tax lines (internal bill, not a GST invoice) [D12], no images, shareable and
-  printable.
+### Bill (from an approved quotation, or direct)
+How it works at the counter: the customer comes back with the quotation, staff approve it, take
+the items out and put them in front of the customer, and the bill is made from what is actually
+taken, including anything added or removed then [D49].
+- FR-70 **Make bill** exists only on **approved** quotations. It opens a **bill draft** with a copy
+  of the quotation's lines. A direct bill starts an empty bill draft (FR-76).
+- FR-71 The bill draft is fully editable before issue: add, remove or change items, quantities,
+  rates and weights [D49]. The quotation itself does not change. Then a **Bill confirmation**
+  screen lists every line (item, size, quantity, unit, actual weight, rate, amount); staff tick
+  "Items and quantities checked" and issue.
+- FR-72 Staff enter the **actual weight in kg.gm** for every pipe and rod line in the bill draft;
+  the amount is recalculated. Every per-kg line needs a weight before issue; bills never show
+  estimates.
+- FR-73 At issue a bill gets its number [D13], server time, issuer, and a frozen copy of lines and
+  totals; its PDF is rendered only from that copy.
+- FR-74 An issued bill sets the quotation to `billed` and locks it. The owner can cancel the bill
+  with a reason (kept on record); the quotation returns to `approved` and can be billed again.
+- FR-75 Bill PDF has its own format [D31], no tax lines (internal bill, not a GST invoice) [D12],
+  no images, shareable and printable. Bills from a quotation show its number under the Invoice
+  Date [D46].
+- FR-76 **Direct bill** [D47]: "New bill" (next to "New quotation") starts a bill draft for a
+  walk-in customer who wants no quotation: customer name, phone, town and items. No quotation
+  number, no confirmation screen for the customer, no approval, no quotation PDF.
+- FR-77 A direct bill follows FR-71 to FR-73: weights, items-checked tick, issue; same number
+  series and PDF without the quotation number line.
+- FR-78 A **Bills** list shows drafts and issued bills with a "Direct" filter. Bill drafts not
+  issued within 15 days are deleted; the quotation stays `approved`.
+- FR-79 The sale ends when the bill is issued; there is no delivery step [D48].
 
 ### Quotation list
 - FR-80 A Quotations section lists all quotations with filters (status, date range, salesperson,
@@ -104,7 +120,7 @@ Permissions per action are in `SECURITY.md`.
 
 ### Automatic deletion
 - FR-85 Quotations not approved are deleted 15 days after creation by a daily server job [D19].
-- FR-86 Approved, delivered and billed quotations are never auto-deleted.
+- FR-86 Approved and billed quotations, and issued or cancelled bills, are never auto-deleted.
 - FR-87 Quotations due within 3 days show "expires in N days".
 
 ### Website enquiries
@@ -114,13 +130,27 @@ Permissions per action are in `SECURITY.md`.
   and convert an enquiry into a draft quotation with customer details filled in.
 - FR-92 New enquiries send a push notification to owner and office.
 
+### Owner reports
+- FR-95 A **Reports** screen for the owner and accountants [D50, D51] with a date range and quick presets: this week,
+  last week, this month, last month (IST; weeks Monday to Sunday).
+- FR-96 **Summary** for the range: quotations made, confirmed, approved and still unapproved;
+  bills issued (count and total), direct bills vs bills from quotations, cancelled bills; average
+  bill value; the same figures per salesperson; a week-by-week or day-by-day breakdown.
+- FR-97 **Item quantities**: per item (product and size), quantity and unit sold, weight in kg
+  for per-kg items, and amount, from issued bills only.
+- FR-98 **Bill list**: every issued bill in the range with number, date, customer, town,
+  salesperson, source (quotation or direct), item lines with quantities, and total.
+- FR-99 Every report downloads as a **landscape A4 PDF** or an **Excel (.xlsx)** file. Money in
+  rupees with paise as on bills; no GST of any kind [D11, D12]. Cancelled bills are excluded from
+  totals and listed separately.
+
 ### Connectivity
 - FR-110 The app works online. When the connection is lost or very weak, it switches to
   offline mode automatically (D05).
 - FR-111 A status chip always shows good / weak network / offline with pending-change count.
 - FR-112 Offline: browse cached catalog, view recent quotations, create and edit drafts with a
   provisional number; they sync automatically when the connection returns.
-- FR-113 Confirm, approve, deliver, weights and bills need a connection. A conflicting change
+- FR-113 Confirm, approve, bills (drafts, weights, issue) need a connection. A conflicting change
   is shown side by side for the user to choose; nothing is overwritten silently.
 
 ## 4. Website
@@ -146,7 +176,7 @@ Permissions per action are in `SECURITY.md`.
 | NFR-03 | Quotation screen opens in under 2 s on a mid-range phone over 4G. |
 | NFR-04 | Totals match to the paisa between screen, PDF and database. |
 | NFR-05 | Every permission checked on the server; database not reachable from the browser. |
-| NFR-06 | Daily automatic backups; weekly CSV export of approved/delivered quotations and bills. |
+| NFR-06 | Daily automatic backups; weekly CSV export of approved/billed quotations and bills. |
 | NFR-07 | Activity log for every quotation change, approval and bill action. |
 | NFR-08 | Times shown in IST; Indian number format (1,23,456.00). |
 | NFR-09 | Website Lighthouse 90+ (performance, accessibility, SEO) on mobile. |

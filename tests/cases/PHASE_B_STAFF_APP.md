@@ -45,7 +45,8 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B4-08 | FR-30 | e2e | After save | Review screen opens; read-only; no PDF button yet | Not run | |
 | B4-09 | FR-31/32 | e2e | Confirm | status chip "Confirmed"; PDF / Share / Print appear | Not run | |
 | B4-10 | FR-40/42 | e2e | Download PDF; extract text | number, date, customer, lines, totals, salesperson match API; no image objects in PDF | Not run | |
-| B4-11 | FR-41 | e2e | PDF layout | matches `docs/EXPORTS.md` §1 (placeholder until D30) | Blocked (D30) for final format | |
+| B4-11 | FR-41 | manual | Print the 6-line and 18-line fixture PDFs and lay them next to `docs/pdf/quotation/*.pdf` | same layout, colours, fonts, spacing and page breaks; differences listed in `PROGRESS.md` | Not run | |
+| B4-22 | FR-40 | e2e | Download, then share to WhatsApp and print on Android and iPhone | file `Quotation-LE-QTN-…pdf` opens; share sheet works; prints on A4 | Not run | |
 | B4-12 | FR-50/51 | e2e | Edit confirmed quotation: remove a line | back to draft; PDF button hidden | Not run | |
 | B4-13 | FR-60 | e2e | Search the list by quotation number, tap the tick on the confirmed row (sales) | one confirm tap; tick turns green; approval time shown next to quotation date | Not run | |
 | B4-14 | FR-60 | e2e | Office user taps tick on a confirmed quotation; accountant views the same list | office: approved, green; accountant: no tick button | Not run | |
@@ -56,21 +57,23 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B4-19 | — | e2e | Accountant | sees list and PDF; no edit/approve/cancel buttons | Not run | |
 | B4-20 | NFR-04 | e2e | Compare screen total, PDF total, API total | identical to the paisa | Not run | |
 
-## B5 Deliveries and bills
+## B5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| B5-01 | FR-61 | e2e | Deliveries tab | approved quotations, oldest first | Not run | |
-| B5-02 | FR-63 | e2e | Enter `180.250` on pipe line | amount ₹44,161.25; estimate chip gone | Not run | |
-| B5-03 | FR-63 | e2e | Enter `180.2505` | validation error (max 3 decimals) | Not run | |
-| B5-04 | FR-62 | e2e | Loading slip PDF | no prices; item, size, qty, unit, tick boxes; no images | Not run | |
-| B5-05 | FR-64 | e2e | Mark delivered with unweighed pipe | blocked with message naming the line | Not run | |
-| B5-06 | FR-70 | e2e | Draft / confirmed quotation | no "Generate bill" button | Not run | |
-| B5-07 | FR-71 | e2e | Bill confirmation without tick | Confirm button disabled | Not run | |
-| B5-08 | FR-71/72 | e2e | Approved with unweighed line → bill screen | line highlighted "weight needed"; cannot confirm | Not run | |
-| B5-09 | FR-73/75 | e2e | Tick → Confirm and generate bill → PDF | bill no. `LE/B/…`, actual weights, final amounts, no "estimate", no images | Not run | |
-| B5-10 | FR-74 | e2e | After bill, open edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
-| B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); edit enabled | Not run | |
-| B5-12 | FR-75 | e2e | Bill layout | per `docs/EXPORTS.md` §3 (placeholder until D31; no GST, GSTIN or tax % anywhere, D12) | Blocked (D31) for final format | |
+| B5-01 | FR-61 | e2e | Open an approved quotation; open a confirmed one; look at the tabs | approved: Make bill button; confirmed: none; no Deliveries tab anywhere | Not run | |
+| B5-02 | FR-72 | e2e | Make bill → enter `180.250` on the pipe line | amount ₹44,161.25 | Not run | |
+| B5-03 | FR-72 | e2e | Enter `180.2505` | validation error (max 3 decimals) | Not run | |
+| B5-04 | FR-71 | e2e | In the bill draft remove a line, add an extra item, change a quantity; then open the quotation | bill totals update; quotation shows its original lines | Not run | |
+| B5-05 | FR-71 | e2e | Leave the bill draft and come back from the Bills list | changes kept; draft badge shown | Not run | |
+| B5-06 | FR-70 | e2e | Draft / confirmed quotation | no "Make bill" button | Not run | |
+| B5-07 | FR-71 | e2e | Bill confirmation without tick | Issue button disabled | Not run | |
+| B5-08 | FR-72 | e2e | Bill draft with unweighed pipe → Done | line highlighted "weight needed"; cannot issue | Not run | |
+| B5-09 | FR-73/75 | e2e | Tick → Issue bill → PDF | bill no. `LE/INV/…`, Quotation No. shown, actual weights, final amounts, no "estimate", no images; quotation shows Billed | Not run | |
+| B5-10 | FR-74 | e2e | After issue, open the quotation's edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
+| B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); quotation back to Approved with Make bill | Not run | |
+| B5-13 | FR-76/77 | e2e | Home → New bill → customer, pipe line with weight 180.250 kg, sheet line → Done → tick → Issue bill | bill PDF opens; no quotation number; no confirmation-for-customer or approve screens shown | Not run | |
+| B5-14 | FR-78 | e2e | Bills list "Direct" filter; Quotations list | direct bill listed under Direct; not in Quotations | Not run | |
+| B5-12 | FR-75 | manual | Print the 6-line and 24-line bill fixtures next to `docs/pdf/bill/*.pdf` | same layout, colours, fonts and page breaks; differences listed in `PROGRESS.md` | Not run | |
 
 ## B6 Home, settings, enquiries, customers
 | ID | FR | Type | Steps | Expected | Result | Evidence |
@@ -91,8 +94,16 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B7-03 | FR-110 | e2e | `context.setOffline(true)` | red "Offline" chip within 5 s | Not run | |
 | B7-04 | FR-112 | e2e | Offline: browse catalog, open a recent quotation | both load from cache | Not run | |
 | B7-05 | FR-112 | e2e | Offline: create quotation | saved locally; number "PROVISIONAL"; chip "1 waiting" | Not run | |
-| B7-06 | FR-112 | e2e | Offline: open the review screen of an offline quotation | marked "PROVISIONAL, number pending"; PDF behaviour per D34 | Blocked (D34) | |
+| B7-06 | FR-112 | e2e | Offline: open the confirmation screen of an offline quotation; open a PDF downloaded earlier | marked "PROVISIONAL, number pending", PDF button says "Needs connection"; the earlier PDF opens and shares offline | Not run | |
 | B7-07 | FR-113 | e2e | Offline: Confirm / Approve / Bill / weights | disabled with reason "Needs connection" | Not run | |
 | B7-08 | FR-112 | e2e | Back online | outbox syncs; real number; chip green; no duplicate in list | Not run | |
 | B7-09 | FR-113 | e2e | Conflict (server version changed) | Sync screen shows both versions; choosing one saves it | Not run | |
 | B7-10 | FR-112 | e2e | Close and reopen app while offline with pending item | pending item still there | Not run | |
+
+## B8 Owner reports
+| ID | FR | Type | Steps | Expected | Result | Evidence |
+|---|---|---|---|---|---|---|
+| B8-01 | FR-95 | e2e | Owner opens More → Reports, picks This month | Summary shows the API figures | Not run | |
+| B8-02 | FR-99 | e2e | Download PDF and Excel for Items and Bills | files download with the documented names; PDF is landscape | Not run | |
+| B8-03 | FR-95 | e2e | Sales and office users; accountant user | sales, office: no Reports entry, `/reports` shows "Not allowed"; accountant: Reports works and downloads | Not run | |
+| B8-04 | FR-99 | manual | Open the Excel file on a phone and on a computer; open the PDF on Android and iPhone | readable; totals equal the app | Not run | |

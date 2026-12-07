@@ -7,12 +7,12 @@ Stack: ADR 0005. Hosting: ADR 0006. Front ends on Vercel (D28); backend host ope
 | Env | Backend (API + worker) | Database / files | Front ends | Use | Data |
 |---|---|---|---|---|---|
 | Local | `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL 16 + MinIO in Docker | `npm run dev -w staff` (:5173), `npm run dev -w web` (:5174) | development, tests | seed (synthetic) |
-| Staging | Docker Compose on one small server (`api-staging.<domain>`) | PostgreSQL in the same Compose, MinIO or a staging bucket | Vercel preview URL per PR, `/api/*` rewritten to the staging API | phone testing, owner demos | seed (synthetic) |
+| Staging | Docker Compose on one small server (`api-staging.<domain>`) | PostgreSQL in the same Compose, MinIO or a staging bucket | Vercel preview URL per pushed branch, `/api/*` rewritten to the staging API | phone testing, owner demos | seed (synthetic) |
 | Production | API + worker containers (D33) | PostgreSQL 16 with daily backups; S3 bucket (D33) | Vercel: `staff.<domain>`, `www.<domain>` [D23] | live | real |
 
-Front-end PR previews: Vercel builds `frontend/staff`
-and `frontend/web` for every PR and posts the preview URLs. Backend changes reach staging after
-merge; a backend PR the staff app depends on is tested locally, or deployed to staging from the
+Front-end branch previews: Vercel builds `frontend/staff`
+and `frontend/web` for every pushed branch and shows the preview URLs in the Vercel dashboard (and on the branch's commit status in GitHub). Backend changes reach staging after
+merge; a backend branch the staff app depends on is tested locally, or deployed to staging from the
 branch on request.
 
 ## Seeing the output at each step
@@ -21,7 +21,7 @@ branch on request.
 |---|---|
 | Local staff app on your phone | `npm run dev -w staff -- --host`, open `http://<laptop-LAN-IP>:5173` on the same Wi-Fi (install needs HTTPS: use the preview URL for install tests) |
 | API docs | `http://localhost:8000/docs` (FastAPI Swagger UI) locally; on staging at `/docs` behind staff login |
-| Every PR | preview URLs on the PR; open on Android + iPhone and install |
+| Every branch | preview URLs from Vercel for that branch; open on Android + iPhone and install |
 | Database | `docker compose -f infra/docker-compose.yml exec db psql -U lakshmi`, or pgAdmin/DBeaver on localhost |
 | Files | MinIO console `http://localhost:9001` locally |
 | Jobs | `job_runs` table; Procrastinate shell (`uv run procrastinate --app=app.workers.app shell`) |
@@ -55,14 +55,15 @@ For the owner: send the preview link with three lines on what to try.
    preview build on both phones + evidence in `PROGRESS.md`).
 2. Backend: CI builds the images; deploy to staging; production only with the lead's go-ahead.
 3. Migrations: `uv run alembic upgrade head` on staging first; on production only after a fresh
-   backup. Each migration's PR has rollback notes.
+   backup. Each migration's branch report has rollback notes.
 4. Front ends: before go-live `main` deploys to staging URLs; after go-live (step 7) to production.
 5. Tag `v0.<step>.0`; note it in `PROGRESS.md`.
 6. Rollback: redeploy the previous image or static build; database per the migration's notes.
 
 ## API image
-Python 3.12 slim image built from `infra/`. If the PDF decision (D34) needs system libraries
-(fonts, rendering libraries), they are added here and checked in CI by rendering a sample.
+Python 3.12 slim image built from `infra/`. It installs WeasyPrint's system libraries (Pango,
+HarfBuzz) for PDFs (ADR 0007); fonts are bundled in `backend/app/pdf/fonts/`. CI renders the
+sample fixtures in this image to prove it works (case A4-26).
 
 ## Backups
 Daily `pg_dump` of production kept 30 days off the server (or the managed database's backups),

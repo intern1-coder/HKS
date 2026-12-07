@@ -13,7 +13,7 @@ The file `docs/LESSONS_LEARNED.md` stores every error met in this project and ho
   happened, root cause, the exact fix, and how to prevent it (a test case ID where possible).
 - If a known fix had to change, update that entry; never add a duplicate.
 - A milestone is not done while a fixed error from it has no entry (checked in `PROGRESS.md` and
-  the PR checklist).
+  the branch handoff checklist in `tests/AGENT_RUNBOOK.md` §9).
 
 ## Keep it useful
 - One entry per distinct root cause. Exact messages, exact commands. No secrets, keys or real
