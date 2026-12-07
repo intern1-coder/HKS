@@ -54,7 +54,7 @@ last_seen_at, user_agent`. Deleting a session signs that device out.
 | Column | Notes |
 |---|---|
 | id | uuid, may be generated on the device |
-| number | unique; `LE/26-27/0001`; null only while never synced |
+| number | unique; `LE/QTN/2026/001` (D36); null only while never synced |
 | revision | int, +1 per edit after approval |
 | version | int, +1 per save; optimistic concurrency |
 | customer_id, customer_name, customer_phone, customer_town | snapshot |
@@ -85,7 +85,7 @@ quotation_id, actor_id, type` (`created`,`edited`,`confirmed`,`approved`,`revise
 cancelled_by, cancel_reason`. Partial unique index: one `issued` bill per quotation. A quotation
 with any bill is excluded from the purge.
 
-**counters**: `series` (`quotation`,`bill`), `period` (FY label such as `26-27` for quotations, `all` for bills, D13), `next_value`; row-locked on allocation.
+**counters**: `series` (`quotation`,`bill`), `period` (calendar year such as `2026` for quotations, D36; `all` for bills, D13), `next_value`; row-locked on allocation.
 
 **enquiries**: `id, name, phone, town, email, message, status` (`new`,`contacted`,`converted`,
 `closed`), `assigned_to, staff_notes, quotation_id, ip_hash, read_at, created_at`.

@@ -36,6 +36,7 @@ same branch as the regenerated `docs/openapi.json`.**
 | 409 | `quotation_locked` | edit/cancel while an issued bill exists |
 | 409 | `bill_exists` | generating a second bill |
 | 409 | `not_checked` | bill request without `checked: true` |
+| 409 | `pdf_not_available` | quotation PDF before `confirmed`, or loading slip before `approved` |
 | 429 | `rate_limited` | enquiry form |
 
 ## Endpoints
@@ -72,7 +73,13 @@ same branch as the regenerated `docs/openapi.json`.**
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |
 
 
-PDF endpoints (quotation, loading slip, bill) are added here once D34 is decided.
+PDFs (ADR 0007; `application/pdf`, `Content-Disposition: attachment`):
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| GET `/quotations/{id}/pdf` | `quotations.view` | `confirmed` onward, else 409 `pdf_not_available`; rendered on demand; `Quotation-LE-QTN-2026-001.pdf` |
+| GET `/quotations/{id}/loading-slip.pdf` | `deliveries.edit` | `approved` onward; no prices |
+| GET `/bills/{id}/pdf` | `quotations.view` | the PDF stored at issue (`pdf_key`); cancelled bills carry a CANCELLED watermark |
 
 Public (used by the website):
 

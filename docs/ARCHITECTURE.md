@@ -48,7 +48,7 @@ Stack decision: ADR 0005 (team stack). PWA: ADR 0001. Money: ADR 0003. Offline: 
 | `backend/app/workers` | A | Procrastinate tasks and periodic schedules |
 | `infra/` | A | `docker-compose.yml` (PostgreSQL 16, MinIO, API, worker), Dockerfiles |
 | `docs/openapi.json` | A | Generated from FastAPI, committed; the contract for the front ends |
-| `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, PDF download/share (approach per D34) |
+| `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, PDF download/share, PDFs kept on the device for offline re-share |
 | `frontend/shared` | B | UI components, design tokens, generated API client, preview maths, connection monitor |
 | `frontend/web` | C (website) | Marketing pages, MDX content, pre-rendering |
 
@@ -116,7 +116,7 @@ too weak. The server cannot see a phone's signal, so the device measures it:
 | Browse catalog with images | Yes (service-worker cache) |
 | View recent quotations (last 50 opened + last 7 days) | Yes (IndexedDB) |
 | Create a quotation / edit a draft | Yes, provisional number, synced later |
-| Review screen, marked "Provisional" (offline PDF behaviour decided with D34) | Yes |
+| Confirmation screen, marked "Provisional"; no new PDF offline (earlier PDFs re-shareable) | Yes |
 | Confirm, approve, weights, deliver, bill, edit confirmed/approved | No (need server time and number) |
 
 Sync: client-generated UUIDs make saves idempotent; each quotation has a `version`; a stale
@@ -131,7 +131,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | PWA | `vite-plugin-pwa` (Workbox), web manifest; Dexie (IndexedDB) for offline |
 | UI | Tailwind CSS + shadcn/ui; tokens from Figma |
 | Front-end data | TanStack Query, React Hook Form + Zod, client generated from `docs/openapi.json` |
-| PDFs | **Open (D34)**: planned after the owner's quotation and bill templates arrive. Leaning: no paid PDF API |
+| PDFs | WeasyPrint on the server, HTML/CSS templates in `backend/app/pdf/templates/`, bundled Carlito/Tinos fonts (ADR 0007) |
 | Website rendering | Build-time pre-rendering of public pages (D32) |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings; `uv` |
 | Database | PostgreSQL 16, SQLAlchemy 2.x async (asyncpg), Alembic |

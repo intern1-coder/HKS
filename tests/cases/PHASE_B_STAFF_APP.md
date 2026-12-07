@@ -45,7 +45,8 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B4-08 | FR-30 | e2e | After save | Review screen opens; read-only; no PDF button yet | Not run | |
 | B4-09 | FR-31/32 | e2e | Confirm | status chip "Confirmed"; PDF / Share / Print appear | Not run | |
 | B4-10 | FR-40/42 | e2e | Download PDF; extract text | number, date, customer, lines, totals, salesperson match API; no image objects in PDF | Not run | |
-| B4-11 | FR-41 | e2e | PDF layout | matches `docs/EXPORTS.md` §1 (placeholder until D30) | Blocked (D30) for final format | |
+| B4-11 | FR-41 | manual | Print the 6-line and 18-line fixture PDFs and lay them next to `design/quotation-format/*.pdf` | same layout, colours, fonts, spacing and page breaks; differences listed in `PROGRESS.md` | Not run | |
+| B4-22 | FR-40 | e2e | Download, then share to WhatsApp and print on Android and iPhone | file `Quotation-LE-QTN-…pdf` opens; share sheet works; prints on A4 | Not run | |
 | B4-12 | FR-50/51 | e2e | Edit confirmed quotation: remove a line | back to draft; PDF button hidden | Not run | |
 | B4-13 | FR-60 | e2e | Search the list by quotation number, tap the tick on the confirmed row (sales) | one confirm tap; tick turns green; approval time shown next to quotation date | Not run | |
 | B4-14 | FR-60 | e2e | Office user taps tick on a confirmed quotation; accountant views the same list | office: approved, green; accountant: no tick button | Not run | |
@@ -91,7 +92,7 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B7-03 | FR-110 | e2e | `context.setOffline(true)` | red "Offline" chip within 5 s | Not run | |
 | B7-04 | FR-112 | e2e | Offline: browse catalog, open a recent quotation | both load from cache | Not run | |
 | B7-05 | FR-112 | e2e | Offline: create quotation | saved locally; number "PROVISIONAL"; chip "1 waiting" | Not run | |
-| B7-06 | FR-112 | e2e | Offline: open the review screen of an offline quotation | marked "PROVISIONAL, number pending"; PDF behaviour per D34 | Blocked (D34) | |
+| B7-06 | FR-112 | e2e | Offline: open the confirmation screen of an offline quotation; open a PDF downloaded earlier | marked "PROVISIONAL, number pending", PDF button says "Needs connection"; the earlier PDF opens and shares offline | Not run | |
 | B7-07 | FR-113 | e2e | Offline: Confirm / Approve / Bill / weights | disabled with reason "Needs connection" | Not run | |
 | B7-08 | FR-112 | e2e | Back online | outbox syncs; real number; chip green; no duplicate in list | Not run | |
 | B7-09 | FR-113 | e2e | Conflict (server version changed) | Sync screen shows both versions; choosing one saves it | Not run | |

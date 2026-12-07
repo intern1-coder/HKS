@@ -85,8 +85,8 @@ quotation (in the to-do list, has a bill), not extra statuses.
 
 ## 6. Numbering
 
-- Quotation: `LE/<FY>/<0001>` [D14], where the Indian financial year runs 1 April – 31 March
-  (`FY` label `26-27`) and the sequence resets on 1 April.
+- Quotation: `LE/QTN/<YYYY>/<NNN>` as in the owner's template [D36], calendar year, resets on
+  1 January; three digits, growing to four after 999.
 - Bill: `LE/B/<0001>` [D13], one continuous series that never resets.
 - Numbers allocated with a locked counter row per series and period: no duplicates under
   concurrency; gaps allowed only for deleted quotations.

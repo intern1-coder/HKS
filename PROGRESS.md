@@ -8,8 +8,35 @@ This file is how the next developer or Claude session knows where things stand.
 
 | Step | Milestone | State | Next |
 |---|---|---|---|
-| 0 | Decisions with owner | In progress: D11, D12, D13, D17, D28, D29, D35 answered; D10, D16, D33 open; PDF samples D30, D31 awaited | Backend host (D33) |
+| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36–D41 template questions, D10, D16, D33 open; bill format D31 awaited | Answer D36–D41 |
 | 1 | P0 Foundations | Not started | Start when the developer says go |
+
+## 2026-12-07 — Quotation PDF template and branch-only workflow (branch `docs/quotation-pdf`)
+
+Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
+
+### Change
+- Saved the developer's quotation templates (one page, two pages; dummy items) in
+  `design/quotation-format/` and wrote the exact layout, colours, fonts, field sources and page
+  flow in its README. D30 closed.
+- ADR 0007: PDFs rendered on the server from HTML/CSS with WeasyPrint, bundled Carlito/Tinos fonts.
+  D34 closed. Page count follows the lines automatically (no separate one-page/two-page choice).
+- PDF endpoints and `pdf_not_available` in `docs/API.md`; quotation PDF added to A4, loading slip
+  and bill PDF to A5; cases A4-26–A4-35, A5-13–A5-14, B4-22; B4-11 and B7-06 unblocked.
+- Quotation number default now follows the template, `LE/QTN/2026/001` (D36 replaces D14).
+- New questions D36–D41 from the template check.
+- Workflow: agents never open pull requests. They push a feature branch and send the handoff in
+  `tests/AGENT_RUNBOOK.md` §9; the developer reviews and merges. Rules, plans and tests updated.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `pdfinfo`, `pdffonts`, `pdfimages -list`, `pdftotext -layout` on both templates | A4; Carlito + Tinos; 0 raster images; text extracted for the spec |
+| Sum of template amounts | 63,765.00 and 1,18,695.00, both match the templates' totals |
+
+### Blockers / next step
+- Developer: D36–D41 (template questions), D33 (backend host), D16 (roles). Bill format (D31).
+- Next: P0 on branch `chore/p0-foundations`.
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)
 

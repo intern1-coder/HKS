@@ -53,7 +53,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-05 | FR-25 | unit | subtotal 6195125, discount 50000, round off on | round_off −25, total 6145100 | Not run | |
 | A4-06 | FR-24 | unit | Rounding: 3 pcs × 3333 paise; 1 g × 1 paise/kg | 9999; 0 (half-up per line) | Not run | |
 | A4-07 | FR-20 | int | PUT quotation with phone "98765 43210" | customer phone `+919876543210`; missing town → 400 | Not run | |
-| A4-08 | FR-21 | int | PUT new quotation | number `LE/26-27/0001` format; `quoted_at` server time; salesperson = caller | Not run | |
+| A4-08 | FR-21 | int | PUT new quotation | number `LE/QTN/2026/001` format (D36); `quoted_at` server time; salesperson = caller | Not run | |
 | A4-09 | FR-21 | int | 20 parallel creates | 20 distinct consecutive numbers | Not run | |
 | A4-10 | FR-24 | int | PUT with client-sent `amount_paise` / `total_paise` wrong | ignored; server values returned | Not run | |
 | A4-11 | FR-31 | int | Confirm draft with 0 lines | 409 `invalid_transition` | Not run | |
@@ -71,6 +71,16 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-22 | FR-42 | int | Quotation payload | has no image fields | Not run | |
 | A4-23 | — | int | Accountant PUT quotation | 403 | Not run | |
 | A4-24 | FR-24 | int | Quotation, customer, settings and bill snapshot payloads | no GST, GSTIN, HSN or tax-percentage fields (D11, D12) | Not run | |
+| A4-26 | FR-40 | int | Render fixture `tests/fixtures/pdf/quotation-6-lines.json` (the one-page template's dummy data) in the API image | 200 `application/pdf`; A4 portrait; exactly 1 page; fonts Carlito/Tinos embedded | Not run | |
+| A4-27 | FR-41 | int | Extract text of A4-26 | in order: name box, QUOTATION, customer block, Quotation No `LE/QTN/2026/001`, date `07 December 2026`, Quoted by, Office Contact, 6 rows with exact rates/amounts, Sub Total `₹ 63,765.00`, TOTAL `₹ 63,765.00`, Note, Terms, footer phone/address/email | Not run | |
+| A4-28 | FR-41 | int | Render `quotation-18-lines.json` (two-page template data) | exactly 2 pages; page 1 rows 01–12, page 2 rows 13–18; header, customer block, quoted-by strip, table header and footer on both pages; totals, note and terms only on page 2; TOTAL `₹ 1,18,695.00`; "Page 1 of 2" (D41) | Not run | |
+| A4-29 | FR-41 | int | 7, 8 and 13 lines; one line with a 3-line description | no row split across pages; totals, note and terms never separated; page count matches the flow rule | Not run | |
+| A4-30 | FR-42 | int | `pdfimages -list` on every rendered PDF | 0 raster images | Not run | |
+| A4-31 | FR-24 | int | Text of every rendered PDF | no "GST", "GSTIN", "HSN", "CGST", "SGST", "IGST" or "%" tax wording (D11) | Not run | |
+| A4-32 | NFR-04 | int | Compare PDF totals with GET `/quotations/{id}` | identical to the paisa; discount and round-off rows shown only when not zero | Not run | |
+| A4-33 | FR-32 | int | GET `/quotations/{id}/pdf` for a draft; as accountant for a confirmed one | draft: 409 `pdf_not_available`; accountant: 200 | Not run | |
+| A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; Size / length shows length and count (D37) | Not run | |
+| A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s on the staging server | Not run | |
 
 ## A5 Delivery and bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
@@ -87,6 +97,8 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-10 | FR-74 | int | Sales cancels bill | 403; owner with reason → cancelled, quotation editable | Not run | |
 | A5-11 | FR-73 | int | Change product name after billing | bill snapshot unchanged | Not run | |
 | A5-12 | FR-73 | int | Bill with stale version | 409 `version_conflict` | Not run | |
+| A5-13 | FR-75 | int | Issue a bill; GET `/bills/{id}/pdf` twice; then edit a product name | PDF stored at `pdf_key`; both downloads byte-identical; still identical after the product edit | Not run | |
+| A5-14 | FR-62 | int | GET `/quotations/{id}/loading-slip.pdf` for approved; for confirmed | approved: no prices or amounts, 0 images; confirmed: 409 `pdf_not_available` | Not run | |
 
 ## A6 Jobs, dashboard, settings
 | ID | FR | Type | Steps | Expected | Result | Evidence |

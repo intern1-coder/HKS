@@ -61,8 +61,9 @@ For the owner: send the preview link with three lines on what to try.
 6. Rollback: redeploy the previous image or static build; database per the migration's notes.
 
 ## API image
-Python 3.12 slim image built from `infra/`. If the PDF decision (D34) needs system libraries
-(fonts, rendering libraries), they are added here and checked in CI by rendering a sample.
+Python 3.12 slim image built from `infra/`. It installs WeasyPrint's system libraries (Pango,
+HarfBuzz) for PDFs (ADR 0007); fonts are bundled in `backend/app/pdf/fonts/`. CI renders the
+sample fixtures in this image to prove it works (case A4-26).
 
 ## Backups
 Daily `pg_dump` of production kept 30 days off the server (or the managed database's backups),
