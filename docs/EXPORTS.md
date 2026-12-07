@@ -9,7 +9,7 @@ come only from the frozen bill snapshot and never change after issue.
 
 ## 1. Quotation PDF (owner's format, D30)
 
-The full layout, colours, fonts and field sources are in `design/quotation-format/README.md`,
+The full layout, colours, fonts and field sources are in `docs/pdf/quotation/README.md`,
 next to the two template PDFs. Summary:
 
 - Header on every page: charcoal name box with tagline; "QUOTATION" on the right.
@@ -52,6 +52,6 @@ amount, salesperson. Amounts in rupees with 2 decimals (`1234.50`), UTF-8 with B
 
 ## Changing a format
 
-Put the owner's sample in `design/quotation-format/` or `design/bill-format/`, update the
+Put the owner's sample in `docs/pdf/quotation/` or `docs/pdf/bill/`, update the
 layout here, close D30/D31 in `00-decisions.md`, and change only the matching template in
 `backend/app/pdf/templates/`. Its test cases (`tests/cases/PHASE_B_STAFF_APP.md`) must be updated on the same branch.

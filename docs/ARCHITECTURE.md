@@ -158,5 +158,5 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 ├── frontend/               staff/, web/, shared/, package.json (npm workspaces)                               (B1, C2)
 ├── infra/                  docker-compose.yml, Dockerfiles                                                     (P0)
 ├── tests/                  cases/, runbook, UAT, unit/, integration/, e2e/, fixtures/
-└── design/                 quotation-format/, bill-format/
+└── docs/pdf/               quotation/, bill/ (templates + layout specs)
 ```

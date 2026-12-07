@@ -17,7 +17,7 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 
 ### Change
 - Saved the developer's quotation templates (one page, two pages; dummy items) in
-  `design/quotation-format/` and wrote the exact layout, colours, fonts, field sources and page
+  `docs/pdf/quotation/` and wrote the exact layout, colours, fonts, field sources and page
   flow in its README. D30 closed.
 - ADR 0007: PDFs rendered on the server from HTML/CSS with WeasyPrint, bundled Carlito/Tinos fonts.
   D34 closed. Page count follows the lines automatically (no separate one-page/two-page choice).

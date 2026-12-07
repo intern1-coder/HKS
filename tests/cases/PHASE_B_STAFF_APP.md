@@ -45,7 +45,7 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B4-08 | FR-30 | e2e | After save | Review screen opens; read-only; no PDF button yet | Not run | |
 | B4-09 | FR-31/32 | e2e | Confirm | status chip "Confirmed"; PDF / Share / Print appear | Not run | |
 | B4-10 | FR-40/42 | e2e | Download PDF; extract text | number, date, customer, lines, totals, salesperson match API; no image objects in PDF | Not run | |
-| B4-11 | FR-41 | manual | Print the 6-line and 18-line fixture PDFs and lay them next to `design/quotation-format/*.pdf` | same layout, colours, fonts, spacing and page breaks; differences listed in `PROGRESS.md` | Not run | |
+| B4-11 | FR-41 | manual | Print the 6-line and 18-line fixture PDFs and lay them next to `docs/pdf/quotation/*.pdf` | same layout, colours, fonts, spacing and page breaks; differences listed in `PROGRESS.md` | Not run | |
 | B4-22 | FR-40 | e2e | Download, then share to WhatsApp and print on Android and iPhone | file `Quotation-LE-QTN-…pdf` opens; share sheet works; prints on A4 | Not run | |
 | B4-12 | FR-50/51 | e2e | Edit confirmed quotation: remove a line | back to draft; PDF button hidden | Not run | |
 | B4-13 | FR-60 | e2e | Search the list by quotation number, tap the tick on the confirmed row (sales) | one confirm tap; tick turns green; approval time shown next to quotation date | Not run | |

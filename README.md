@@ -40,6 +40,6 @@ Docker Compose, `uv` and npm. Reasons: `docs/adr/0005-team-stack.md`.
 docs/           decisions, PRD, architecture, database, API, business rules, screens, exports, security, design, catalog, ADRs
 plans/          implementation plan, phases (A backend, B staff app, C website), testing, deployment, go-live, acceptance cases
 tests/          test cases per phase, agent runbook, UAT checklist (code folders come later)
-design/         owner's quotation and bill PDF samples (to be added)
+docs/pdf/       quotation and bill PDF templates and their layout specs
 backend/ frontend/ infra/   created in milestone P0
 ```

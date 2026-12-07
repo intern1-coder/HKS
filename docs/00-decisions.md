@@ -25,7 +25,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D17 | **Each person has their own login** (email + password created by the owner) with one role that decides what they can do. No shared logins, no phone OTP. | devvvv, 2026-12-07 |
 | D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with a preview for every pushed branch. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
 | D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go to packing and delivery, then weights, bill confirmation and the bill. Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
-| D30 | **Quotation PDF format** received: one-page and two-page templates in `design/quotation-format/`; layout written down in its README and `EXPORTS.md` §1. | devvvv, 2026-12-07 |
+| D30 | **Quotation PDF format** received: one-page and two-page templates in `docs/pdf/quotation/`; layout written down in its README and `EXPORTS.md` §1. | devvvv, 2026-12-07 |
 | D34 | **PDFs rendered on the server** from HTML/CSS templates with WeasyPrint; no paid PDF API. Page count follows the number of lines automatically. See ADR 0007. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
@@ -59,4 +59,4 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 
 | ID | Needed | Placeholder in use | Where to put it |
 |---|---|---|---|
-| D31 | **Bill PDF format** (sample from owner, separate from quotation) | Layout in EXPORTS §3 | `design/bill-format/` |
+| D31 | **Bill PDF format** (sample from owner, separate from quotation) | Layout in EXPORTS §3 | `docs/pdf/bill/` |

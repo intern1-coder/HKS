@@ -4,7 +4,7 @@ Status: **Accepted** (devvvv, 2026-12-07). Closes D34. Quotation layout: D30 (re
 Bill layout: still waiting for D31.
 
 ## Context
-The developer supplied the quotation templates (`design/quotation-format/`). They are clean A4
+The developer supplied the quotation templates (`docs/pdf/quotation/`). They are clean A4
 documents with a dark header box, a striped table that repeats its header on every page, a
 totals box, a note, terms and a fixed footer. PDFs must look the same on every phone, never carry
 images, use only server values, and must not need a paid service.
