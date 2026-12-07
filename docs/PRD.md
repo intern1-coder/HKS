@@ -14,10 +14,10 @@ wrongly delivered. There is no record of quotations, approvals or deliveries.
 
 | Role | Who | Summary |
 |---|---|---|
-| `owner` | K Ram and family | Everything, including users, settings, cancelling bills |
-| `sales` | Counter staff | Quotations end to end, approve (tick), weights, bills |
+| `owner` | K Ram and family | Everything, including users, settings, cancelling bills, reports |
+| `sales` | Counter staff | Quotations end to end, approve (tick), bills incl. direct bills and weights |
 | `office` | Office staff | Like sales, including approve [D35]; manages catalog and enquiries |
-| `accountant` | Accountants | Read-only, PDF and CSV export [D16] |
+| `accountant` | Accountants | Read-only, PDF and CSV export, reports [D16, D51] |
 | Visitor | Website customers | Browse products, send an enquiry; no login |
 
 Staff who only take out items have no login of their own unless the owner creates one [D16].

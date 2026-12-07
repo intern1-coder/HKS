@@ -35,7 +35,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 | Tables | `docs/DATABASE.md` |
 | API contract and error codes | `docs/API.md` |
 | Money, units, statuses, bills, numbering, 15-day rule | `docs/BUSINESS_RULES.md` |
-| Screens (S1–S20, W1–W8) | `docs/UI_UX.md` |
+| Screens (S1–S21, W1–W8) | `docs/UI_UX.md` |
 | PDFs and CSV | `docs/EXPORTS.md` |
 | Roles and permissions | `docs/SECURITY.md` |
 | Stitch + Figma process | `docs/DESIGN.md` |

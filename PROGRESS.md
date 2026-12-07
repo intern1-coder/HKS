@@ -21,8 +21,8 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
   flow in its README. D30 closed.
 - ADR 0007: PDFs rendered on the server from HTML/CSS with WeasyPrint, bundled Carlito/Tinos fonts.
   D34 closed. Page count follows the lines automatically (no separate one-page/two-page choice).
-- PDF endpoints and `pdf_not_available` in `docs/API.md`; quotation PDF added to A4, loading slip
-  and bill PDF to A5; cases A4-26–A4-35, A5-13–A5-14, B4-22; B4-11 and B7-06 unblocked.
+- PDF endpoints and `pdf_not_available` in `docs/API.md`; quotation PDF added to A4, bill PDF to A5
+  (a loading slip was planned here and later removed, D48); cases A4-26–A4-35, A5-13–A5-14, B4-22; B4-11 and B7-06 unblocked.
 - Quotation number default now follows the template, `LE/QTN/2026/001` (D36 replaces D14).
 - Template answers: any `LE` number (template form kept, D36); pipes and rods kg only (D37);
   items and units wait for the item list (D38); one-page style with `SS` names (D39); footer
