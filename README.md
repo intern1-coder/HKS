@@ -30,7 +30,7 @@ marketing website for Lakshmi Enterprises (formerly Hare Krishna Steel), Mysuru.
 ## Stack
 
 React + TypeScript + Vite (staff PWA and website), FastAPI (Python 3.12+), PostgreSQL 16 +
-SQLAlchemy + Alembic, S3-compatible storage (MinIO locally), Procrastinate, WeasyPrint PDFs,
+SQLAlchemy + Alembic, S3-compatible storage (MinIO locally), Procrastinate,
 Docker Compose, `uv` and npm. Reasons: `docs/adr/0005-team-stack.md`.
 
 ## Repository layout

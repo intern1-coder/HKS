@@ -53,8 +53,6 @@ same PR as the regenerated `docs/openapi.json`.**
 | GET `/customers?phone&q` · GET `/{id}` | `quotations.view` | lookup by phone, history |
 | GET `/quotations?status&from&to&salesperson&town&q&page` | `quotations.view` | list (FR-80/81) |
 | GET `/quotations/{id}` · GET `/{id}/events` | `quotations.view` | detail, activity log |
-| GET `/quotations/{id}/pdf` | `quotations.view` | quotation PDF (confirmed or later; 409 `invalid_transition` for drafts) |
-| GET `/quotations/{id}/loading-slip.pdf` | `quotations.view` | loading slip PDF (approved or later) |
 | PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: customer, items (inputs only), discount, round_off, notes; returns server totals and number |
 | POST `/quotations/{id}/confirm` | `quotations.edit` | draft → confirmed |
 | POST `/quotations/{id}/approve` | `quotations.approve` | confirmed → approved |
@@ -64,7 +62,7 @@ same PR as the regenerated `docs/openapi.json`.**
 | POST `/quotations/{id}/deliver` | `deliveries.edit` | approved → delivered |
 | GET `/deliveries` | `quotations.view` | approved quotations, oldest first |
 | POST `/quotations/{id}/bill` | `bills.issue` | body `{ version, checked: true }` → bill with snapshot |
-| GET `/bills/{id}` · GET `/bills?from&to&q` · GET `/bills/{id}/pdf` | `quotations.view` | bill, list, stored bill PDF |
+| GET `/bills/{id}` · GET `/bills?from&to&q` | `quotations.view` | bill and list |
 | POST `/bills/{id}/cancel` | `bills.cancel` | body `{ reason }` |
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
@@ -73,6 +71,8 @@ same PR as the regenerated `docs/openapi.json`.**
 | POST `/push/subscriptions` · DELETE | any staff | Web Push subscription |
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |
 
+
+PDF endpoints (quotation, loading slip, bill) are added here once D34 is decided.
 
 Public (used by the website):
 

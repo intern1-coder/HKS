@@ -29,10 +29,10 @@ golden cases in `tests/fixtures/rules/`.
 | B1 | Vite app skeleton in `frontend/staff`, routing, layout, bottom tabs/sidebar, tokens from Figma, `vite-plugin-pwa` manifest, icons, service worker, "new version" toast | — | installs on Android + iPhone (UAT); checks green |
 | B2 | Login, session guard, install help card, users admin | S1, S2, S18 | keyboard and a11y checks; role-based menu |
 | B3 | Catalog browsing, search, full-screen gallery, admin catalog with image upload | S4–S6, S17 | e2e: add product with image → visible in catalog |
-| B4 | Quotation editor with unit-aware quantity input, add-item sheet, review/confirm, download and share the server's quotation PDF, list with filters and expiry badge, detail with timeline and activity log, edit and approve | S7–S11 | e2e: create → review → confirm → PDF → edit → approve; amounts equal server values |
-| B5 | Deliveries to-do, weight entry (kg.gm), loaded ticks, loading slip PDF (from the API), mark delivered, bill confirmation, bill PDF (from the API), bill cancel (owner) | S12–S14 | e2e: approve → weigh → bill → PDF; bill button absent when not approved |
+| B4 | Quotation editor with unit-aware quantity input, add-item sheet, review/confirm, quotation PDF + share (approach per D34), list with filters and expiry badge, detail with timeline and activity log, edit and approve | S7–S11 | e2e: create → review → confirm → PDF → edit → approve; amounts equal server values |
+| B5 | Deliveries to-do, weight entry (kg.gm), loaded ticks, loading slip PDF, mark delivered, bill confirmation, bill PDF (approach per D34), bill cancel (owner) | S12–S14 | e2e: approve → weigh → bill → PDF; bill button absent when not approved |
 | B6 | Home dashboard, settings, enquiries inbox with convert, customers, push opt-in | S3, S15, S16, S19 | e2e: enquiry → convert → draft quotation |
-| B7 | Connection monitor + status chip, offline mode (cache, outbox, provisional number, provisional print view), sync, conflict screen | S20 | e2e in Playwright offline mode; UAT in airplane mode on both phones |
+| B7 | Connection monitor + status chip, offline mode (cache, outbox, provisional number), sync, conflict screen | S20 | e2e in Playwright offline mode; UAT in airplane mode on both phones |
 
 ## Definition of done per milestone
 Cases written first and all Pass; UAT items ticked on both phones; commands and results in

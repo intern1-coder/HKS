@@ -43,6 +43,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
 | D33 | Production hosting: where the API, worker and PostgreSQL run (e.g. a small VPS in India with Docker Compose, or a managed container host + managed PostgreSQL), which S3 provider holds images, and where the static front ends are served | Staging on one small server with Docker Compose; front ends on a static host with PR previews | DEPLOYMENT, step 7 |
+| D34 | **PDF generation approach** (library, server or browser, offline behaviour): planned after the owner's templates arrive (D30, D31) | Not built until decided; screens show the HTML review and bill confirmation views | EXPORTS, A4/A5, B4/B5 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
 ## Waiting for input files

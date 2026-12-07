@@ -91,7 +91,7 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B7-03 | FR-110 | e2e | `context.setOffline(true)` | red "Offline" chip within 5 s | Not run | |
 | B7-04 | FR-112 | e2e | Offline: browse catalog, open a recent quotation | both load from cache | Not run | |
 | B7-05 | FR-112 | e2e | Offline: create quotation | saved locally; number "PROVISIONAL"; chip "1 waiting" | Not run | |
-| B7-06 | FR-112 | e2e | Offline: open the review screen of an offline quotation | print-ready view marked "PROVISIONAL, number pending"; PDF button disabled until sync | Not run | |
+| B7-06 | FR-112 | e2e | Offline: open the review screen of an offline quotation | marked "PROVISIONAL, number pending"; PDF behaviour per D34 | Blocked (D34) | |
 | B7-07 | FR-113 | e2e | Offline: Confirm / Approve / Bill / weights | disabled with reason "Needs connection" | Not run | |
 | B7-08 | FR-112 | e2e | Back online | outbox syncs; real number; chip green; no duplicate in list | Not run | |
 | B7-09 | FR-113 | e2e | Conflict (server version changed) | Sync screen shows both versions; choosing one saves it | Not run | |

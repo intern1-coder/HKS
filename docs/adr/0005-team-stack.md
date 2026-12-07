@@ -18,7 +18,7 @@ needed here.)
 | UI | Tailwind CSS + shadcn/ui (Radix), shared in `frontend/shared` |
 | Front-end data | TanStack Query, React Hook Form + Zod, typed API client generated from `docs/openapi.json` (`openapi-typescript` + `openapi-fetch`) |
 | Offline store | Dexie (IndexedDB) for the outbox and cached quotations (ADR 0004) |
-| PDFs | Generated on the server in Python with **WeasyPrint** (Jinja2 HTML + CSS templates matched to the owner's formats); ReportLab as fallback if a layout cannot be done in HTML/CSS. No paid PDF API. Offline: a print-ready HTML view marked "Provisional" (browser print/share) |
+| PDFs | **Open (D34)**: planned after the owner's quotation and bill templates arrive. Leaning: no paid PDF API |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
 | Database | PostgreSQL 16, SQLAlchemy 2.x (async, asyncpg), Alembic migrations |
 | Files | S3-compatible object storage via boto3; MinIO locally; production provider open (D33) |
@@ -44,19 +44,11 @@ needed here.)
 Unchanged: PWA (ADR 0001), integer paise and grams (ADR 0003), online-first with offline fallback
 (ADR 0004), all requirements and business rules.
 
-## PDFs (decided 2026-12-07)
-No paid PDF API: quotations and bills hold customer data and a free, self-hosted library does the
-job. The API renders PDFs with **WeasyPrint** from Jinja2 HTML + CSS templates in
-`backend/app/templates/pdf/` (A4, `@page` rules, Noto fonts for ₹ and Indian scripts). One
-template per document, so changing a format (D30, D31) touches one file. ReportLab is the
-fallback for any layout HTML/CSS cannot do. Bill PDFs are rendered once from the frozen snapshot
-and stored in the private S3 bucket. Offline, the staff app shows the same layout as a print-ready
-HTML page marked "Provisional" (it can be printed or shared); the real PDF is made after sync.
-
-The API image needs WeasyPrint's system libraries (Debian/Ubuntu base):
-`libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 libfontconfig1
-shared-mime-info fonts-noto-core fonts-noto-ui-core` (plus `fonts-noto-extra` if Kannada or
-Hindi text is printed). Checked in CI by rendering a sample PDF inside the built image.
+## PDFs (open, D34)
+Not decided in this ADR. The user will supply the quotation and bill templates first; the PDF
+approach (which library, server or browser, offline behaviour) is planned after that and recorded
+in a new ADR. Candidates noted so far: server-side HTML/CSS rendering in Python (e.g. WeasyPrint),
+ReportLab, or browser-side rendering. A paid PDF API is not planned.
 
 ## Website and search engines (open question D32)
 A plain Vite single-page app sends an empty page to search engines until JavaScript runs, which is

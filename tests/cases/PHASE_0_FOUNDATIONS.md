@@ -11,7 +11,6 @@ Format and rules: `tests/README.md`. All start as `Not run`.
 | P0-05 | — | unit | `uv run pytest ../tests/unit` and `npm test` with one sample test each | 1 passed each | Not run | |
 | P0-06 | — | e2e | `npm run test:e2e` with one smoke test per front end | staff app and website load, title correct | Not run | |
 | P0-07 | — | int | GET `http://localhost:8000/api/health` | 200 `{ok:true}` | Not run | |
-| P0-12 | — | int | Inside the built API image, render a sample WeasyPrint PDF with ₹ text | PDF created; ₹ visible (fonts present) | Not run | |
 | P0-08 | — | manual | Open a PR | CI runs ruff, mypy, pytest, ESLint, tsc, Vitest, Playwright; all green | Not run | |
 | P0-09 | — | manual | Open the PR's preview URLs | staff app and website load over HTTPS | Not run | |
 | P0-10 | NFR-05 | manual | `git grep` for keys; check `.env.example` | no secret values committed; names only | Not run | |

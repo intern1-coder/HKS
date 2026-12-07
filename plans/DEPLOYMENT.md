@@ -61,10 +61,8 @@ For the owner: send the preview link with three lines on what to try.
 6. Rollback: redeploy the previous image or static build; database per the migration's notes.
 
 ## API image
-Debian/Ubuntu-based Python 3.12 image with WeasyPrint's system libraries:
-`libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b libharfbuzz-subset0 libfontconfig1
-shared-mime-info fonts-noto-core fonts-noto-ui-core` (add `fonts-noto-extra` for Kannada/Hindi).
-CI renders a sample PDF inside the built image (case P0-12). The worker uses the same image.
+Python 3.12 slim image built from `infra/`. If the PDF decision (D34) needs system libraries
+(fonts, rendering libraries), they are added here and checked in CI by rendering a sample.
 
 ## Backups
 Daily `pg_dump` of production kept 30 days off the server (or the managed database's backups),

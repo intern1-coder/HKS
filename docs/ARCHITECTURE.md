@@ -44,12 +44,11 @@ Stack decision: ADR 0005 (team stack). PWA: ADR 0001. Money: ADR 0003. Offline: 
 | `backend/app/domain` | A | Pure rules: units, money, kg.gm, totals, status transitions, expiry, bill eligibility. No I/O |
 | `backend/app/models`, `backend/alembic` | A | SQLAlchemy models, Alembic migrations |
 | `backend/app/services` | A | Use cases in transactions, numbering, audit events |
-| `backend/app/adapters` | A | S3 storage, web push, Turnstile, PDF rendering (WeasyPrint) |
-| `backend/app/templates/pdf` | A | Jinja2 HTML + CSS templates: quotation, loading slip, bill |
+| `backend/app/adapters` | A | S3 storage, web push, Turnstile |
 | `backend/app/workers` | A | Procrastinate tasks and periodic schedules |
 | `infra/` | A | `docker-compose.yml` (PostgreSQL 16, MinIO, API, worker), Dockerfiles |
 | `docs/openapi.json` | A | Generated from FastAPI, committed; the contract for the front ends |
-| `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, download/share of server PDFs, offline print view |
+| `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, PDF download/share (approach per D34) |
 | `frontend/shared` | B | UI components, design tokens, generated API client, preview maths, connection monitor |
 | `frontend/web` | C (website) | Marketing pages, MDX content, pre-rendering |
 
@@ -117,7 +116,7 @@ too weak. The server cannot see a phone's signal, so the device measures it:
 | Browse catalog with images | Yes (service-worker cache) |
 | View recent quotations (last 50 opened + last 7 days) | Yes (IndexedDB) |
 | Create a quotation / edit a draft | Yes, provisional number, synced later |
-| Review screen and provisional print view (marked "Provisional", printable/shareable) | Yes |
+| Review screen, marked "Provisional" (offline PDF behaviour decided with D34) | Yes |
 | Confirm, approve, weights, deliver, bill, edit confirmed/approved | No (need server time and number) |
 
 Sync: client-generated UUIDs make saves idempotent; each quotation has a `version`; a stale
@@ -132,7 +131,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | PWA | `vite-plugin-pwa` (Workbox), web manifest; Dexie (IndexedDB) for offline |
 | UI | Tailwind CSS + shadcn/ui; tokens from Figma |
 | Front-end data | TanStack Query, React Hook Form + Zod, client generated from `docs/openapi.json` |
-| PDFs | Generated on the server in Python with **WeasyPrint** (Jinja2 HTML + CSS templates matched to the owner's formats); ReportLab as fallback if a layout cannot be done in HTML/CSS. No paid PDF API. Offline: a print-ready HTML view marked "Provisional" (browser print/share) |
+| PDFs | **Open (D34)**: planned after the owner's quotation and bill templates arrive. Leaning: no paid PDF API |
 | Website rendering | Build-time pre-rendering of public pages (D32) |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings; `uv` |
 | Database | PostgreSQL 16, SQLAlchemy 2.x async (asyncpg), Alembic |

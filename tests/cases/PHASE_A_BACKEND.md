@@ -69,8 +69,6 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-21 | FR-61 | int | GET `/api/deliveries` | only approved, oldest approval first | Not run | |
 | A4-22 | FR-42 | int | Quotation payload | has no image fields | Not run | |
 | A4-23 | — | int | Accountant PUT quotation | 403 | Not run | |
-| A4-24 | FR-40/42 | int | GET `/quotations/{id}/pdf` for a confirmed quotation; extract text | number, date, customer, lines, totals, salesperson match the API; no images; ₹ renders | Not run | |
-| A4-25 | FR-32 | int | GET `/quotations/{id}/pdf` for a draft | 409 `invalid_transition` | Not run | |
 
 ## A5 Delivery and bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
@@ -87,8 +85,6 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-10 | FR-74 | int | Sales cancels bill | 403; owner with reason → cancelled, quotation editable | Not run | |
 | A5-11 | FR-73 | int | Change product name after billing | bill snapshot unchanged | Not run | |
 | A5-12 | FR-73 | int | Bill with stale version | 409 `version_conflict` | Not run | |
-| A5-13 | FR-75 | int | Issue bill; GET `/bills/{id}/pdf` twice; change product name; GET again | PDF stored in S3 at issue; all downloads byte-identical | Not run | |
-| A5-14 | FR-62 | int | GET loading slip PDF; extract text | no prices, all lines, tick boxes; no images | Not run | |
 
 ## A6 Jobs, dashboard, settings
 | ID | FR | Type | Steps | Expected | Result | Evidence |
