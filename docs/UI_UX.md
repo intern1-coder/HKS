@@ -4,7 +4,7 @@ Mobile-first for the staff app (360–430 px), sidebar layout from 1024 px for o
 accountants. Every screen has loading, empty and error states. Screen IDs (S1…, W1…) are used
 in Figma frame names, test cases and PRs.
 
-## Staff app (`apps/staff`)
+## Staff app (`frontend/staff`)
 
 Bottom tabs: **Home · Quotations · Catalog · Deliveries · More** (More: Enquiries, Customers,
 Settings, Users, Admin catalog, Logout). Floating **+ New quotation** on Home and Quotations.
@@ -38,15 +38,15 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
 - **S7/S8 quantity input** switches by unit (`BUSINESS_RULES.md` §1): stepper for pcs; sheets +
   size chips + thickness; lengths + `12 ft | 20 ft` toggle + rate/kg + optional est. weight.
 - Totals bar shows server totals after each save; while typing it shows a preview from
-  `packages/core` labelled "preview"; "Estimate" chip while weights are pending.
+  `frontend/shared/preview` labelled "preview"; "Estimate" chip while weights are pending.
 - Draft is also kept in IndexedDB every few seconds so a dropped connection loses nothing.
 - Status buttons appear only when allowed for the role and status (same rules as the API).
 - Approve asks for one confirmation tap, then shows the server approval time.
 - Offline: actions needing the server are disabled with a one-line reason.
-- PWA: manifest "Lakshmi Staff", icons 192/512 + maskable, standalone; "New version available"
+- PWA (`vite-plugin-pwa`): manifest "Lakshmi Staff", icons 192/512 + maskable, standalone; "New version available"
   toast.
 
-## Website (`apps/web`)
+## Website (`frontend/web`)
 
 | ID | Page | Route | Content | Milestone |
 |---|---|---|---|---|
@@ -58,6 +58,9 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
 | W6 | Steel guide | `/guide`, `/guide/[slug]` | Indian steel industry, SS grades, HPL guide (MDX) | C5 |
 | W7 | Contact / Request a quote | `/contact` | form (FR-105), map, WhatsApp, hours | C4 |
 | W8 | Privacy | `/privacy` | how form data is used | C4 |
+
+Website pages are pre-rendered to static HTML at build time (D32) so search engines see full
+content; the contact form is the only interactive part.
 
 Marwadi touch (decided in Figma, subtle): a "Khamma Ghani" style greeting, thin bandhani or
 leheriya dividers, saffron/maroon accents on steel greys. No prices anywhere on the website.

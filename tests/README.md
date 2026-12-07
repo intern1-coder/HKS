@@ -16,11 +16,11 @@ tests/
 │   ├── PHASE_A_BACKEND.md
 │   ├── PHASE_B_STAFF_APP.md
 │   └── PHASE_C_WEBSITE.md
-├── unit/                    Vitest for packages/core            (created in A1)
-├── integration/             API + local Supabase                (created in A1)
+├── unit/                    pytest for backend/app/domain        (created in A1)
+├── integration/             pytest + httpx, Docker PostgreSQL/MinIO (created in A1)
 ├── e2e/staff/               Playwright, staff app               (created in B1)
 ├── e2e/web/                 Playwright, website                 (created in C2)
-└── fixtures/                synthetic data factory              (created in A0)
+└── fixtures/                synthetic data + rules/*.json golden cases (created in A0)
 ```
 
 Only the Markdown files exist now. Each code folder is created by the milestone shown.

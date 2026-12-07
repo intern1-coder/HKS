@@ -12,7 +12,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | ID | Decision | Decided by |
 |---|---|---|
 | D01 | Staff app is an installable **PWA**, not Flutter or React Native: iPhones cannot install apps outside the App Store. One codebase for Android, iPhone and desktop. See ADR 0001. | devvvv, 2026-12-07 |
-| D02 | Stack: TypeScript, Next.js, Supabase Postgres, Drizzle, pnpm monorepo. See ADR 0002. | devvvv, 2026-12-07 |
+| D02 | Stack follows the team's other project: React + TypeScript + Vite (PWA), FastAPI, PostgreSQL 16 + SQLAlchemy + Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` + npm. See ADR 0005 (supersedes ADR 0002). | devvvv, 2026-12-07 |
 | D03 | Build order: backend + staff app first, marketing website last. | devvvv, 2026-12-07 |
 | D04 | Money as integer paise, weight as integer grams. See ADR 0003. | devvvv, 2026-12-07 |
 | D05 | **Online-first.** Offline mode only when the device's connection is lost or very weak; drafts queue on the device and sync later. The device measures its own connection. See ADR 0004. | devvvv, 2026-12-07 |
@@ -36,11 +36,13 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D19 | 15-day deletion counted from creation or from last edit? Do cancelled ones go too? Keep a trash bin? | From creation; draft, confirmed and cancelled deleted; no trash | BUSINESS_RULES §6 |
 | D20 | Which customer fields beyond name, phone, town? (address, GSTIN) | Optional address and GSTIN | DATABASE §customers |
 | D21 | Website languages | English first; Kannada/Hindi later | Phase C |
-| D22 | Monthly hosting budget (Supabase Pro ≈ $25, Vercel Pro ≈ $20, or Netlify) | Free tiers during development, paid before go-live | DEPLOYMENT |
+| D22 | Monthly hosting budget (small server for API + worker + PostgreSQL, object storage, static hosting, backups) | Local Docker during development; paid hosting before go-live | DEPLOYMENT |
 | D23 | Domain name and who owns it | Buy before step 7 (go-live) | DEPLOYMENT |
 | D24 | Confirm product list, sizes, grades; who takes product photos | Taxonomy in PRODUCT_CATALOG as draft | A3, B3 |
 | D25 | Logo and brand colours: existing or new? | New simple wordmark designed in Figma | DESIGN |
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
+| D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
+| D33 | Production hosting: where the API, worker and PostgreSQL run (e.g. a small VPS in India with Docker Compose, or a managed container host + managed PostgreSQL), which S3 provider holds images, and where the static front ends are served | Staging on one small server with Docker Compose; front ends on a static host with PR previews | DEPLOYMENT, step 7 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
 ## Waiting for input files

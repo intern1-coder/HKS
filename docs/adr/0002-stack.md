@@ -1,6 +1,6 @@
 # ADR 0002: Next.js + Supabase + Drizzle monorepo, server-authoritative API
 
-Status: Accepted (2026-12-07, devvvv)
+Status: **Superseded by ADR 0005** (2026-12-07). Kept for history.
 
 ## Context
 Single developer, two front ends (staff PWA, marketing website), one database, low running cost,

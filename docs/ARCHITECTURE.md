@@ -1,56 +1,67 @@
 # Architecture
 
+Stack decision: ADR 0005 (team stack). PWA: ADR 0001. Money: ADR 0003. Offline: ADR 0004.
+
 ## 1. Overview
 
 ```
- Customers (browser)                                Staff, owner, office, accountants
-        │                                           (Android / iPhone PWA, desktop)
-        ▼                                                         ▼
- ┌──────────────────────┐                          ┌──────────────────────────────┐
- │ apps/web  (Next.js)  │                          │ apps/staff  (Next.js PWA)    │
- │ marketing site, SSG  │                          │ UI + admin screens           │
- │ app/api/enquiry ─────┼──┐                    ┌──┼─ app/api/*  (thin routes)    │
- └──────────────────────┘  │                    │  └──────────────────────────────┘
-                           ▼                    ▼
-                 ┌──────────────────────────────────────────┐
-                 │ packages/api   server-side handlers       │  permission check per route,
-                 │   uses packages/contracts (Zod)           │  validation, business rules
-                 │   uses packages/core (pure rules)         │  (server is authoritative)
-                 │   uses packages/db (Drizzle)              │
-                 └──────────────────┬───────────────────────┘
-                                    ▼
-                 ┌──────────────────────────────────────────┐
-                 │ Supabase: Postgres · Auth · Storage ·     │
-                 │ pg_cron (15-day purge)                    │
-                 └──────────────────────────────────────────┘
+ Customers (browser)                                 Staff, owner, office, accountants
+        │                                            (Android / iPhone PWA, desktop)
+        ▼                                                          ▼
+ ┌───────────────────────────┐                  ┌───────────────────────────────┐
+ │ frontend/web              │                  │ frontend/staff                │
+ │ React + Vite, pages       │                  │ React + Vite PWA              │
+ │ pre-rendered at build     │                  │ (vite-plugin-pwa, Dexie)      │
+ └────────────┬──────────────┘                  └───────────────┬───────────────┘
+              │ POST /api/public/enquiries                      │ /api/* (session cookie + CSRF)
+              │ GET  /api/public/catalog (build time)           │
+              ▼                                                 ▼
+ ┌───────────────────────────────────────────────────────────────────────────────┐
+ │ backend/  FastAPI (Python 3.12+)                                               │
+ │   api/      routes: one permission per route, Pydantic validation             │
+ │   domain/   pure business rules (money, units, statuses, bills, expiry)       │
+ │   services/ transactions, numbering, audit events                             │
+ │   models/   SQLAlchemy 2.x · alembic/ migrations                              │
+ │   adapters/ S3 (boto3), web push, Turnstile                                   │
+ │   workers/  Procrastinate tasks: 15-day purge, weekly export, push            │
+ └───────────────┬───────────────────────────────┬───────────────────────────────┘
+                 ▼                               ▼
+        PostgreSQL 16 (data + job queue)   S3-compatible storage (MinIO locally):
+                                           product images, export files
 ```
 
-- The browser never talks to the database. It talks to `/api/*` routes only (plus Supabase Auth
-  for sign-in and signed upload URLs for images).
-- **The server is authoritative** for totals, numbers, timestamps, status changes and permissions.
-  The UI displays what the API returns.
+- The browser never talks to the database; only to `/api/*`.
+- **The server is authoritative** for totals, numbers, timestamps, status changes and
+  permissions. The UI displays what the API returns (plus a labelled preview while editing or
+  offline).
 - One catalog, one database, two front ends.
 
-## 2. Packages and lanes
+## 2. Folders and lanes
 
 | Path | Lane | Contains |
 |---|---|---|
-| `packages/contracts` | A (backend) | Zod schemas and TypeScript types for every request/response in `docs/API.md`; MSW mock handlers with synthetic data |
-| `packages/core` | A | Pure rules: units, money, kg.gm, totals, status transitions, expiry, bill eligibility. No I/O |
-| `packages/db` | A | Drizzle schema, SQL migrations, seed, query helpers |
-| `packages/api` | A | Route handlers' logic: auth, permission, validation, transactions |
-| `supabase/` | A | Local Supabase config, `pg_cron` job SQL |
-| `apps/*/app/api/` | A | One-line route files mounting `packages/api` handlers |
-| `apps/staff` | B (staff app) | Screens, PWA, offline outbox, PDFs |
-| `packages/ui` | B | Shared components and design tokens |
-| `apps/web` | C (website) | Marketing pages, MDX content |
+| `backend/app/api` | A (backend) | FastAPI routers, dependencies (auth, permission, CSRF) |
+| `backend/app/domain` | A | Pure rules: units, money, kg.gm, totals, status transitions, expiry, bill eligibility. No I/O |
+| `backend/app/models`, `backend/alembic` | A | SQLAlchemy models, Alembic migrations |
+| `backend/app/services` | A | Use cases in transactions, numbering, audit events |
+| `backend/app/adapters` | A | S3 storage, web push, Turnstile, PDF rendering (WeasyPrint) |
+| `backend/app/templates/pdf` | A | Jinja2 HTML + CSS templates: quotation, loading slip, bill |
+| `backend/app/workers` | A | Procrastinate tasks and periodic schedules |
+| `infra/` | A | `docker-compose.yml` (PostgreSQL 16, MinIO, API, worker), Dockerfiles |
+| `docs/openapi.json` | A | Generated from FastAPI, committed; the contract for the front ends |
+| `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, download/share of server PDFs, offline print view |
+| `frontend/shared` | B | UI components, design tokens, generated API client, preview maths, connection monitor |
+| `frontend/web` | C (website) | Marketing pages, MDX content, pre-rendering |
 
-Dependency direction: `apps → packages/ui, packages/contracts` (and `packages/core` for
-previews); `packages/api → contracts, core, db`; `packages/core` depends on nothing.
 Rules for who edits what: `.claude/rules/git-workflow.md`.
 
-**Contract first:** `docs/API.md` → `packages/contracts` → MSW mocks are built in milestone A0,
-so the staff app (Phase B) can be built and tested against mocks before the backend is finished.
+**Contract first (milestone A0):** FastAPI app with every endpoint in `docs/API.md` stubbed behind
+`MOCK_API=true` returning realistic synthetic data and the common error shape; `docs/openapi.json`
+exported from it. The staff app is built against this mock before the real backend exists.
+
+**One rule set, two languages:** the authoritative rules are Python (`backend/app/domain`). The
+staff app's preview (live totals while typing, offline drafts) uses a TypeScript copy in
+`frontend/shared/preview`. Both run the same golden cases in `tests/fixtures/rules/*.json` in CI.
 
 ## 3. Key decision: installable PWA (ADR 0001)
 
@@ -95,7 +106,7 @@ too weak. The server cannot see a phone's signal, so the device measures it:
 3. A latency probe on every platform: `GET /api/health` every 30 s while open and after any
    failed request; 5 s timeout.
 
-| State | Rule (thresholds in `packages/core`) | Behaviour |
+| State | Rule (thresholds in `frontend/shared`) | Behaviour |
 |---|---|---|
 | `good` | probe OK, RTT < 1.5 s | Normal |
 | `weak` | RTT 1.5–5 s, or 1 of last 3 probes failed, or `effectiveType` 2g/slow-2g | Online; amber chip; writes retried with backoff; catalog cache-first |
@@ -106,44 +117,47 @@ too weak. The server cannot see a phone's signal, so the device measures it:
 | Browse catalog with images | Yes (service-worker cache) |
 | View recent quotations (last 50 opened + last 7 days) | Yes (IndexedDB) |
 | Create a quotation / edit a draft | Yes, provisional number, synced later |
-| Review screen and provisional PDF (watermarked "Provisional") | Yes |
+| Review screen and provisional print view (marked "Provisional", printable/shareable) | Yes |
 | Confirm, approve, weights, deliver, bill, edit confirmed/approved | No (need server time and number) |
 
 Sync: client-generated UUIDs make saves idempotent; each quotation has a `version`; a stale
 version returns `409 version_conflict` and the app shows both versions for the user to choose.
 Android flushes the outbox with Background Sync; iPhone flushes on next open.
 
-## 5. Stack (ADR 0002)
+## 5. Stack (ADR 0005)
 
 | Layer | Choice |
 |---|---|
-| Language | TypeScript strict, pnpm workspaces (+ Turborepo optional) |
-| Apps | Next.js (App Router), React |
-| PWA | Web manifest + Serwist service worker; Dexie (IndexedDB) for offline |
+| Front ends | React + TypeScript, Vite; npm workspaces in `frontend/` |
+| PWA | `vite-plugin-pwa` (Workbox), web manifest; Dexie (IndexedDB) for offline |
 | UI | Tailwind CSS + shadcn/ui; tokens from Figma |
-| Forms / data | React Hook Form + Zod (from `packages/contracts`), TanStack Query |
-| Database | Supabase Postgres via Drizzle ORM (pooled connection, transactions) |
-| Auth | Supabase Auth (email + password, D17); API verifies the JWT on every call |
-| Files | Supabase Storage (`catalog` bucket, public read; uploads via signed URLs) |
-| Jobs | `pg_cron` in Supabase (purge), weekly CSV export |
-| PDF | `@react-pdf/renderer` in the browser (works offline) |
-| Push | Web Push (VAPID) sent from `packages/api` |
-| Spam protection | Cloudflare Turnstile on the website form |
-| Tests | Vitest, local Supabase, Playwright, MSW |
-| Hosting | Vercel or Netlify, preview URL per PR (`plans/DEPLOYMENT.md`) |
-| Errors | Sentry free tier |
+| Front-end data | TanStack Query, React Hook Form + Zod, client generated from `docs/openapi.json` |
+| PDFs | Generated on the server in Python with **WeasyPrint** (Jinja2 HTML + CSS templates matched to the owner's formats); ReportLab as fallback if a layout cannot be done in HTML/CSS. No paid PDF API. Offline: a print-ready HTML view marked "Provisional" (browser print/share) |
+| Website rendering | Build-time pre-rendering of public pages (D32) |
+| Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings; `uv` |
+| Database | PostgreSQL 16, SQLAlchemy 2.x async (asyncpg), Alembic |
+| Files | S3-compatible storage via boto3 (MinIO locally) |
+| Jobs | Procrastinate (PostgreSQL-backed queue) with periodic tasks |
+| Auth | Email + password (Argon2), server-side sessions, HTTP-only cookie, CSRF token |
+| Push | Web Push (VAPID) via `pywebpush` |
+| Spam protection | Cloudflare Turnstile on the website form, verified by the API |
+| Local dev | Docker Compose |
+| Tests | pytest, Vitest + Testing Library, Playwright |
+| Quality | Ruff, mypy, ESLint, Prettier, GitHub Actions CI |
+| Errors | Sentry (backend and front ends) |
+| Hosting | D33: Docker containers on a small server or container host in India; static front ends on a CDN with PR previews (`plans/DEPLOYMENT.md`) |
 
 ## 6. Repository layout
 
 ```
 /
 ├── CLAUDE.md  README.md  PROJECT_SPEC.md  PROGRESS.md  traceability.csv  .env.example
-├── .claude/rules/          git-workflow.md, testing.md
-├── docs/                   decisions, PRD, architecture, database, API, rules, UI, exports, security, design, catalog, adr/
-├── plans/                  IMPLEMENTATION, phases/, TESTING, DEPLOYMENT, GO_LIVE, ACCEPTANCE_CASES
-├── tests/                  cases/, runbook, UAT checklist, unit/, integration/, e2e/, fixtures/
-├── design/                 quotation-format/, bill-format/ (owner samples)
-├── apps/staff  apps/web    (created in milestones A1/B1/C2)
-├── packages/{contracts,core,db,api,ui,config}
-└── supabase/
+├── .claude/rules/          git-workflow, testing, lessons-learned
+├── docs/                   decisions, PRD, architecture, database, API (+ openapi.json), rules, UI, exports, security, design, catalog, lessons, adr/
+├── plans/                  IMPLEMENTATION, phases/, TESTING, DEPLOYMENT, GO_LIVE, ACCEPTANCE_CASES, GITHUB_WATCHER
+├── backend/                app/{api,domain,models,services,adapters,workers}, alembic/, pyproject.toml, uv.lock   (A1)
+├── frontend/               staff/, web/, shared/, package.json (npm workspaces)                               (B1, C2)
+├── infra/                  docker-compose.yml, Dockerfiles                                                     (P0)
+├── tests/                  cases/, runbook, UAT, unit/, integration/, e2e/, fixtures/
+└── design/                 quotation-format/, bill-format/
 ```

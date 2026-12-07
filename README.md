@@ -27,6 +27,12 @@ marketing website for Lakshmi Enterprises (formerly Hare Krishna Steel), Mysuru.
 | Testing a milestone | `tests/README.md`, `tests/AGENT_RUNBOOK.md` |
 | Checking a business rule | `docs/BUSINESS_RULES.md`, `docs/00-decisions.md` |
 
+## Stack
+
+React + TypeScript + Vite (staff PWA and website), FastAPI (Python 3.12+), PostgreSQL 16 +
+SQLAlchemy + Alembic, S3-compatible storage (MinIO locally), Procrastinate, WeasyPrint PDFs,
+Docker Compose, `uv` and npm. Reasons: `docs/adr/0005-team-stack.md`.
+
 ## Repository layout
 
 ```
@@ -35,4 +41,5 @@ docs/           decisions, PRD, architecture, database, API, business rules, scr
 plans/          implementation plan, phases (A backend, B staff app, C website), testing, deployment, go-live, acceptance cases
 tests/          test cases per phase, agent runbook, UAT checklist (code folders come later)
 design/         owner's quotation and bill PDF samples (to be added)
+backend/ frontend/ infra/   created in milestone P0
 ```

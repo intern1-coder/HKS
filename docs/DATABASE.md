@@ -1,21 +1,25 @@
 # Database
 
-Postgres on Supabase, schema in `packages/db` (Drizzle), versioned SQL migrations. Every
-migration PR includes forward and rollback notes. Rules behind the columns: `BUSINESS_RULES.md`.
+PostgreSQL 16. Models in `backend/app/models` (SQLAlchemy 2.x), migrations in
+`backend/alembic/versions` (Alembic). Every migration has a working `downgrade()` and forward and
+rollback notes in the PR. Rules behind the columns: `BUSINESS_RULES.md`.
 
 ## Conventions
 
 - Tables plural `snake_case`; PK `id uuid` (client-generated allowed for quotations and items).
-- `created_at`, `updated_at timestamptz` on every table (trigger keeps `updated_at`).
+- `created_at`, `updated_at timestamptz` on every table; all connections run in UTC.
+- Constraint names follow one naming convention (set on the SQLAlchemy `MetaData`) so Alembic
+  migrations are stable.
 - Money `*_paise bigint`, weight `*_grams integer`, dimensions `*_mm integer`. No floats.
-- Enums as Postgres enums mirrored in `packages/contracts`.
-- RLS **enabled on every table with no policies for `anon`/`authenticated`**: the browser cannot
-  read tables directly. The API connects with a server role. (Storage bucket `catalog` is public read.)
+- Enums as Postgres enums mirrored in Python `enum` classes (and in `docs/openapi.json`).
+- The database is reachable only from the API and worker (private network); the browser never
+  connects to it. Product images live in S3 (`catalog` bucket, public read); exports in a private
+  bucket.
 
 ## Diagram
 
 ```
-profiles ─┐
+users ─┐ sessions
           ├─< quotations >── customers           counters (series, fy, next)
 categories ─< products ─< product_variants       settings (one row)
                └─< product_images                job_runs
@@ -26,8 +30,11 @@ quotations ─< bills
 
 ## Tables
 
-**profiles**: `id` (= auth user id), `full_name`, `phone`, `role` (`owner`,`office`,`sales`,
-`accountant`), `is_active`.
+**users**: `id, email unique, password_hash` (Argon2), `full_name, phone, role` (`owner`,`office`,
+`sales`,`accountant`), `is_active, failed_login_count, locked_until, last_login_at`.
+
+**sessions**: `id, user_id, token_hash, csrf_hash` (HMAC hashes only), `created_at, expires_at,
+last_seen_at, user_agent`. Deleting a session signs that device out.
 
 **categories**: `id, parent_id, name, slug unique, description, image_path, sort_order, is_published`.
 
@@ -52,13 +59,13 @@ quotations ─< bills
 | version | int, +1 per save; optimistic concurrency |
 | customer_id, customer_name, customer_phone, customer_town | snapshot |
 | status | `draft`,`confirmed`,`approved`,`delivered`,`cancelled` |
-| salesperson_id | → profiles |
-| subtotal_paise, discount_paise, round_off_paise, total_paise | written by API from `packages/core` |
+| salesperson_id | → users |
+| subtotal_paise, discount_paise, round_off_paise, total_paise | written by the API from `backend/app/domain` |
 | has_estimates | bool |
 | notes, internal_notes | notes printed; internal never printed |
 | enquiry_id | → enquiries |
 | quoted_at, confirmed_at, approved_at, delivered_at, cancelled_at | server time |
-| approved_by, delivered_by | → profiles |
+| approved_by, delivered_by | → users |
 | client_created_at | device time for offline-created drafts (display only) |
 
 Check constraints: `total_paise = subtotal_paise - discount_paise + round_off_paise`;
@@ -68,13 +75,13 @@ Check constraints: `total_paise = subtotal_paise - discount_paise + round_off_pa
 unit, quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
 pricing_basis, rate_paise, estimated_grams, actual_grams, amount_paise, is_estimate, is_loaded, note`.
 
-**quotation_events** (insert-only, trigger refuses update/delete except cascade): `id,
+**quotation_events** (insert-only: a trigger refuses UPDATE; rows go only with their quotation): `id,
 quotation_id, actor_id, type` (`created`,`edited`,`confirmed`,`approved`,`revised`,
 `weights_entered`,`billed`,`bill_cancelled`,`delivered`,`cancelled`,`pdf_generated`),
 `payload jsonb, created_at`.
 
-**bills**: `id, quotation_id, number unique, status` (`issued`,`cancelled`), `snapshot jsonb,
-total_paise, checked_confirmed bool (must be true), issued_at, issued_by, cancelled_at,
+**bills**: `id, quotation_id, number unique, status` (`issued`,`cancelled`), `snapshot jsonb, pdf_key` (S3 key of the stored PDF),
+`total_paise, checked_confirmed bool (must be true), issued_at, issued_by, cancelled_at,
 cancelled_by, cancel_reason`. Partial unique index: one `issued` bill per quotation. A quotation
 with any bill is excluded from the purge.
 
@@ -87,18 +94,24 @@ with any bill is excluded from the purge.
 **settings** (one row): company name, address, phones, GSTIN, quotation terms, bill terms,
 auto-delete days (15), logo path.
 
-**push_subscriptions**: `id, profile_id, endpoint unique, p256dh, auth, device_label`.
+**push_subscriptions**: `id, user_id, endpoint unique, p256dh, auth, device_label`.
 
 **job_runs**: `id, job, started_at, finished_at, rows_affected, error`.
 
-## Jobs
+## Jobs (Procrastinate, in `backend/app/workers`)
 
-| Job | Schedule (IST) | SQL |
+| Task | Schedule (IST) | What |
 |---|---|---|
-| `purge_unapproved_quotations` | daily 02:00 | delete per `BUSINESS_RULES.md` §7, log to `job_runs` |
-| weekly export | Sunday 03:00 | API route called by cron: CSV of approved/delivered quotations and bills to a private bucket |
+| `purge_unapproved_quotations` | periodic, daily 02:00 | delete per `BUSINESS_RULES.md` §7 in one transaction; write a `job_runs` row |
+| `weekly_export` | periodic, Sunday 03:00 | CSV of approved/delivered quotations and bills to the private S3 bucket |
+| `notify_new_enquiry` | on enquiry insert | Web Push to owner and office subscriptions |
+| `rebuild_website` | on catalog publish change (debounced) | trigger the website's pre-render build hook (D32) |
+
+Procrastinate keeps its own tables in the same database (installed by its migration, applied through
+Alembic). Tasks are idempotent: running one twice gives the same result.
 
 ## Seed (local and preview only)
 
-One user per role, settings row, categories from `PRODUCT_CATALOG.md`, about 30 synthetic
-products, quotations in every status including one 16 days old (for the purge test), one bill.
+`backend/scripts/seed.py`: one user per role (synthetic emails, development password from env),
+settings row, categories from `PRODUCT_CATALOG.md`, about 30 synthetic products with placeholder
+images in MinIO, quotations in every status including one 16 days old (for the purge test), one bill.

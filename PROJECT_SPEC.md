@@ -23,8 +23,10 @@ Single developer; no app stores; INR with Indian number format; IST; stock track
 low monthly cost; PDF formats supplied later by the owner.
 
 ## Stack
-TypeScript, Next.js (two apps), Supabase (Postgres, Auth, Storage, pg_cron), Drizzle,
-Tailwind + shadcn/ui, Zod contracts, Vitest, Playwright, Vercel/Netlify. Details and reasons:
+Same as the team's other project (ADR 0005): React + TypeScript + Vite (staff PWA and website),
+Tailwind + shadcn/ui, FastAPI (Python 3.12+), PostgreSQL 16 + SQLAlchemy + Alembic, S3-compatible
+storage (MinIO locally), Procrastinate jobs, Docker Compose, `uv` and npm, pytest, Vitest,
+Playwright. Details and reasons:
 `docs/ARCHITECTURE.md`, `docs/adr/`.
 
 ## Where to read next

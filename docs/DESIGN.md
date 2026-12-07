@@ -14,7 +14,7 @@ Stitch is for fast exploration; Figma is the single source of truth for what get
    Show it to the owner/sales staff on a phone; collect changes.
 5. **Approve**: mark the frame "Ready for dev" in Figma. Add the frame link to the PR.
 6. **Build**: Claude Code can read the frame through the Figma MCP (`get_design_context`) and
-   map it to `packages/ui` components. Use tokens, never hard-coded colours.
+   map it to `frontend/shared` components. Use tokens, never hard-coded colours.
 
 ## 2. Figma file structure
 
@@ -44,7 +44,7 @@ Frame names match screen IDs (`S7 Quotation editor`, `W1 Home`) so code, docs an
 - **Status colours**: draft grey, confirmed blue, approved green, delivered teal, cancelled red,
   expiring amber.
 
-Export Figma Variables to `packages/ui/tokens.json` (Tokens Studio or a small script) and
+Export Figma Variables to `frontend/shared/tokens.json` (Tokens Studio or a small script) and
 generate the Tailwind preset from it, so design changes flow into code in one place.
 
 ## 4. Assets

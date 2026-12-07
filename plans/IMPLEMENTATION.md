@@ -8,8 +8,8 @@ branch. **Do not start the next step until the exit gate of the current one is m
 | Step | Milestones | Deliverables | Exit gate |
 |---|---|---|---|
 | 0 | — (lead) | Owner answers blocking decisions (D10, D16, D17); product list and photos started; quotation/bill PDF samples requested | Decisions recorded in `docs/00-decisions.md` (answered or safe default accepted) |
-| 1 | P0 | Monorepo, TypeScript, lint, Vitest, Playwright, CI, local Supabase, hosting with preview URLs, `.env.example` | `tests/cases/PHASE_0_FOUNDATIONS.md` all Pass; empty staff app and website on preview URLs |
-| 2 | A0 | `packages/contracts` (all of `docs/API.md`) + MSW mocks with synthetic data | Contract tests Pass; staff app can run fully on mocks |
+| 1 | P0 | `infra/docker-compose.yml` (PostgreSQL 16, MinIO), `backend/` FastAPI skeleton with `uv`, `frontend/` npm workspaces with Vite apps, Ruff/mypy/ESLint, pytest/Vitest/Playwright, CI, static host with PR previews, staging server, `.env.example` | `tests/cases/PHASE_0_FOUNDATIONS.md` all Pass; empty staff app and website on preview URLs |
+| 2 | A0 | Every endpoint in `docs/API.md` stubbed in FastAPI behind `MOCK_API=true`; `docs/openapi.json` exported; typed client generated in `frontend/shared` | Contract cases Pass; staff app can run fully on the mock API |
 | 3 | A1, A2 → B1, B2 | Backend skeleton, auth, roles, users; staff app shell, PWA install, login, users screen | Cases A1–A2, B1–B2 Pass; app installed on Android + iPhone (UAT) |
 | 4 | A3 → B3 | Catalog API + storage; catalog screens, gallery, admin catalog | Cases A3, B3 Pass; owner adds a product with photos on a phone |
 | 5 | A4 → B4 | Quotation rules, numbering, save/confirm/approve/cancel, events; editor, review, PDF, list, detail | Cases A4, B4 Pass; independent review of A4 recorded |
@@ -20,14 +20,15 @@ branch. **Do not start the next step until the exit gate of the current one is m
 | 10 | — | Later: Kannada/Hindi, partial delivery, reports, WhatsApp Business API, store apps | New scope approved in `00-decisions.md` |
 
 "A → B" means: finish and test the backend milestone first, then build the screens on top of it.
-During B milestones the app may still use MSW mocks for endpoints not yet built.
+During B milestones the app may still use the mock API (`MOCK_API=true`) for endpoints not yet built.
 
 ## Working loop for each milestone (single developer)
 
 1. Read the milestone in `plans/phases/`, the FR IDs it covers, and any open decisions.
 2. Write or update its test cases in `tests/cases/` (expected results from the docs).
 3. Create the branch `<phase>/<slice>` (e.g. `backend/a4-quotations`).
-4. Build. Backend before screens. Never invent a field: change `docs/API.md` + contracts first.
+4. Build. Backend before screens. Never invent a field: change `docs/API.md` and regenerate
+   `docs/openapi.json` first.
 5. Run the checks in `tests/AGENT_RUNBOOK.md`; fix until all cases Pass.
 6. Do the UAT items for the milestone on real phones using the PR preview URL.
 7. Record evidence in `PROGRESS.md` and `traceability.csv`; open the PR (template checklist).

@@ -23,13 +23,17 @@ fix first. After fixing a new error, add an entry (`.claude/rules/lessons-learne
 ## 4. Run the automated checks
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm lint && pnpm typecheck
-pnpm test                      # unit + contract
-pnpm db:start && pnpm db:reset # local Supabase with seed (integration milestones)
-pnpm test:integration
-pnpm test:e2e                  # staff/web milestones
-pnpm test:a11y                 # screens milestones
+docker compose -f infra/docker-compose.yml up -d        # PostgreSQL 16, MinIO (integration/e2e)
+cd backend && uv sync --locked
+uv run ruff check . && uv run ruff format --check . && uv run mypy app
+uv run alembic upgrade head && uv run python scripts/seed.py
+uv run pytest ../tests/unit                              # backend rules + golden cases
+uv run pytest ../tests/integration                       # API milestones
+uv run python scripts/export_openapi.py --check
+cd ../frontend && npm ci
+npm run lint && npm run typecheck && npm test            # Vitest incl. golden cases
+npm run test:e2e                                         # staff/web milestones (Playwright)
+npm run test:a11y                                        # screen milestones
 ```
 
 Run only what the milestone needs (the case `Type` column says). While fixing, re-run only the
@@ -50,7 +54,7 @@ Owner: <name/agent>. FR IDs: <list>. Decisions applied: <Dxx or none>.
 ### Commands and results
 | Command | Result |
 |---|---|
-| pnpm test | 84 passed |
+| uv run pytest ../tests/unit | 84 passed |
 ### Cases
 <n> Pass, <n> Fail, <n> Blocked, <n> Not run (manual: <IDs>)
 ### Lessons learned

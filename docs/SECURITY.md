@@ -2,9 +2,17 @@
 
 ## Access
 
-- Supabase Auth, email + password created by the owner [D17]; no public sign-up.
-- The API verifies the access token on every call and loads the profile; inactive users get 401.
-- The browser has no database access (RLS on, no policies for browser roles).
+- Email + password created by the owner [D17]; no public sign-up. Passwords hashed with Argon2;
+  temporary password must be changed at first login.
+- Server-side sessions: random token in an HTTP-only, Secure, SameSite=Lax cookie; only HMAC hashes
+  stored. Sessions last 30 days on a device (shared counter phones stay signed in, FR-03) and end on
+  logout, deactivation, role change or password reset.
+- CSRF token required on every state-changing request.
+- 5 failed logins lock the account for 15 minutes (423 `account_locked`); messages never reveal
+  whether the email exists.
+- HTTPS only (TLS 1.2+, HSTS). CORS allows only the staff and website origins.
+- The database and MinIO/S3 admin ports are never exposed publicly; the browser has no database
+  access.
 - Website enquiry endpoint: Turnstile check, 5 requests per IP per hour, size limits, stores a
   hash of the IP only.
 
@@ -24,13 +32,16 @@
 | `exports.view` | ✓ | | ✓ | ✓ |
 | `settings.edit`, `users.manage` | ✓ | | | |
 
-The list lives in `packages/core/permissions.ts`; the UI hides what the API would refuse.
+The list lives in `backend/app/domain/permissions.py` and is returned by `/api/me`; the UI hides
+what the API would refuse.
 Owner cannot deactivate themselves or remove the last active owner.
 
 ## Data
 
 - Customer names and phones are personal data: staff only, never on the website, never in logs.
-- Secrets only in host environment variables; `.env.example` lists names only.
-- Backups: Supabase daily backups (paid plan) + weekly CSV export to a private bucket.
+- Secrets only in server environment variables or the host's secret store; `.env.example` lists
+  names only.
+- Backups: daily `pg_dump` (or the managed database's daily backups) kept 30 days off the server,
+  plus the weekly CSV export to a private bucket. Restore rehearsed before go-live.
 - Bills and approved quotations are never auto-deleted.
 - Audit: `quotation_events` is insert-only.

@@ -1,16 +1,19 @@
 # API contract
 
-The contract between backend (Phase A) and the apps (Phases B, C). Built first (milestone A0)
-as Zod schemas in `packages/contracts`, with MSW mocks returning synthetic data so the staff app
-can be built before the backend is ready. **Any change here goes in the same PR as the change
-to `packages/contracts`.**
+The contract between backend (Phase A) and the front ends (Phases B, C). Built first (milestone
+A0): FastAPI with every endpoint below stubbed behind `MOCK_API=true` (realistic synthetic data,
+real error shapes), and the OpenAPI schema exported to `docs/openapi.json` (CI checks it is up to
+date). The front ends generate their typed client from that file. **Any change here goes in the
+same PR as the regenerated `docs/openapi.json`.**
 
 ## Conventions
 
-- Base path `/api` on the staff app; website uses `/api/enquiry` on its own domain.
+- One API (`https://api.<domain>/api`) for both front ends; CORS allows only the staff and
+  website origins.
 - JSON only. Money as integer paise, weight as integer grams, times as ISO-8601 UTC strings.
-- Auth: `Authorization: Bearer <Supabase access token>`; every route names **one permission**
-  (`SECURITY.md`). Checked before validation and before any side effect.
+- Auth: session cookie (HTTP-only, Secure, SameSite=Lax) set by `POST /api/auth/login`; every
+  state-changing request also sends the `X-CSRF-Token` header. Every route names **one
+  permission** (`SECURITY.md`), checked before validation and before any side effect.
 - Lists: `?page=1&page_size=25` → `{ items, page, page_size, total }`.
 - Writes that may be retried (offline outbox) are idempotent by client-generated `id`.
 - Error shape, always:
@@ -21,8 +24,10 @@ to `packages/contracts`.**
 
 | HTTP | `code` | When |
 |---|---|---|
-| 400 | `validation_failed` | Zod validation; `details.fields` lists problems |
-| 401 | `unauthenticated` | missing/expired token, inactive user |
+| 400 | `validation_failed` | Pydantic validation; `details.fields` lists problems (FastAPI's 422 is mapped to this shape) |
+| 401 | `unauthenticated` | missing/expired session, inactive user, wrong email or password (same message for both) |
+| 403 | `csrf_failed` | missing or wrong CSRF token |
+| 423 | `account_locked` | 5 failed logins, locked 15 minutes |
 | 403 | `forbidden_role` | role lacks the route's permission; `details.permission` |
 | 404 | `not_found` | |
 | 409 | `version_conflict` | stale `version` on save; `details.server` holds the current quotation |
@@ -38,15 +43,18 @@ to `packages/contracts`.**
 | Method & path | Permission | Purpose |
 |---|---|---|
 | GET `/health` | public | `{ ok, time }`, no DB call; used by the connection monitor |
+| POST `/auth/login` · POST `/auth/logout` | public / any staff | start and end a session (sets/clears cookie, returns CSRF token) |
 | GET `/me` | any staff | profile and permission list |
 | GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, to deliver, new enquiries, expiring soon |
 | GET `/categories` · POST · PATCH `/{id}` · DELETE `/{id}` | view: any staff; write: `catalog.edit` | categories |
 | GET `/products?category&q&page` · GET `/{id}` | any staff | search and detail (with variants, images, rates) |
 | POST `/products` · PATCH `/{id}` · DELETE `/{id}` | `catalog.edit` | product CRUD |
-| POST `/products/{id}/images/upload-url` · DELETE `/images/{id}` | `catalog.edit` | signed upload URL, delete image |
+| POST `/products/{id}/images` (multipart) · DELETE `/images/{id}` | `catalog.edit` | upload (resized to max 1600 px, stored in S3), delete image |
 | GET `/customers?phone&q` · GET `/{id}` | `quotations.view` | lookup by phone, history |
 | GET `/quotations?status&from&to&salesperson&town&q&page` | `quotations.view` | list (FR-80/81) |
 | GET `/quotations/{id}` · GET `/{id}/events` | `quotations.view` | detail, activity log |
+| GET `/quotations/{id}/pdf` | `quotations.view` | quotation PDF (confirmed or later; 409 `invalid_transition` for drafts) |
+| GET `/quotations/{id}/loading-slip.pdf` | `quotations.view` | loading slip PDF (approved or later) |
 | PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: customer, items (inputs only), discount, round_off, notes; returns server totals and number |
 | POST `/quotations/{id}/confirm` | `quotations.edit` | draft → confirmed |
 | POST `/quotations/{id}/approve` | `quotations.approve` | confirmed → approved |
@@ -56,21 +64,19 @@ to `packages/contracts`.**
 | POST `/quotations/{id}/deliver` | `deliveries.edit` | approved → delivered |
 | GET `/deliveries` | `quotations.view` | approved quotations, oldest first |
 | POST `/quotations/{id}/bill` | `bills.issue` | body `{ version, checked: true }` → bill with snapshot |
-| GET `/bills/{id}` · GET `/bills?from&to&q` | `quotations.view` | bill and list |
+| GET `/bills/{id}` · GET `/bills?from&to&q` · GET `/bills/{id}/pdf` | `quotations.view` | bill, list, stored bill PDF |
 | POST `/bills/{id}/cancel` | `bills.cancel` | body `{ reason }` |
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
-| GET `/users` · POST · PATCH `/{id}` | `users.manage` | invite, role, deactivate |
+| GET `/users` · POST · PATCH `/{id}` | `users.manage` | create with a temporary password (changed at first login), role, deactivate, reset password |
 | GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms |
 | POST `/push/subscriptions` · DELETE | any staff | Web Push subscription |
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |
-| POST `/jobs/weekly-export` | cron secret | weekly backup export |
 
-Website (`apps/web`):
+
+Public (used by the website):
 
 | Method & path | Auth | Purpose |
 |---|---|---|
-| POST `/api/enquiry` | Turnstile token + rate limit | create enquiry, notify owner/office |
-
-Website pages read the published catalog server-side at build time through `packages/api`
-public functions (no prices returned).
+| GET `/public/catalog` · GET `/public/products/{slug}` | public | published categories and products, **never rates**; used at build time for pre-rendering |
+| POST `/public/enquiries` | Turnstile token + 5 per IP per hour | create enquiry; queues `notify_new_enquiry` |

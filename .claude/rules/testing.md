@@ -30,8 +30,8 @@ the next milestone starts while the current one has a failing or untested case.
 - Never skip, delete, weaken or mark `.skip`/`.only` a test to get green. A wrong test is fixed
   in its own commit with the reason.
 - Never test against production data or the production database. Synthetic fixtures only.
-- Never call live external services in tests or CI (Supabase cloud, push services, Turnstile):
-  use the local Supabase stack and mocks.
+- Never call live external services in tests or CI (cloud storage, push services, Turnstile):
+  use the local Docker Compose stack (PostgreSQL, MinIO) and mocks.
 
 ## Writing tests
 - Write the cases in `tests/cases/` **before** the code for the milestone. Expected results come

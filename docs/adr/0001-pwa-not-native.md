@@ -15,7 +15,7 @@ App Store. One developer must build and maintain it.
    for push). Same code runs on desktop.
 
 ## Decision
-Option 3. The staff app is a Next.js PWA sharing the stack with the website.
+Option 3. The staff app is a React + Vite PWA sharing the stack with the website (ADR 0005).
 
 ## Consequences
 - Install is a link; updates are instant; one language for everything.

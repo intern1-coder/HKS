@@ -10,7 +10,7 @@ signal, only whether requests arrive.
 ## Decision
 - The device measures its connection (`navigator.onLine`, Network Information API where
   supported, and a `/api/health` latency probe every 30 s) and classifies it `good`, `weak` or
-  `offline` (thresholds in `packages/core`).
+  `offline` (thresholds in `frontend/shared`).
 - Only in `offline`: catalog and recent quotations come from cache; new quotations and draft
   edits go to an IndexedDB outbox with client UUIDs and a provisional number.
 - Confirm, approve, weights, deliver and bills require the server.
