@@ -68,10 +68,10 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B5-06 | FR-70 | e2e | Draft / confirmed quotation | no "Generate bill" button | Not run | |
 | B5-07 | FR-71 | e2e | Bill confirmation without tick | Confirm button disabled | Not run | |
 | B5-08 | FR-71/72 | e2e | Approved with unweighed line → bill screen | line highlighted "weight needed"; cannot confirm | Not run | |
-| B5-09 | FR-73/75 | e2e | Tick → Confirm and generate bill → PDF | bill no. `LE/B/…`, actual weights, final amounts, no "estimate", no images | Not run | |
+| B5-09 | FR-73/75 | e2e | Tick → Confirm and generate bill → PDF | bill no. `LE/INV/…`, actual weights, final amounts, no "estimate", no images | Not run | |
 | B5-10 | FR-74 | e2e | After bill, open edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
 | B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); edit enabled | Not run | |
-| B5-12 | FR-75 | e2e | Bill layout | per `docs/EXPORTS.md` §3 (placeholder until D31; no GST, GSTIN or tax % anywhere, D12) | Blocked (D31) for final format | |
+| B5-12 | FR-75 | manual | Print the 6-line and 24-line bill fixtures next to `docs/pdf/bill/*.pdf` | same layout, colours, fonts and page breaks; differences listed in `PROGRESS.md` | Not run | |
 
 ## B6 Home, settings, enquiries, customers
 | ID | FR | Type | Steps | Expected | Result | Evidence |

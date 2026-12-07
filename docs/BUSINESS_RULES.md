@@ -76,7 +76,7 @@ quotation (in the to-do list, has a bill), not extra statuses.
 
 - `canGenerateBill`: status `approved`, no issued bill, every per-kg line has actual weight,
   request has `checked = true` and the current `version`.
-- Bill number: own series `LE/B/0001` that never resets [D13], allocated inside the transaction.
+- Bill number: own series `LE/INV/<YYYY>/<NNN>` [D13], allocated inside the transaction.
 - The bill stores a frozen **snapshot** (customer, lines, weights, totals, settings text). Its PDF
   is rendered only from the snapshot.
 - An issued bill makes the quotation read-only. Owner cancels with a reason → bill `cancelled`
@@ -87,7 +87,7 @@ quotation (in the to-do list, has a bill), not extra statuses.
 
 - Quotation: `LE/QTN/<YYYY>/<NNN>` as in the owner's template [D36], calendar year, resets on
   1 January; three digits, growing to four after 999.
-- Bill: `LE/B/<0001>` [D13], one continuous series that never resets.
+- Bill: `LE/INV/<YYYY>/<NNN>` as in the invoice template [D13], calendar year, resets on 1 January.
 - Numbers allocated with a locked counter row per series and period: no duplicates under
   concurrency; gaps allowed only for deleted quotations.
 - Offline drafts show `PROVISIONAL` until synced.

@@ -85,7 +85,7 @@ quotation_id, actor_id, type` (`created`,`edited`,`confirmed`,`approved`,`revise
 cancelled_by, cancel_reason`. Partial unique index: one `issued` bill per quotation. A quotation
 with any bill is excluded from the purge.
 
-**counters**: `series` (`quotation`,`bill`), `period` (calendar year such as `2026` for quotations, D36; `all` for bills, D13), `next_value`; row-locked on allocation.
+**counters**: `series` (`quotation`,`bill`), `period` (calendar year such as `2026` for quotations, D36; also the calendar year for bills, D13), `next_value`; row-locked on allocation.
 
 **enquiries**: `id, name, phone, town, email, message, status` (`new`,`contacted`,`converted`,
 `closed`), `assigned_to, staff_notes, quotation_id, ip_hash, read_at, created_at`.

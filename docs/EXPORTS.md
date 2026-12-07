@@ -38,13 +38,18 @@ Same look as the quotation template (header, customer block, footer). From an ap
 one row per line: item, size, quantity, unit, length option, sheet size, an empty box for the
 weight and a tick box. Header: quotation number, customer, town, approval date.
 
-## 3. Bill PDF (placeholder until D31; no tax lines, D12)
+## 3. Bill PDF (owner's format, D31; no tax lines, D12)
 
-Bill document. Rendered **only from the bill snapshot**; the issued PDF never changes (storing
-the file in the private S3 bucket is the default). Same structure titled
-**BILL**, with bill number and bill date, quotation number and approval date as reference, actual
-weights and final amounts (never "estimate"). Cancelled bills print with a "CANCELLED" watermark.
-File name `Bill-LE-B-26-27-0007.pdf`.
+Full layout, colours, fonts and checks are in `docs/pdf/bill/README.md`, next to the two
+templates. Summary: titled **INVOICE** (internal bill, not a GST invoice); header with
+"Lakshmi Enterprises", address, phone and the LE monogram (no tagline, D43); Billed To with
+Invoice No. `LE/INV/2026/001` and Invoice Date; table `#`, Item description (name + size line),
+Unit, Qty, Rate (INR), Amount (INR); last page: Subtotal, Total, amount in words (Indian system),
+"Thank You!"; contact row on every page (D45); "Page x of y" on multi-page bills.
+
+Rendered **only from the bill snapshot** at issue and stored in S3 (`pdf_key`); the issued PDF
+never changes. Actual weights and final amounts only, never "estimate". Cancelled bills carry a
+light-grey "CANCELLED" watermark. File name `Invoice-LE-INV-2026-001.pdf`.
 
 ## 4. CSV for accountants
 

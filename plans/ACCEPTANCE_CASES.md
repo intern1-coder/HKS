@@ -16,7 +16,7 @@ Each must pass end to end before go-live. Detailed per-milestone cases are in `t
 | Bill on draft or confirmed quotation | no button; API 409 `invalid_transition` |
 | Bill with an unweighed pipe line | 409 `weights_missing` listing the line |
 | Bill without the checked tick | 409 `not_checked` |
-| Bill on approved, weighed, checked quotation | bill `LE/B/0001`, snapshot frozen; quotation locked (edit → 409 `quotation_locked`) |
+| Bill on approved, weighed, checked quotation | bill `LE/INV/2026/001`, snapshot frozen; quotation locked (edit → 409 `quotation_locked`) |
 | Owner cancels the bill with reason | bill kept as cancelled; quotation editable; next bill gets 0002 |
 | Two devices save the same quotation | second save 409 `version_conflict`; conflict screen shows both |
 | Two quotations created at the same moment | different numbers, no gap or duplicate |

@@ -8,7 +8,7 @@ This file is how the next developer or Claude session knows where things stand.
 
 | Step | Milestone | State | Next |
 |---|---|---|---|
-| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 awaited | Answer D36–D41 |
+| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 received | Answer D36–D41 |
 | 1 | P0 Foundations | Not started | Start when the developer says go |
 
 ## 2026-12-07 — Quotation PDF template and branch-only workflow (branch `docs/quotation-pdf`)
@@ -30,14 +30,19 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 - Workflow: agents never open pull requests. They push a feature branch and send the handoff in
   `tests/AGENT_RUNBOOK.md` §9; the developer reviews and merges. Rules, plans and tests updated.
 
+- Invoice templates (one page, two pages) saved in `docs/pdf/bill/` with their layout spec; D31
+  closed. Bill numbers follow the template, `LE/INV/2026/001` (D13 updated). Header shows only
+  "Lakshmi Enterprises" on quotations and bills (D43). New questions D45 (footer style), D46
+  (quotation number on the bill). Cases A5-15–A5-20; B5-12 unblocked.
+
 ### Commands and results
 | Command | Result |
 |---|---|
 | `pdfinfo`, `pdffonts`, `pdfimages -list`, `pdftotext -layout` on both templates | A4; Carlito + Tinos; 0 raster images; text extracted for the spec |
-| Sum of template amounts | 63,765.00 and 1,18,695.00, both match the templates' totals |
+| Sum of template amounts | quotations 63,765.00 and 1,18,695.00; invoices 63,765.00 and 1,31,275.00; all match |
 
 ### Blockers / next step
-- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles). Bill format (D31).
+- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles). D45, D46 (bill).
 - Next: P0 on branch `chore/p0-foundations`.
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)

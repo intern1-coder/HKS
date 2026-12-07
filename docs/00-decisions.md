@@ -21,7 +21,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D08 | Unapproved quotations are deleted automatically after 15 days. Quotations and bills never carry images. | devvvv, 2026-12-07 |
 | D11 | Quotation rates **include all taxes**. Quotations show **no GST** of any kind: no GST lines, no tax percentages, no GSTIN. | devvvv, 2026-12-07 |
 | D12 | The bill is an **internal bill**, not a GST tax invoice. No GST lines, tax percentages, GSTIN or HSN codes. Any tax invoice is made outside this system. | devvvv, 2026-12-07 |
-| D13 | Bills use our **own simple number series** `LE/B/0001`, `LE/B/0002`, … that never resets. One active bill per quotation. | devvvv, 2026-12-07 |
+| D13 | Bills use our **own number series** in the invoice template's form `LE/INV/<YYYY>/<NNN>` (`LE/INV/2026/001`), calendar year, resets 1 January like quotations (any `LE` number is fine, D36). One active bill per quotation. | devvvv, 2026-12-07 |
 | D17 | **Each person has their own login** (email + password created by the owner) with one role that decides what they can do. No shared logins, no phone OTP. | devvvv, 2026-12-07 |
 | D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with a preview for every pushed branch. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
 | D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go to packing and delivery, then weights, bill confirmation and the bill. Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
@@ -33,6 +33,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D40 | The footer icons (phone, map pin, mail) stay; they are vector drawings, not pictures, so the no-images rule holds. | devvvv, 2026-12-07 |
 | D42 | Multi-page quotations show **"Page 1 of 2"**: small white text, right-aligned in the charcoal band at the bottom of every page. Single-page quotations show none. | devvvv, 2026-12-07 |
 | D43 | Quotation and bill headers show **only the company name "Lakshmi Enterprises"**: no tagline or sub-title on any PDF. | devvvv, 2026-12-07 |
+| D31 | **Bill (invoice) PDF format** received: one-page and two-page templates in `docs/pdf/bill/`; layout in its README and `EXPORTS.md` §3. Titled INVOICE but internal, no GST (D12). | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)
@@ -55,10 +56,11 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D33 | Backend hosting: front ends are on Vercel (D28), but Vercel cannot run the API's worker or PostgreSQL. Where do the API, worker and PostgreSQL run, and which S3 provider holds images? | One small server in an Indian region with Docker Compose (ADR 0006, recommended); Vercel rewrites `/api/*` to it | DEPLOYMENT, step 7 |
 | D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives | BUSINESS_RULES §2, PRODUCT_CATALOG |
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
+| D45 | Bill footer: the one-page template stacks "Contact Details" beside "Thank You!"; the two-page template uses a three-column contact row on every page. Use one style for all bills? | Three-column contact row on every page; "Thank You!" and amount in words on the last page | `docs/pdf/bill/` |
+| D46 | Should the bill show the quotation number (and approval date) it came from? The template has none. | Not printed (follows the template); stored in the snapshot and shown in the app | `docs/pdf/bill/` |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
 ## Waiting for input files
 
 | ID | Needed | Placeholder in use | Where to put it |
 |---|---|---|---|
-| D31 | **Bill PDF format** (sample from owner, separate from quotation) | Layout in EXPORTS §3 | `docs/pdf/bill/` |

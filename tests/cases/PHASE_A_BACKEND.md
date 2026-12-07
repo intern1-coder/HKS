@@ -91,13 +91,19 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-04 | FR-70 | int | Bill on draft / confirmed | 409 `invalid_transition` | Not run | |
 | A5-05 | FR-71 | int | Bill without `checked:true` | 409 `not_checked` | Not run | |
 | A5-06 | FR-72 | int | Bill with unweighed pipe line | 409 `weights_missing` | Not run | |
-| A5-07 | FR-73 | int | Bill valid | number `LE/B/0001` (no year, never resets), snapshot equals quotation, `issued_at` server time | Not run | |
+| A5-07 | FR-73 | int | Bill valid | number `LE/INV/2026/001` (D13), snapshot equals quotation, `issued_at` server time | Not run | |
 | A5-08 | FR-73 | int | Second bill on same quotation | 409 `bill_exists` | Not run | |
 | A5-09 | FR-74 | int | Edit quotation with issued bill | 409 `quotation_locked` | Not run | |
 | A5-10 | FR-74 | int | Sales cancels bill | 403; owner with reason → cancelled, quotation editable | Not run | |
 | A5-11 | FR-73 | int | Change product name after billing | bill snapshot unchanged | Not run | |
 | A5-12 | FR-73 | int | Bill with stale version | 409 `version_conflict` | Not run | |
 | A5-13 | FR-75 | int | Issue a bill; GET `/bills/{id}/pdf` twice; then edit a product name | PDF stored at `pdf_key`; both downloads byte-identical; still identical after the product edit | Not run | |
+| A5-15 | FR-75 | int | Render fixture `tests/fixtures/pdf/bill-6-lines.json` (one-page invoice data) | 1 page; text in order: Lakshmi Enterprises, address, phone, LE monogram, Billed To, customer, Invoice No. `LE/INV/2026/001`, Invoice Date `07 December 2026`, 6 rows, Subtotal and Total `₹ 63,765.00`, "Rupees Sixty-Three Thousand Seven Hundred Sixty-Five Only", Thank You!, contact row; no "Stainless Steel and HPL Sheets" | Not run | |
+| A5-16 | FR-75 | int | Render `bill-24-lines.json` (two-page invoice data) | 2 pages; rows 01–18 then 19–24; header, billed-to block, table header, INVOICE side title and contact row on both pages; totals, words and Thank You! only on page 2; Total `₹ 1,31,275.00` (Indian grouping); words "Rupees One Lakh Thirty-One Thousand Two Hundred Seventy-Five Only"; "Page 1 of 2" | Not run | |
+| A5-17 | FR-72 | int | Bill with weighed pipe `180.250 kg` | Qty `180.250`, amount from actual weight; no "estimate" or weighing note anywhere | Not run | |
+| A5-18 | FR-75 | int | Text and images of every bill PDF | no "GST", "GSTIN", "HSN", "CGST", "SGST", "IGST" or tax %; `pdfimages` lists 0 images | Not run | |
+| A5-19 | FR-74 | int | Cancel a bill, download its PDF | same layout with a light-grey "CANCELLED" watermark; the original stored file is kept | Not run | |
+| A5-20 | NFR-08 | unit | Amount in words for 0.50, 1,00,000.00, 12,34,567.89 and 1,00,00,000.00 rupees | "Rupees Zero and Fifty Paise Only"; "Rupees One Lakh Only"; "Rupees Twelve Lakh Thirty-Four Thousand Five Hundred Sixty-Seven and Eighty-Nine Paise Only"; "Rupees One Crore Only" | Not run | |
 | A5-14 | FR-62 | int | GET `/quotations/{id}/loading-slip.pdf` for approved; for confirmed | approved: no prices or amounts, 0 images; confirmed: 409 `pdf_not_available` | Not run | |
 
 ## A6 Jobs, dashboard, settings

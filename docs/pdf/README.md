@@ -6,4 +6,4 @@ The developer's templates and the exact layout each PDF must follow. Rendering: 
 | Folder | Document | Status |
 |---|---|---|
 | `quotation/` | Quotation (one-page and two-page templates, layout spec) | Received (D30) |
-| `bill/` | Bill / invoice (internal, no GST, D12) | Waiting for the template (D31) |
+| `bill/` | Bill / invoice (one-page and two-page templates, layout spec; internal, no GST, D12) | Received (D31) |
