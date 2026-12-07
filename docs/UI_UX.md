@@ -2,7 +2,7 @@
 
 Mobile-first for the staff app (360–430 px), sidebar layout from 1024 px for office and
 accountants. Every screen has loading, empty and error states. Screen IDs (S1…, W1…) are used
-in Figma frame names, test cases and PRs.
+in Figma frame names, test cases and branch reports.
 
 ## Staff app (`frontend/staff`)
 

@@ -4,7 +4,7 @@ The contract between backend (Phase A) and the front ends (Phases B, C). Built f
 A0): FastAPI with every endpoint below stubbed behind `MOCK_API=true` (realistic synthetic data,
 real error shapes), and the OpenAPI schema exported to `docs/openapi.json` (CI checks it is up to
 date). The front ends generate their typed client from that file. **Any change here goes in the
-same PR as the regenerated `docs/openapi.json`.**
+same branch as the regenerated `docs/openapi.json`.**
 
 ## Conventions
 

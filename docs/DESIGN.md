@@ -12,7 +12,7 @@ Stitch is for fast exploration; Figma is the single source of truth for what get
    the shared components and variables (auto layout, tokens) so it is buildable.
 4. **Prototype**: link the flow (e.g. New quotation → Add item → Review → Confirm → PDF).
    Show it to the owner/sales staff on a phone; collect changes.
-5. **Approve**: mark the frame "Ready for dev" in Figma. Add the frame link to the PR.
+5. **Approve**: mark the frame "Ready for dev" in Figma. Add the frame link to the branch report.
 6. **Build**: Claude Code can read the frame through the Figma MCP (`get_design_context`) and
    map it to `frontend/shared` components. Use tokens, never hard-coded colours.
 

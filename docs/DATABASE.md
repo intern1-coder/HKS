@@ -2,7 +2,7 @@
 
 PostgreSQL 16. Models in `backend/app/models` (SQLAlchemy 2.x), migrations in
 `backend/alembic/versions` (Alembic). Every migration has a working `downgrade()` and forward and
-rollback notes in the PR. Rules behind the columns: `BUSINESS_RULES.md`.
+rollback notes in the branch report. Rules behind the columns: `BUSINESS_RULES.md`.
 
 ## Conventions
 

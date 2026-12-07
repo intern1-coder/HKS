@@ -48,11 +48,11 @@ Exit: Phase B can build every screen against mocks with no backend work pending.
 ## Definition of done per milestone
 Cases written first and all Pass; commands and results in `PROGRESS.md`; FR IDs updated in
 `traceability.csv` with evidence; Alembic migration has a working downgrade and notes; `docs/API.md` and
-`docs/openapi.json` match; one PR from `backend/<milestone>-<slice>`.
+`docs/openapi.json` match; one branch `backend/<milestone>-<slice>` (no pull request).
 
 ## Hand-offs to Phases B and C
 - Any API change → update `docs/API.md`, the mock stubs and the regenerated `docs/openapi.json` in
-  the same PR, and
-  say so in the PR description.
+  the same branch, and
+  say so in the branch report.
 - The apps display server values. If the UI needs a value the API lacks, add it here, never
   compute it in the browser.

@@ -1,6 +1,6 @@
 # Manual UAT checklist (developer, real devices)
 
-Use the PR **preview URL**. Devices: one Android phone (Chrome) and one iPhone (Safari, iOS
+Use the branch **preview URL** from Vercel. Devices: one Android phone (Chrome) and one iPhone (Safari, iOS
 16.4+); desktop Chrome for admin screens. Tick only after doing it; write device + date.
 
 | Milestone | Check | Android | iPhone | Notes |

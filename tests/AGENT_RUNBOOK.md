@@ -72,9 +72,24 @@ Tell the developer: milestone, pass/fail counts, failing case IDs with one-line 
 UAT items waiting for them, and whether the exit gate in `plans/IMPLEMENTATION.md` is met.
 Do not start the next milestone yourself unless the developer asks after seeing the report.
 
-## 9. Check the PR before merge (agent side)
-On the milestone's PR: confirm CI is green on the latest commit, the diff stays in the milestone's
-lane and scope, every case for the milestone has a result and evidence, `PROGRESS.md`,
-`traceability.csv` and `docs/LESSONS_LEARNED.md` are updated, and the PR checklist is ticked
-truthfully. Post the report as a PR comment (no AI attribution) and tell the developer what is
-left for them: the preview URL to test on phones and the manual cases. Never merge.
+## 9. Hand over the branch (agent side; no pull requests)
+Push the milestone's feature branch (never `main`, never force-push) and do not open a pull
+request. Confirm CI is green on the branch's latest commit, the diff stays in the milestone's lane
+and scope, every case for the milestone has a result and evidence, and `PROGRESS.md`,
+`traceability.csv` and `docs/LESSONS_LEARNED.md` are updated. Then send the developer this
+handoff (plain text, no AI attribution):
+
+```
+Branch: <phase>/<slice>   Latest commit: <sha>   Milestone: <id>   FR IDs: <ids>
+What changed: ...
+Decisions applied: <Dxx or none>
+[ ] Cases written first and all Pass (IDs: )
+[ ] Backend ruff, mypy, pytest green; frontend lint, typecheck, test green; e2e as needed
+[ ] PROGRESS.md entry; traceability.csv updated with evidence
+[ ] Alembic downgrade works (if any); docs/API.md + docs/openapi.json together (if API changed)
+[ ] Screenshots at 390 px and Figma frame link (screens)
+[ ] Lessons-learned entries (IDs: ); independent review recorded (A4, A5)
+Left for you: branch preview URL to test on Android + iPhone, manual cases <IDs>, then merge.
+```
+
+Never merge.

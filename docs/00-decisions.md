@@ -2,8 +2,8 @@
 
 Every business or technical question gets an ID here. **Open** items are never guessed in code:
 build the **safe default** written in the table, keep it configurable where possible, and
-mention the ID in the PR. When a decision is made, change the status to **Accepted**, record
-who decided and when, and update every doc it touches in the same PR.
+mention the ID in the branch report. When a decision is made, change the status to **Accepted**, record
+who decided and when, and update every doc it touches on the same branch.
 
 Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (needs an input file).
 
@@ -23,7 +23,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D12 | The bill is an **internal bill**, not a GST tax invoice. No GST lines, tax percentages, GSTIN or HSN codes. Any tax invoice is made outside this system. | devvvv, 2026-12-07 |
 | D13 | Bills use our **own simple number series** `LE/B/0001`, `LE/B/0002`, … that never resets. One active bill per quotation. | devvvv, 2026-12-07 |
 | D17 | **Each person has their own login** (email + password created by the owner) with one role that decides what they can do. No shared logins, no phone OTP. | devvvv, 2026-12-07 |
-| D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with PR previews. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
+| D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with a preview for every pushed branch. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
 | D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go to packing and delivery, then weights, bill confirmation and the bill. Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 

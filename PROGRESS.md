@@ -9,7 +9,7 @@ This file is how the next developer or Claude session knows where things stand.
 | Step | Milestone | State | Next |
 |---|---|---|---|
 | 0 | Decisions with owner | In progress: D11, D12, D13, D17, D28, D29, D35 answered; D10, D16, D33 open; PDF samples D30, D31 awaited | Backend host (D33) |
-| 1 | P0 Foundations | Not started | Start after the owner-answers docs PR merges |
+| 1 | P0 Foundations | Not started | Start when the developer says go |
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)
 

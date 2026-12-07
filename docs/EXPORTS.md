@@ -56,4 +56,4 @@ amount, salesperson. Amounts in rupees with 2 decimals (`1234.50`), UTF-8 with B
 
 Put the owner's sample in `design/quotation-format/` or `design/bill-format/`, update the
 layout here, close D30/D31 in `00-decisions.md`, and change only the matching `*Document`
-template. Its test cases (`tests/cases/PHASE_B_STAFF_APP.md`) must be updated in the same PR.
+template. Its test cases (`tests/cases/PHASE_B_STAFF_APP.md`) must be updated on the same branch.

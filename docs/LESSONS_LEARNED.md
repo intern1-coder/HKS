@@ -25,7 +25,7 @@ Copy this block, newest first. Keep the error text exact so a search finds it.
 - Error / symptom: `<exact error message or what you saw>`
 - Where: <command, file, screen, device>
 - Root cause: <why it happened>
-- Fix: <exact steps, commands or code change; commit or PR link>
+- Fix: <exact steps, commands or code change; commit link>
 - Prevention: <test case ID added, rule, config, or check>
 - Seen again: <dates this fix was reused, if any>
 ```

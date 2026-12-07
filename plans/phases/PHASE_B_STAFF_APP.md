@@ -12,7 +12,7 @@ Test cases: `tests/cases/PHASE_B_STAFF_APP.md`.
   allowed while editing or offline and is always labelled; it is never saved, printed or billed.
 - No secrets in the browser; no direct database access.
 - Mobile first (360 px), large tap targets, labels on every input, never colour alone.
-- Screens match an approved Figma frame (`docs/DESIGN.md`); frame link in the PR.
+- Screens match an approved Figma frame (`docs/DESIGN.md`); frame link in the branch report.
 - No images in quotation, loading slip or bill PDFs.
 
 ## Step B0: Typed client (needs A0)
@@ -36,9 +36,9 @@ golden cases in `tests/fixtures/rules/`.
 
 ## Definition of done per milestone
 Cases written first and all Pass; UAT items ticked on both phones; commands and results in
-`PROGRESS.md`; FR IDs in `traceability.csv`; screenshots at 390 px attached to the PR; one PR from
+`PROGRESS.md`; FR IDs in `traceability.csv`; screenshots at 390 px in the branch report; one branch (no pull request):
 `staff/<milestone>-<slice>`.
 
 ## Hand-offs to Phase A
-Missing or awkward endpoint or field → raise it against `docs/API.md` in the PR; never work around
+Missing or awkward endpoint or field → raise it against `docs/API.md` in the branch report; never work around
 it with browser-side money logic or direct database calls.

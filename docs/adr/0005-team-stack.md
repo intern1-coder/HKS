@@ -64,6 +64,6 @@ Until the user decides, plan for option 1.
 ## Consequences
 - Production runs Docker containers (API, worker) next to PostgreSQL and S3; static front ends
   are served from Vercel (D28, ADR 0006).
-- PR preview URLs exist for the front ends; they talk to a shared staging API (or the mock API).
+- Branch preview URLs exist for the front ends; they talk to a shared staging API (or the mock API).
 - Two copies of the preview maths (Python authoritative, TypeScript preview) need the shared
   golden tests; the server value always wins.

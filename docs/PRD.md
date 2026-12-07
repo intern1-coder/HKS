@@ -1,6 +1,6 @@
 # Product requirements (PRD)
 
-Requirement IDs (`FR-xx`, `NFR-xx`) are used in `traceability.csv`, PR titles and
+Requirement IDs (`FR-xx`, `NFR-xx`) are used in `traceability.csv`, commit messages and
 `PROGRESS.md`. Never renumber; add new IDs at the end of a group. `[Dxx]` points to an open
 decision in `00-decisions.md`; build its safe default until answered.
 

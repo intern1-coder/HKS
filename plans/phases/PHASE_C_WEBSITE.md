@@ -24,5 +24,5 @@ Source of truth: `docs/UI_UX.md` (W1–W8), `docs/PRD.md` FR-100–108, `docs/DE
 | C6 | SEO (metadata, sitemap, Open Graph, structured data), analytics, domain, launch | all | Lighthouse 90+; live on domain |
 
 ## Definition of done per milestone
-Cases Pass; screenshots at 390 px and 1440 px in the PR; `PROGRESS.md` and `traceability.csv`
-updated; one PR from `web/<milestone>-<slice>`.
+Cases Pass; screenshots at 390 px and 1440 px in the branch report; `PROGRESS.md` and `traceability.csv`
+updated; one branch `web/<milestone>-<slice>` (no pull request).

@@ -1,3 +1,6 @@
+<!-- Only used if the developer opens a pull request themselves. Agents never open pull
+     requests: they push a branch and send the handoff in tests/AGENT_RUNBOOK.md §9. -->
+
 ## Milestone
 <!-- e.g. A4 Quotations (plans/phases/PHASE_A_BACKEND.md) -->
 
@@ -23,7 +26,7 @@
 - [ ] Independent review recorded (A4, A5 only)
 
 ## Test before merge
-- [ ] Agent check passed and reported on this PR (tests, scope, exit gate)
+- [ ] Agent check passed and handoff report received (tests, scope, exit gate)
 - [ ] Developer tested the preview build on Android: <device, date>
 - [ ] Developer tested the preview build on iPhone: <device, date>
 - [ ] Milestone cases and UAT items recorded in `PROGRESS.md`

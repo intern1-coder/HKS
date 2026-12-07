@@ -3,7 +3,7 @@
 Guidance for Claude Code, Antigravity agents and any human developer in this repository.
 
 ## Read first, every session
-1. `.claude/rules/git-workflow.md`: branches, PRs, no AI attribution, lanes, data safety.
+1. `.claude/rules/git-workflow.md`: branches (no pull requests), no AI attribution, lanes, data safety.
 2. `.claude/rules/testing.md`: a milestone is not done until its tests pass and evidence is recorded.
 3. `.claude/rules/lessons-learned.md`: search `docs/LESSONS_LEARNED.md` before debugging any
    error; add an entry after fixing a new one.
@@ -11,8 +11,9 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 5. The phase file for your milestone in `plans/phases/`.
 
 Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
-evidence, then stop and report. Do not start the next milestone unless asked. Nothing is merged
-until the agent has checked the PR and the developer has tested its preview build; agents never merge.
+evidence, then stop and report. Do not start the next milestone unless asked. Agents push a feature
+branch and report its name; they never open pull requests and never merge. Nothing is merged until
+the agent has checked the branch and the developer has tested its preview build.
 
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
@@ -55,7 +56,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 - No images in quotations, loading slips or bills. Bills only from approved quotations, rendered
   from a frozen snapshot.
 - Open decision → build the safe default in `docs/00-decisions.md`; never guess.
-- API change → `docs/API.md` and the regenerated `docs/openapi.json` in the same PR.
+- API change → `docs/API.md` and the regenerated `docs/openapi.json` on the same branch.
 - Stack (ADR 0005): React + TypeScript + Vite (PWA), FastAPI (Python 3.12+), PostgreSQL 16 +
   SQLAlchemy + Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` and npm.
   Stack change → new ADR first.
