@@ -15,8 +15,8 @@ wrongly delivered. There is no record of quotations, approvals or deliveries.
 | Role | Who | Summary |
 |---|---|---|
 | `owner` | K Ram and family | Everything, including users, settings, cancelling bills |
-| `sales` | Counter staff | Quotations end to end, approve, weights, bills |
-| `office` | Office staff | Like sales without approve [D16]; manages catalog and enquiries |
+| `sales` | Counter staff | Quotations end to end, approve (tick), weights, bills |
+| `office` | Office staff | Like sales, including approve [D35]; manages catalog and enquiries |
 | `accountant` | Accountants | Read-only, PDF and CSV export [D16] |
 | Visitor | Website customers | Browse products, send an enquiry; no login |
 
@@ -52,9 +52,10 @@ Permissions per action are in `SECURITY.md`.
 - FR-26 Saving an incomplete quotation keeps it as `draft`.
 
 ### Review and confirm (the "billing counter" step)
-- FR-30 After saving, a **Review** screen shows a clean read-only summary, laid out like the PDF,
-  to show the customer.
-- FR-31 **Confirm** (after the customer agrees) sets status `confirmed` with a server timestamp.
+- FR-30 When the salesperson taps **Done** in the editor, a **confirmation** screen shows a clean
+  read-only summary, laid out like the PDF, to show the customer.
+- FR-31 **Done** on the confirmation screen (after the customer agrees) sets status `confirmed`
+  with a server timestamp and the quotation number [D35].
 - FR-32 PDF / Share / Print appear only after confirmation.
 
 ### Quotation PDF
@@ -71,8 +72,10 @@ Permissions per action are in `SECURITY.md`.
 - FR-53 Every change is logged with who, when, before and after.
 
 ### Approve, delivery to-do, weights
-- FR-60 Sales or owner marks a confirmed quotation **Approved**; approval time comes from the
-  server clock. Quotation date and approval date are always shown.
+- FR-60 When the customer comes back within 15 days and accepts, any staff user who can create
+  quotations (sales, office, owner) finds it by number and taps the **tick**: status `approved`,
+  shown **green** [D35]. Approval time comes from the server clock. Quotation date and approval
+  date are always shown side by side.
 - FR-61 Approved quotations appear in **Delivery to-do**, oldest first.
 - FR-62 A **loading slip** (no prices, large text, tick box per line) can be printed or shared.
 - FR-63 Staff enter the **actual weight in kg.gm** for pipe and rod lines after weighing; the
@@ -96,7 +99,8 @@ Permissions per action are in `SECURITY.md`.
 - FR-80 A Quotations section lists all quotations with filters (status, date range, salesperson,
   town) and search (customer name, phone, quotation number).
 - FR-81 Rows show number, customer, town, total, status, quotation date, approval date, bill no.
-- FR-82 Actions from the list: open, edit, confirm, approve, PDF, cancel.
+- FR-82 Actions from the list: open, edit, confirm, PDF, cancel, and a **tick button** on each
+  confirmed row that approves it; approved rows show a green tick.
 
 ### Automatic deletion
 - FR-85 Quotations not approved are deleted 15 days after creation by a daily server job [D19].

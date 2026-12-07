@@ -52,12 +52,17 @@ Quotation totals:
 | (new) → draft | sales, office, owner | name, phone, town valid | `quoted_at`, number |
 | draft → confirmed | sales, office, owner | ≥ 1 line, all lines have qty and rate | `confirmed_at` |
 | confirmed → draft | automatic | any edit | — |
-| confirmed → approved | sales, owner [D16] | — | `approved_at`, `approved_by` |
+| confirmed → approved | sales, office, owner [D35] | customer accepted (tick) | `approved_at`, `approved_by` |
 | approved → delivered | sales, office, owner | all per-kg lines weighed | `delivered_at` |
 | draft/confirmed → cancelled | sales, office, owner | — | `cancelled_at` |
 | approved → cancelled | owner | no issued bill | `cancelled_at` |
 
 Timestamps always come from the server clock; the client never sends them.
+
+What staff see along the way [D35]: `confirmed` (PDF given, 15-day clock running) → `approved`
+(green tick; listed in Delivery to-do for packing and loading) → weights entered → bill issued
+(bill number shown) → `delivered`. "Ready for delivery" and "billed" are views of an approved
+quotation (in the to-do list, has a bill), not extra statuses.
 
 ## 4. Editing
 

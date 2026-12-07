@@ -8,7 +8,7 @@ This file is how the next developer or Claude session knows where things stand.
 
 | Step | Milestone | State | Next |
 |---|---|---|---|
-| 0 | Decisions with owner | In progress: D11, D12, D13, D17, D28, D29 answered; D35 (approval step) being confirmed; D10, D16, D33 open; PDF samples D30, D31 awaited | Confirm D35 |
+| 0 | Decisions with owner | In progress: D11, D12, D13, D17, D28, D29, D35 answered; D10, D16, D33 open; PDF samples D30, D31 awaited | Backend host (D33) |
 | 1 | P0 Foundations | Not started | Start after the owner-answers docs PR merges |
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)
@@ -22,7 +22,9 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 - New ADR 0006 (proposed): Vercel for front ends with `/api/*` rewritten to the backend; backend
   (API, worker, PostgreSQL) on one small server in India with Docker Compose. D33 narrowed to
   the backend host and S3 provider.
-- New D35: is an approval step needed? Flow unchanged until confirmed.
+- D35: two steps. Done → confirmation screen → Done saves it confirmed with a number and the PDF;
+  within 15 days staff search by number and tap the tick, which turns green (approved). Sales,
+  office and owner can approve.
 - GSTIN removed from customers and settings; counters use `period`; new cases P0-12 (Vercel
   rewrite and cookie) and A4-24 (no GST fields).
 
@@ -32,7 +34,7 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 | (none) | Docs only |
 
 ### Blockers / next step
-- Developer: confirm D35 (approval), D33 (backend host), D16 (roles). PDF templates (D30, D31).
+- Developer: D33 (backend host), D16 (roles: loading staff, accountants). PDF templates (D30, D31).
 - Next: P0 on branch `chore/p0-foundations`.
 
 ## 2026-12-07 — Switch the plan to the team stack (branch `docs/team-stack`)

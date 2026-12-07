@@ -24,6 +24,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D13 | Bills use our **own simple number series** `LE/B/0001`, `LE/B/0002`, … that never resets. One active bill per quotation. | devvvv, 2026-12-07 |
 | D17 | **Each person has their own login** (email + password created by the owner) with one role that decides what they can do. No shared logins, no phone OTP. | devvvv, 2026-12-07 |
 | D28 | Front ends (`frontend/staff`, `frontend/web`) hosted on **Vercel** with PR previews. Backend host stays open (D33). See ADR 0006. | devvvv, 2026-12-07 |
+| D35 | **Two steps: confirm, then approve.** (1) Confirm: the salesperson adds the customer's items and taps **Done**; a confirmation screen shows the quotation to the customer; after the customer agrees, **Done** again saves it as confirmed with its number and the PDF is printed or shared. (2) Approve: if the customer comes back within 15 days, staff find the quotation by number in the Quotations section and tap the **tick**; it turns **green** (approved by the customer) and the approval date is recorded next to the quotation date. Approved quotations go to packing and delivery, then weights, bill confirmation and the bill. Quotations not approved within 15 days are deleted. Any staff login that can create quotations (sales, office, owner) can approve; no owner permission needed. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)
@@ -33,7 +34,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D10 | How are pipes and rods priced: rate per kg × weighed kg, or rate per length? Is the quotation total an estimate until weighed? | Rate per kg; optional estimated weight at quotation; actual kg.gm at delivery sets the final amount | BUSINESS_RULES §2 |
 | D14 | Quotation number format and yearly reset | `LE/26-27/0001`, resets 1 April | DATABASE §quotations |
 | D15 | After approval, who may edit? Does a changed approved quotation need re-approval? | Sales/office/owner may edit; it becomes a new revision, stays approved, change logged | BUSINESS_RULES §4 |
-| D16 | Which roles exist and what each may do. Is a separate delivery/loading role needed? May office staff approve? May accountants edit anything? | Roles owner, sales, office, accountant; office cannot approve; accountants read-only; loading staff use the office role | SECURITY §roles |
+| D16 | Which roles exist and what each may do. Is a separate delivery/loading role needed? May accountants edit anything? (Approval is open to sales, office and owner, D35.) | Roles owner, sales, office, accountant; accountants read-only; loading staff use the office role | SECURITY §roles |
 | D18 | Are deliveries ever split across days or vehicles? | Not in v1; whole quotation at once | A5 |
 | D19 | 15-day deletion counted from creation or from last edit? Do cancelled ones go too? Keep a trash bin? | From creation; draft, confirmed and cancelled deleted; no trash | BUSINESS_RULES §6 |
 | D20 | Which customer fields beyond name, phone, town? | Optional address (no GSTIN, D11) | DATABASE §customers |
@@ -46,7 +47,6 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
 | D33 | Backend hosting: front ends are on Vercel (D28), but Vercel cannot run the API's worker or PostgreSQL. Where do the API, worker and PostgreSQL run, and which S3 provider holds images? | One small server in an Indian region with Docker Compose (ADR 0006, recommended); Vercel rewrites `/api/*` to it | DEPLOYMENT, step 7 |
 | D34 | **PDF generation approach** (library, server or browser, offline behaviour): planned after the owner's templates arrive (D30, D31) | Not built until decided; screens show the HTML review and bill confirmation views | EXPORTS, A4/A5, B4/B5 |
-| D35 | **Is an approval step needed?** The developer said any salesperson or the owner can make and give a quotation without approval. Earlier requirements had approval (approval date, delivery to-do, bills only from approved quotations). Waiting for confirmation. | Keep the approval flow as written until confirmed | BUSINESS_RULES §3, SECURITY, A4, B4 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
 ## Waiting for input files

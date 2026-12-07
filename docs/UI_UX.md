@@ -18,11 +18,11 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
 | S4 | Catalog categories | `/catalog` | category grid with images | B3 |
 | S5 | Product list | `/catalog/[category]` | search, filter by grade/size | B3 |
 | S6 | Product detail | `/catalog/p/[slug]` | full-screen swipe gallery, specs, sizes, staff rate | B3 |
-| S7 | Quotation editor | `/quotations/new`, `/quotations/[id]/edit` | customer (phone first, autofill), lines, sticky totals bar, Save | B4 |
+| S7 | Quotation editor | `/quotations/new`, `/quotations/[id]/edit` | customer (phone first, autofill), lines, sticky totals bar, Done (to confirmation) | B4 |
 | S8 | Add item sheet | bottom sheet in S7 | search → variant → unit-aware quantity → rate | B4 |
-| S9 | Review / Confirm | `/quotations/[id]/review` | PDF-like read-only view; Confirm; then PDF / Share / Print | B4 |
+| S9 | Confirmation | `/quotations/[id]/review` | PDF-like read-only view shown to the customer; Done = confirm; then PDF / Share / Print | B4 |
 | S10 | Quotation detail | `/quotations/[id]` | status timeline with times (quoted, confirmed, approved, billed, delivered), actions, activity log | B4 |
-| S11 | Quotations list | `/quotations` | status tabs, search, filters, "expires in N days" badge | B4 |
+| S11 | Quotations list | `/quotations` | search by quotation number (also name/phone), status tabs, filters, "expires in N days" badge; tick button on confirmed rows, green tick on approved rows | B4 |
 | S12 | Deliveries to-do | `/deliveries` | approved quotations oldest first | B5 |
 | S13 | Delivery detail | `/deliveries/[id]` | loading checklist, kg.gm per pipe/rod line, recalculated total, Loading slip, Mark delivered | B5 |
 | S14 | Bill confirmation | `/quotations/[id]/bill` | approved only: line-by-line check, "Items and quantities checked" tick, Confirm and generate bill, then Bill PDF / Share / Print | B5 |
@@ -41,7 +41,8 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
   `frontend/shared/preview` labelled "preview"; "Estimate" chip while weights are pending.
 - Draft is also kept in IndexedDB every few seconds so a dropped connection loses nothing.
 - Status buttons appear only when allowed for the role and status (same rules as the API).
-- Approve asks for one confirmation tap, then shows the server approval time.
+- Approve: tap the tick on a confirmed quotation, confirm once ("Customer approved?"); the tick
+  turns green and the server approval time shows next to the quotation date [D35].
 - Offline: actions needing the server are disabled with a one-line reason.
 - PWA (`vite-plugin-pwa`): manifest "Lakshmi Staff", icons 192/512 + maskable, standalone; "New version available"
   toast.

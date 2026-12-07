@@ -60,7 +60,8 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-12 | FR-31 | int | Confirm valid draft | status confirmed, `confirmed_at` set, event logged | Not run | |
 | A4-13 | FR-51 | int | Edit confirmed | status draft, version +1 | Not run | |
 | A4-14 | FR-60 | int | Approve as sales | `approved_at` = server now (±2 s), `approved_by` set; client-sent time ignored | Not run | |
-| A4-15 | FR-60 | int | Approve as office / accountant | 403 (D16 default) | Not run | |
+| A4-15 | FR-60 | int | Approve as accountant | 403 `forbidden_role` | Not run | |
+| A4-25 | FR-60 | int | Approve as office; approve a draft | office: 200, approved (D35); draft: 409 `invalid_transition` | Not run | |
 | A4-16 | FR-52 | int | Edit approved | stays approved, revision 1, event `revised` with before/after | Not run | |
 | A4-17 | FR-53 | int | GET events after A4-12…16 | one event per action in order | Not run | |
 | A4-18 | FR-113 | int | PUT with stale version | 409 `version_conflict`, `details.server` present | Not run | |
