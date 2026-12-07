@@ -82,8 +82,8 @@ Permissions per action are in `SECURITY.md`.
   amount is recalculated.
 - FR-64 Staff mark the quotation **Delivered** (server time). No partial delivery in v1 [D18].
 
-### Bill (from approved quotations only)
-- FR-70 "Generate bill" exists only on **approved** quotations.
+### Bill (from approved quotations, or direct)
+- FR-70 "Generate bill" exists only on **approved** quotations, or on a direct sale (FR-76).
 - FR-71 A **Bill confirmation** screen lists every line (item, size, quantity, unit, actual
   weight, rate, amount). Staff tick "Items and quantities checked" and confirm. Corrections made
   from this screen edit the quotation (FR-52) first.
@@ -93,7 +93,17 @@ Permissions per action are in `SECURITY.md`.
 - FR-74 With an issued bill the quotation is locked. The owner can cancel the bill with a reason
   (kept on record); then the quotation can be edited and billed again.
 - FR-75 Bill PDF has its own format [D31], no tax lines (internal bill, not a GST invoice) [D12], no images, shareable and
-  printable.
+  printable. Bills from a quotation show its number under the Invoice Date [D46].
+- FR-76 **Direct bill** [D47]: "New bill" (next to "New quotation") opens the same editor for a
+  walk-in customer who wants no quotation: customer name, phone, town and items. There is no
+  quotation number, no confirmation screen for the customer, no approval and no quotation PDF.
+- FR-77 A direct sale needs actual weights for every per-kg line, then the same Bill
+  confirmation (FR-71, items-checked tick) before the bill is issued; same number series and PDF
+  without the quotation number line.
+- FR-78 Direct sales appear in a "Direct bills" filter of the bills list, not in the Quotations
+  list; an unbilled direct sale is a draft and is deleted after 15 days like other drafts.
+- FR-79 After issue a direct sale is finished (`delivered`, bill time) [D48]; cancelling its
+  bill (owner, reason) makes it editable again.
 
 ### Quotation list
 - FR-80 A Quotations section lists all quotations with filters (status, date range, salesperson,

@@ -74,8 +74,12 @@ quotation (in the to-do list, has a bill), not extra statuses.
 
 ## 5. Bills
 
-- `canGenerateBill`: status `approved`, no issued bill, every per-kg line has actual weight,
-  request has `checked = true` and the current `version`.
+- `canGenerateBill`: (kind `quotation` with status `approved`, or kind `direct` with status
+  `draft`), no issued bill, every per-kg line has actual weight, request has `checked = true` and
+  the current `version`.
+- **Direct sale** (kind `direct`, D47): created by "New bill"; no quotation number; never
+  confirmed or approved; weights entered on the same screen; on bill issue its status becomes
+  `delivered` with the bill time (D48). Bill snapshot has no quotation number.
 - Bill number: own series `LE/INV/<YYYY>/<NNN>` [D13], allocated inside the transaction.
 - The bill stores a frozen **snapshot** (customer, lines, weights, totals, settings text). Its PDF
   is rendered only from the snapshot.

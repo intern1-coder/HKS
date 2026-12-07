@@ -43,7 +43,7 @@ weight and a tick box. Header: quotation number, customer, town, approval date.
 Full layout, colours, fonts and checks are in `docs/pdf/bill/README.md`, next to the two
 templates. Summary: titled **INVOICE** (internal bill, not a GST invoice); header with
 "Lakshmi Enterprises", address, phone and the LE monogram (no tagline, D43); Billed To with
-Invoice No. `LE/INV/2026/001` and Invoice Date; table `#`, Item description (name + size line),
+Invoice No. `LE/INV/2026/001`, Invoice Date and Quotation No. (not on direct bills, D46/D47); table `#`, Item description (name + size line),
 Unit, Qty, Rate (INR), Amount (INR); last page: Subtotal, Total, amount in words (Indian system),
 "Thank You!"; contact row on every page (D45); "Page x of y" on multi-page bills.
 

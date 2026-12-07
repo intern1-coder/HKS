@@ -104,6 +104,12 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A5-18 | FR-75 | int | Text and images of every bill PDF | no "GST", "GSTIN", "HSN", "CGST", "SGST", "IGST" or tax %; `pdfimages` lists 0 images | Not run | |
 | A5-19 | FR-74 | int | Cancel a bill, download its PDF | same layout with a light-grey "CANCELLED" watermark; the original stored file is kept | Not run | |
 | A5-20 | NFR-08 | unit | Amount in words for 0.50, 1,00,000.00, 12,34,567.89 and 1,00,00,000.00 rupees | "Rupees Zero and Fifty Paise Only"; "Rupees One Lakh Only"; "Rupees Twelve Lakh Thirty-Four Thousand Five Hundred Sixty-Seven and Eighty-Nine Paise Only"; "Rupees One Crore Only" | Not run | |
+| A5-21 | FR-76 | int | PUT `kind: direct` as sales; as accountant | sales: created, number null, status draft; accountant: 403 | Not run | |
+| A5-22 | FR-76 | int | Confirm or approve a direct sale | 409 `invalid_transition` | Not run | |
+| A5-23 | FR-77 | int | Bill a direct sale with an unweighed pipe line; without `checked` | 409 `weights_missing`; 409 `not_checked` | Not run | |
+| A5-24 | FR-77/79 | int | Bill a weighed, checked direct sale | bill `LE/INV/…` from the same series as quotation bills; snapshot has no quotation number; status `delivered` with bill time (D48) | Not run | |
+| A5-25 | FR-78 | int | GET `/quotations`; GET `/bills?source=direct`; purge after 16 days | direct sale absent from quotations list; listed under direct bills; unbilled direct draft deleted, billed one kept | Not run | |
+| A5-26 | FR-75 | int | Text of a bill PDF from a quotation and of a direct bill PDF | "Quotation No. LE/QTN/…" under Invoice Date on the first; no Quotation No. line on the direct bill; contact row on every page, Thank You! only on the last (D45) | Not run | |
 | A5-14 | FR-62 | int | GET `/quotations/{id}/loading-slip.pdf` for approved; for confirmed | approved: no prices or amounts, 0 images; confirmed: 409 `pdf_not_available` | Not run | |
 
 ## A6 Jobs, dashboard, settings

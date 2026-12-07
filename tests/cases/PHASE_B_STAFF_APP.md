@@ -71,6 +71,8 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B5-09 | FR-73/75 | e2e | Tick → Confirm and generate bill → PDF | bill no. `LE/INV/…`, actual weights, final amounts, no "estimate", no images | Not run | |
 | B5-10 | FR-74 | e2e | After bill, open edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
 | B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); edit enabled | Not run | |
+| B5-13 | FR-76/77 | e2e | Home → New bill → customer, pipe line with weight 180.250 kg, sheet line → Done → tick → Confirm and generate bill | bill PDF opens; no quotation number; no confirmation-for-customer or approve screens shown | Not run | |
+| B5-14 | FR-78 | e2e | Bills list "Direct bills" filter; Quotations list | direct bill listed under Direct bills; not in Quotations | Not run | |
 | B5-12 | FR-75 | manual | Print the 6-line and 24-line bill fixtures next to `docs/pdf/bill/*.pdf` | same layout, colours, fonts and page breaks; differences listed in `PROGRESS.md` | Not run | |
 
 ## B6 Home, settings, enquiries, customers

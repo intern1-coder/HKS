@@ -36,7 +36,9 @@ Page furniture (every page):
 2. **Billed to and invoice details** (every page)
    - Left: "Billed To:" (Tinos bold), customer name (Tinos bold, large), "Phone: …",
      "Town/City: …".
-   - Right: "Invoice No." and "Invoice Date" labels in grey with bold values; a thin rule below.
+   - Right: "Invoice No." and "Invoice Date" labels in grey with bold values, then
+     "Quotation No." in the same style for bills made from a quotation (D46); direct bills leave
+     that line out (D47). A thin rule below.
    - Date format `07 December 2026` (IST).
 3. **Items table** (header row repeats on every page)
 
@@ -59,8 +61,8 @@ Page furniture (every page):
    when not zero ("… and Fifty Paise Only").
 6. **Thank You!** (last page): large italic Tinos "Thank You!" with "We appreciate your business."
    below it.
-7. **Contact footer** (every page, D45): thin rule; three columns with vector icons: Phone,
-   Address (two lines), Email. "Page 1 of 2" on multi-page bills, small, at the right of the
+7. **Contact details** (every page, D45): thin rule; three columns with vector icons: Phone,
+   Address (two lines), Email. The last page also carries "Thank You!" above them. "Page 1 of 2" on multi-page bills, small, at the right of the
    bottom bar (as D42 for quotations).
 
 ## Fields and where they come from
@@ -72,6 +74,7 @@ data, so a reprint is always identical.
 |---|---|
 | Company name, address, phone, email | settings, copied into the snapshot at issue |
 | Invoice No., Invoice Date | `bills.number` (D13), `issued_at` in IST |
+| Quotation No. | the source quotation's number; absent for direct bills |
 | Billed to | the quotation's customer at issue |
 | Lines, Subtotal, Total, amount in words | snapshot lines and totals with actual weights |
 
@@ -85,8 +88,8 @@ data, so a reprint is always identical.
 | Actual weights, no estimates | Qty column; no weighing note | OK (Qty shows kg.gm) |
 | Own number series (D13 was `LE/B/0001`) | `LE/INV/2026/001` | Adopted the template form (D13 updated) |
 | Indian digit grouping | two-page total shows `131,275.00` | Fixed to `1,31,275.00` |
-| Same parts on one and two pages | two-page has no amount in words and a different footer | Amount in words always; footer per D45 |
-| Link to the quotation | no quotation number on the bill | Question D46 |
+| Same parts on one and two pages | two-page has no amount in words and a different footer | Amount in words always; contact row on every page, Thank You! on the last (D45) |
+| Link to the quotation | no quotation number on the bill | "Quotation No." under Invoice Date when there is one (D46) |
 | Cancelled bills | no design | "CANCELLED" diagonal watermark in light grey (A5 plan) |
 
 The items-checked confirmation screen (S14) is in the app, not on the PDF.

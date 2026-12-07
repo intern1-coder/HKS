@@ -54,7 +54,8 @@ last_seen_at, user_agent`. Deleting a session signs that device out.
 | Column | Notes |
 |---|---|
 | id | uuid, may be generated on the device |
-| number | unique; `LE/QTN/2026/001` (D36); null only while never synced |
+| kind | `quotation` (default) or `direct` (direct sale for a direct bill, D47) |
+| number | unique; `LE/QTN/2026/001` (D36); null while never synced, and always null for `direct` |
 | revision | int, +1 per edit after approval |
 | version | int, +1 per save; optimistic concurrency |
 | customer_id, customer_name, customer_phone, customer_town | snapshot |

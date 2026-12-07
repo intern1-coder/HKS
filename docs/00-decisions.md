@@ -34,6 +34,9 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D42 | Multi-page quotations show **"Page 1 of 2"**: small white text, right-aligned in the charcoal band at the bottom of every page. Single-page quotations show none. | devvvv, 2026-12-07 |
 | D43 | Quotation and bill headers show **only the company name "Lakshmi Enterprises"**: no tagline or sub-title on any PDF. | devvvv, 2026-12-07 |
 | D31 | **Bill (invoice) PDF format** received: one-page and two-page templates in `docs/pdf/bill/`; layout in its README and `EXPORTS.md` §3. Titled INVOICE but internal, no GST (D12). | devvvv, 2026-12-07 |
+| D45 | Bill footer: the contact details (phone, address, email) appear on **every page**; the last page also has "Thank You!". | devvvv, 2026-12-07 |
+| D46 | Bills made from a quotation show **"Quotation No."** under the Invoice Date; direct bills leave that line out. | devvvv, 2026-12-07 |
+| D47 | **Direct bill**: a walk-in customer who wants no quotation gets a bill straight away. Staff tap "New bill", enter customer and items, enter weights, pass the same bill confirmation (items-checked tick), and issue the bill. No quotation number, no confirm or approve step, no quotation PDF. Same bill number series and PDF. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 
 ## Open (owner to answer; default is what we build)
@@ -56,8 +59,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D33 | Backend hosting: front ends are on Vercel (D28), but Vercel cannot run the API's worker or PostgreSQL. Where do the API, worker and PostgreSQL run, and which S3 provider holds images? | One small server in an Indian region with Docker Compose (ADR 0006, recommended); Vercel rewrites `/api/*` to it | DEPLOYMENT, step 7 |
 | D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives | BUSINESS_RULES §2, PRODUCT_CATALOG |
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
-| D45 | Bill footer: the one-page template stacks "Contact Details" beside "Thank You!"; the two-page template uses a three-column contact row on every page. Use one style for all bills? | Three-column contact row on every page; "Thank You!" and amount in words on the last page | `docs/pdf/bill/` |
-| D46 | Should the bill show the quotation number (and approval date) it came from? The template has none. | Not printed (follows the template); stored in the snapshot and shown in the app | `docs/pdf/bill/` |
+| D48 | Is a direct bill's sale finished when the bill is issued (goods taken at the counter), or does it go to the delivery to-do like a quotation? | Finished at issue: status `delivered` with the bill time; no delivery to-do | BUSINESS_RULES §5 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 
 ## Waiting for input files

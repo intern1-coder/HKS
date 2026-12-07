@@ -32,8 +32,9 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 
 - Invoice templates (one page, two pages) saved in `docs/pdf/bill/` with their layout spec; D31
   closed. Bill numbers follow the template, `LE/INV/2026/001` (D13 updated). Header shows only
-  "Lakshmi Enterprises" on quotations and bills (D43). New questions D45 (footer style), D46
-  (quotation number on the bill). Cases A5-15–A5-20; B5-12 unblocked.
+  "Lakshmi Enterprises" on quotations and bills (D43). Answers: contact row on every page,
+  Thank You! on the last (D45); quotation number under Invoice Date (D46). New requirement:
+  direct bill for walk-in customers (D47, FR-76–FR-79); open D48 (finished at issue). Cases A5-15–A5-20; B5-12 unblocked.
 
 ### Commands and results
 | Command | Result |
@@ -42,7 +43,7 @@ Owner: devvvv. Reviewer: devvvv. FR IDs: none implemented (planning only).
 | Sum of template amounts | quotations 63,765.00 and 1,18,695.00; invoices 63,765.00 and 1,31,275.00; all match |
 
 ### Blockers / next step
-- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles). D45, D46 (bill).
+- Developer: item list (D38), D41 (Rev N), D33 (backend host), D16 (roles), D48 (direct sale finished at bill issue).
 - Next: P0 on branch `chore/p0-foundations`.
 
 ## 2026-12-07 — Record the owner's answers (branch `docs/owner-answers`)

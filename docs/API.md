@@ -52,9 +52,9 @@ same branch as the regenerated `docs/openapi.json`.**
 | POST `/products` · PATCH `/{id}` · DELETE `/{id}` | `catalog.edit` | product CRUD |
 | POST `/products/{id}/images` (multipart) · DELETE `/images/{id}` | `catalog.edit` | upload (resized to max 1600 px, stored in S3), delete image |
 | GET `/customers?phone&q` · GET `/{id}` | `quotations.view` | lookup by phone, history |
-| GET `/quotations?status&from&to&salesperson&town&q&page` | `quotations.view` | list (FR-80/81) |
+| GET `/quotations?status&from&to&salesperson&town&q&page` | `quotations.view` | list (FR-80/81); kind `quotation` only |
 | GET `/quotations/{id}` · GET `/{id}/events` | `quotations.view` | detail, activity log |
-| PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: customer, items (inputs only), discount, round_off, notes; returns server totals and number |
+| PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: `kind` (`quotation` default, or `direct` on create; needs `bills.issue`), customer, items (inputs only), discount, round_off, notes; returns server totals and number (null for `direct`) |
 | POST `/quotations/{id}/confirm` | `quotations.edit` | draft → confirmed |
 | POST `/quotations/{id}/approve` | `quotations.approve` | confirmed → approved |
 | POST `/quotations/{id}/cancel` | `quotations.edit` (approved: `quotations.cancel_approved`) | → cancelled |
@@ -62,8 +62,8 @@ same branch as the regenerated `docs/openapi.json`.**
 | PUT `/quotations/{id}/loaded` | `deliveries.edit` | `[{ item_id, is_loaded }]` |
 | POST `/quotations/{id}/deliver` | `deliveries.edit` | approved → delivered |
 | GET `/deliveries` | `quotations.view` | approved quotations, oldest first |
-| POST `/quotations/{id}/bill` | `bills.issue` | body `{ version, checked: true }` → bill with snapshot |
-| GET `/bills/{id}` · GET `/bills?from&to&q` | `quotations.view` | bill and list |
+| POST `/quotations/{id}/bill` | `bills.issue` | body `{ version, checked: true }` → bill with snapshot; approved quotation, or `direct` draft (then status → `delivered`) |
+| GET `/bills/{id}` · GET `/bills?from&to&q&source` | `quotations.view` | bill and list; `source` = `quotation` or `direct` |
 | POST `/bills/{id}/cancel` | `bills.cancel` | body `{ reason }` |
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
