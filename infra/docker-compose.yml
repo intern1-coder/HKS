@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: lakshmi
       POSTGRES_DB: lakshmi
     ports:
-      - "5432:5432"
+      - "${DB_HOST_PORT:-5432}:5432"   # set DB_HOST_PORT when another Postgres already uses 5432
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d:ro

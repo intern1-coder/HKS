@@ -9,13 +9,35 @@ This file is how the next developer or Claude session knows where things stand.
 | Step | Milestone | State | Next |
 |---|---|---|---|
 | 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 received | Answer D36–D41 |
-| 1 | P0 Foundations | Built on `chore/p0-foundations`: 11 of 13 cases Pass, P0-09 Vercel previews for the developer, P0-12 blocked on D33 | Developer: decide D53, set up Vercel projects, test previews, merge |
+| 1 | P0 Foundations | Built on `p0/setup`: 13 of 15 cases Pass locally, P0-08 (CI) see the branch's run, P0-09 Vercel previews for the developer, P0-12 blocked on D33 | Developer: decide D53, set up Vercel projects, test previews, merge |
 
-## 2026-12-08 — P0 Foundations (branch `chore/p0-foundations`)
+## Branch chain
+
+Each branch is cut from the one before it, so every phase builds on tested work. Agents push the
+branch and report it; they open no pull requests. The order follows `plans/IMPLEMENTATION.md`
+(it differs from the first chain suggested, which put auth before the mock API and listed
+quotation PDFs, reports and the website as separate numbered phases).
+
+| # | Branch | Milestones | From |
+|---|---|---|---|
+| 1 | `p0/setup` | P0 foundations | `main` |
+| 2 | `p1/mock-api` | A0 contract stubs, `docs/openapi.json`, typed client | `p0/setup` |
+| 3 | `p2/auth-shell` | A1, A2, B1, B2: auth, roles, users, staff app shell, PWA install | `p1/mock-api` |
+| 4 | `p3/catalog` | A3, B3: catalog API, storage, screens | `p2/auth-shell` |
+| 5 | `p4/quotations` | A4, B4: quotation rules, numbering, PDF, screens | `p3/catalog` |
+| 6 | `p5/bills` | A5, B5: bill drafts, issue, cancel, bill PDF | `p4/quotations` |
+| 7 | `p6/dashboard-settings` | A6, B6 (part): purge job, dashboard, settings, go-live pilot | `p5/bills` |
+| 8 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
+| 9 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
+| 10 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-08 — P0 Foundations (branch `p0/setup`)
 
 Owner: devvvv (agent build). FR IDs: none (foundations); NFR-05 partly (P0-10). Decisions applied:
 D38 (sample catalog until the item list arrives), D33 (no backend host picked; local Docker
 Compose only), D53 new (MinIO replaced by SeaweedFS, ADR 0008 proposed).
+Started from the earlier `chore/p0-foundations` work (cherry-picked onto `p0/setup`, which is cut
+from `main`); that branch is left untouched.
 
 ### Change
 - `infra/`: Docker Compose with PostgreSQL 16 (creates `lakshmi_test`), SeaweedFS S3 server plus
@@ -37,31 +59,49 @@ Compose only), D53 new (MinIO replaced by SeaweedFS, ADR 0008 proposed).
 ### Commands and results
 | Command | Result |
 |---|---|
-| `docker compose -f infra/docker-compose.yml up -d --build --wait` (fresh volumes) | db, s3, api healthy; s3-init created `lakshmi-catalog`, `lakshmi-private` |
+| `docker compose -f infra/docker-compose.yml down -v`, then `DB_HOST_PORT=55432 docker compose -f infra/docker-compose.yml up -d --build --wait` | db, s3, api healthy; `s3-init` exited 0 and logged `buckets ready: lakshmi-catalog lakshmi-private` |
 | `curl localhost:8000/api/health` | 200 `{"ok":true}` |
-| `uv sync --locked` | OK |
+| `uv sync --locked` | OK (Python 3.12.16) |
 | `uv run ruff check . ../tests && uv run ruff format --check . ../tests && uv run mypy app scripts` | all passed; mypy no issues in 10 files |
 | `uv run alembic upgrade head && uv run python scripts/seed.py` | OK; "Catalog OK: 14 categories, 50 products, 119 variants" |
-| `uv run pytest ../tests/unit ../tests/integration` | 12 passed |
+| `S3_ACCESS_KEY_ID=local S3_SECRET_ACCESS_KEY=local uv run pytest ../tests/unit ../tests/integration` (DB on `localhost:55432`) | 14 passed (12 earlier + 2 S3: buckets exist, upload/download/delete round trip) |
+| `uv run pytest ../tests/integration -m s3 -v` | 2 passed |
+| first run on host port 5432 | 1 failed: `password authentication failed for user "lakshmi"`, a Windows Postgres service owns 5432 (see Blockers); re-run on 55432 passed |
 | `uv run python scripts/export_openapi.py --check` | up to date |
 | `npm ci && npm run lint && npm run typecheck && npm test` | all exit 0; Vitest 3 passed |
+| `npm run build -w staff` | built; `dist/manifest.webmanifest` (name "Lakshmi Staff", standalone, 192, 512 and maskable icons), `sw.js` and `workbox-*.js` present, `<link rel="manifest">` in `index.html` |
+| `npm run build -w web` | built; no manifest and no service worker |
 | `npm run build` | staff and web built |
-| `npm run test:e2e` | 2 passed |
+| `npx playwright install chromium`, `npm run test:e2e` | 2 passed |
 
 ### Cases
-11 Pass, 0 Fail, 1 Blocked (P0-12, D33), 1 Not run (P0-09 Vercel previews, developer). P0-08 is
-recorded from the branch's CI run.
+13 Pass (P0-01 to P0-07, P0-10, P0-11, P0-13, P0-14, P0-15, with P0-08 pending below), 0 Fail,
+1 Blocked (P0-12, D33), 1 Not run (P0-09 Vercel previews, developer). P0-08 is recorded from the
+branch's CI run on `p0/setup`.
 
 ### Lessons learned
 L-002 (MinIO image gone), L-003 (pytest config location), L-004 (Playwright module resolution),
-L-005 (tsc TS6310), L-006 (scripts import path) added.
+L-005 (tsc TS6310), L-006 (scripts import path), L-007 (SeaweedFS readiness and `list_buckets`) added.
+
+### Changes made in this branch on top of the cherry-picked work
+- `s3` healthcheck needs master, filer and S3 port; `s3-init` retries until both buckets are listed
+  and exits 1 otherwise (it ran too early and hid errors before, which failed CI).
+- New S3 round trip test `tests/integration/test_s3_roundtrip.py` and a CI step for it; cases P0-14, P0-15.
+- `vite-plugin-pwa` in `frontend/staff` (manifest, service worker, placeholder icons).
+- ADR renamed to `docs/adr/0008-seaweedfs-local-storage.md`; MinIO removed from ADR 0005 and D02.
+- Compose: `DB_HOST_PORT` (default 5432) so the database can use another host port.
 
 ### Blockers / next step
 - Developer: D53 (SeaweedFS recommended), create Vercel projects for `frontend/staff` and
   `frontend/web` (P0-09), D33 for P0-12, item list (D38) to replace the sample catalog.
 - Not recorded here (outside P0's lane): the 2026-12-08 answer that edited quotations show
   "(Edited)" instead of "Rev N" (D41) needs a docs branch.
-- Next milestone after merge: A0 (mock API).
+- `npm install` of `vite-plugin-pwa` reports 4 moderate advisories in `minimatch` (a build-time
+  dependency of `workbox-build`, never shipped to browsers). The suggested fix downgrades the
+  plugin; left as is, to be reviewed by the developer.
+- Windows machines with a local Postgres service on 5432 should run Compose with `DB_HOST_PORT=55432`
+  and point `DATABASE_URL` / `TEST_DATABASE_URL` at that port.
+- Next milestone after merge: A0 (mock API), branch `p1/mock-api` from `p0/setup`.
 
 ## 2026-12-07 — Quotation PDF template and branch-only workflow (branch `docs/quotation-pdf`)
 

@@ -68,6 +68,7 @@ Confirmed by milestone P0 (fix here if the real scripts differ):
 
 ```bash
 docker compose -f infra/docker-compose.yml up -d   # PostgreSQL 16, SeaweedFS (S3), API; worker from A6 (--profile worker)
+# another Postgres on port 5432? DB_HOST_PORT=55432 docker compose ... up -d, and point DATABASE_URL / TEST_DATABASE_URL at that port
 cd backend
 uv sync
 uv run alembic upgrade head && uv run python scripts/seed.py
