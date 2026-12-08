@@ -24,17 +24,18 @@ services:
   s3:
     # MinIO stopped publishing images (archived April 2026). SeaweedFS speaks the S3 API.
     image: chrislusf/seaweedfs:4.03
-    command: "server -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=256 -volume.max=0"
+    command: "server -ip.bind=0.0.0.0 -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=256 -volume.max=0"
     ports:
       - "8333:8333"   # S3 API
       - "9333:9333"   # master UI
     volumes:
       - s3-data:/data
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:9333/cluster/status || exit 1"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1"]
       interval: 3s
       timeout: 3s
-      retries: 30
+      retries: 40
+      start_period: 10s
 
   s3-init:
     image: chrislusf/seaweedfs:4.03
