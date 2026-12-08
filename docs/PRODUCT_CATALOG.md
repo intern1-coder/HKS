@@ -37,7 +37,32 @@ content task in milestone C5.
 - **316**: added molybdenum, coastal/chemical/marine environments.
 - **430**: ferritic, magnetic, budget sheets and appliances.
 
-## Seed file
+## Seed file: SAMPLE placeholder catalog (P0)
 
-Milestone A3 turns this table into the category seed in `backend/scripts/seed.py`. Edit this doc first,
-then the seed, so they stay in step.
+> **Placeholder data.** The owner has not sent the item list yet (D38). Until then the seed uses
+> `backend/scripts/data/sample_catalog.json`, a **SAMPLE** catalog built from what Indian
+> stainless steel traders commonly stock (public supplier listings checked 2026-12-08). Its
+> names, sizes, weights and rates are examples, not Lakshmi Enterprises' items or prices.
+> Every product carries `specs.sample = true` and the file has `"is_sample": true`.
+
+What it holds: the 14 categories above, 50 products and 119 sizes, for example SS 304 and 202
+round pipes (¾" to 2", 0.9 to 1.5 mm, 12 ft and 20 ft), square and rectangular pipes, 316 and
+seamless Sch 10 pipes, bright bars (6 to 20 mm), sheets 8 × 4 ft (0.5 to 3 mm; 2B, hairline,
+mirror, PVD gold, chequered), coils, angles and flats, elbows, tees, end caps and reducers,
+base covers, glass clamps and spigots, handrail brackets, modular bends, pillars, toughened
+glass, gates and grills (per sqft), HPL laminates, compact and exterior HPL, SS furniture,
+buffing, cutting and bending, and consumables.
+
+Sample weights are estimates for the "Estimate" line until the bill's actual kg.gm (density
+7.93 g/cm³): round pipe kg/m = (OD − t) × t × 0.02491; square/rectangular pipe kg/m =
+2 × (a + b − 2t) × t × 0.00793; round bar kg/m = d² × 0.006228; sheet kg = width m × length m ×
+t mm × 7.93. Sample rates are rough market levels (for example ₹260/kg for 304 pipe).
+
+`backend/scripts/seed.py` validates the file (P0) and inserts it from A3. `tests/unit/test_sample_catalog.py`
+checks the rules (integer paise and grams, allowed units, 12 ft/20 ft lengths on pipes, sheet
+sizes, every product flagged as sample).
+
+**Replacing it with the owner's list:** edit the taxonomy table above first, then write
+`backend/scripts/data/catalog.json` in the same shape with `"is_sample": false` (steps in
+`backend/scripts/data/README.md`), run `uv run python scripts/seed.py --catalog scripts/data/catalog.json --skip-db`,
+and delete the sample file once nothing points to it.

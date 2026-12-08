@@ -11,8 +11,8 @@ It is not required for the project.
 3. After approval it works on a branch `agent/<issue-number>-<short-name>`, follows
    `tests/AGENT_RUNBOOK.md`, searches and updates `docs/LESSONS_LEARNED.md`, and pushes the
    branch (no pull request) and comments the branch name and test report on the issue.
-4. It runs the agent check on its own branch and reports. The developer tests the preview build on
-   phones and merges (test before merge).
+4. It runs the agent check on its own branch and reports. The developer tests the branch locally
+   (and on phones over Wi-Fi) and merges (test before merge).
 
 ## What it never does
 - Never merges, approves, force-pushes, or pushes to `main`.

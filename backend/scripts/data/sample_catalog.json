@@ -1,0 +1,2269 @@
+{
+  "is_sample": true,
+  "notice": "SAMPLE CATALOG - PLACEHOLDER DATA. Built from what Indian stainless steel traders commonly stock, not from Lakshmi Enterprises' own item list (decision D38). Names, sizes, weights and rates are examples only. Replace this file when the owner sends the real list; see backend/scripts/data/README.md.",
+  "version": 1,
+  "money": "default_rate_paise is integer paise (100 paise = Rs 1). per_kg rates are per kg; per_unit rates are per selling unit.",
+  "weight": "approx_grams_per_unit is integer grams per selling unit, estimated with the formulas in README.md (density 7.93 g/cm3).",
+  "categories": [
+    {
+      "slug": "ss-pipes",
+      "name": "SS Pipes",
+      "description": "Round, square and rectangular stainless steel pipes, decorative and industrial.",
+      "sort_order": 1,
+      "is_published": true
+    },
+    {
+      "slug": "ss-rods-bars",
+      "name": "SS Rods & Bars",
+      "description": "Round and square bright bars.",
+      "sort_order": 2,
+      "is_published": true
+    },
+    {
+      "slug": "ss-sheets-plates",
+      "name": "SS Sheets & Plates",
+      "description": "Cold rolled sheets in 2B, hairline and mirror finishes, chequered plates.",
+      "sort_order": 3,
+      "is_published": true
+    },
+    {
+      "slug": "ss-coils-strips",
+      "name": "SS Coils & Strips",
+      "description": "Coils and slit strips sold by weight.",
+      "sort_order": 4,
+      "is_published": true
+    },
+    {
+      "slug": "ss-structural",
+      "name": "SS Structural Sections",
+      "description": "Angles and flats.",
+      "sort_order": 5,
+      "is_published": true
+    },
+    {
+      "slug": "ss-pipe-fittings",
+      "name": "SS Pipe Fittings",
+      "description": "Elbows, tees, reducers and end caps.",
+      "sort_order": 6,
+      "is_published": true
+    },
+    {
+      "slug": "railing-fittings",
+      "name": "Railing Fittings & Hardware",
+      "description": "Base covers, glass clamps, spigots, brackets, bends and finials.",
+      "sort_order": 7,
+      "is_published": true
+    },
+    {
+      "slug": "railing-pillars",
+      "name": "Railing Pillars & Balusters",
+      "description": "Ready pillars and staircase posts.",
+      "sort_order": 8,
+      "is_published": true
+    },
+    {
+      "slug": "glass-railings",
+      "name": "Glass Railings",
+      "description": "Toughened glass panels and complete glass railing systems.",
+      "sort_order": 9,
+      "is_published": true
+    },
+    {
+      "slug": "ss-gates-grills",
+      "name": "SS Gates & Grills",
+      "description": "Main gates, sliding gates and window grills, made to size.",
+      "sort_order": 10,
+      "is_published": true
+    },
+    {
+      "slug": "hpl-sheets",
+      "name": "HPL Sheets",
+      "description": "Decorative laminates, compact HPL and exterior cladding.",
+      "sort_order": 11,
+      "is_published": true
+    },
+    {
+      "slug": "ss-furniture",
+      "name": "SS Furniture",
+      "description": "Tables, benches and kitchen racks.",
+      "sort_order": 12,
+      "is_published": true
+    },
+    {
+      "slug": "services",
+      "name": "Services",
+      "description": "Buffing, cutting and bending.",
+      "sort_order": 13,
+      "is_published": true
+    },
+    {
+      "slug": "accessories",
+      "name": "Accessories & Consumables",
+      "description": "Buffing wheels and compounds, filler rods, cutting discs, cleaner.",
+      "sort_order": 14,
+      "is_published": true
+    }
+  ],
+  "products": [
+    {
+      "category": "ss-pipes",
+      "slug": "ss-304-round-pipe-mirror",
+      "name": "SS 304 Round Pipe (Mirror)",
+      "description": "Decorative round pipe for railings, grills and furniture.",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 26000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "3/4\" OD x 1.2 mm x 12 ft",
+          "size_mm": 19.05,
+          "thickness_mm": 1.2,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 1952,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "3/4\" OD x 1.2 mm x 20 ft",
+          "size_mm": 19.05,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 3253,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "1\" OD x 1.2 mm x 12 ft",
+          "size_mm": 25.4,
+          "thickness_mm": 1.2,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 2646,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        },
+        {
+          "label": "1\" OD x 1.2 mm x 20 ft",
+          "size_mm": 25.4,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 4410,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 4
+        },
+        {
+          "label": "1\" OD x 1.5 mm x 12 ft",
+          "size_mm": 25.4,
+          "thickness_mm": 1.5,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 3266,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 5
+        },
+        {
+          "label": "1\" OD x 1.5 mm x 20 ft",
+          "size_mm": 25.4,
+          "thickness_mm": 1.5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 5444,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 6
+        },
+        {
+          "label": "1-1/2\" OD x 1.2 mm x 12 ft",
+          "size_mm": 38.1,
+          "thickness_mm": 1.2,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 4034,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 7
+        },
+        {
+          "label": "1-1/2\" OD x 1.2 mm x 20 ft",
+          "size_mm": 38.1,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 6724,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 8
+        },
+        {
+          "label": "1-1/2\" OD x 1.5 mm x 12 ft",
+          "size_mm": 38.1,
+          "thickness_mm": 1.5,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 5002,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 9
+        },
+        {
+          "label": "1-1/2\" OD x 1.5 mm x 20 ft",
+          "size_mm": 38.1,
+          "thickness_mm": 1.5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 8337,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 10
+        },
+        {
+          "label": "2\" OD x 1.5 mm x 12 ft",
+          "size_mm": 50.8,
+          "thickness_mm": 1.5,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 6738,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 11
+        },
+        {
+          "label": "2\" OD x 1.5 mm x 20 ft",
+          "size_mm": 50.8,
+          "thickness_mm": 1.5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 11229,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 12
+        }
+      ]
+    },
+    {
+      "category": "ss-pipes",
+      "slug": "ss-202-round-pipe-mirror",
+      "name": "SS 202 Round Pipe (Mirror)",
+      "description": "Economical decorative pipe for indoor use.",
+      "grade": "202",
+      "finish": "Mirror",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 17000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "3/4\" OD x 0.9 mm x 20 ft",
+          "size_mm": 19.05,
+          "thickness_mm": 0.9,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 2480,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1\" OD x 0.9 mm x 20 ft",
+          "size_mm": 25.4,
+          "thickness_mm": 0.9,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 3348,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "1\" OD x 1.2 mm x 20 ft",
+          "size_mm": 25.4,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 4410,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        },
+        {
+          "label": "1-1/2\" OD x 1.2 mm x 20 ft",
+          "size_mm": 38.1,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 6724,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 4
+        }
+      ]
+    },
+    {
+      "category": "ss-pipes",
+      "slug": "ss-304-square-pipe-hairline",
+      "name": "SS 304 Square Pipe (Hairline)",
+      "description": "Square pipe for gates, frames and modern railings.",
+      "grade": "304",
+      "finish": "Hairline",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 26500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1\" x 1\" x 1.2 mm x 20 ft",
+          "size_mm": 25.4,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 5615,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1-1/2\" x 1-1/2\" x 1.2 mm x 20 ft",
+          "size_mm": 38.1,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 8562,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "2\" x 2\" x 1.5 mm x 20 ft",
+          "size_mm": 50.8,
+          "thickness_mm": 1.5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 14299,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-pipes",
+      "slug": "ss-304-rectangular-pipe",
+      "name": "SS 304 Rectangular Pipe",
+      "description": "Rectangular pipe for gate frames, handrails and fabrication.",
+      "grade": "304",
+      "finish": "Hairline",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 26500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "2\" x 1\" x 1.2 mm x 20 ft",
+          "size_mm": 50.8,
+          "thickness_mm": 1.2,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 8562,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "3\" x 1-1/2\" x 1.5 mm x 20 ft",
+          "size_mm": 76.2,
+          "thickness_mm": 1.5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 16141,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "4\" x 2\" x 1.5 mm x 20 ft",
+          "size_mm": 101.6,
+          "thickness_mm": 1.5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 21667,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-pipes",
+      "slug": "ss-316-round-pipe-satin",
+      "name": "SS 316 Round Pipe (Satin)",
+      "description": "For coastal and chemical environments.",
+      "grade": "316",
+      "finish": "Satin",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 38000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1-1/2\" OD x 1.5 mm x 20 ft",
+          "size_mm": 38.1,
+          "thickness_mm": 1.5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 8337,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "2\" OD x 2.0 mm x 20 ft",
+          "size_mm": 50.8,
+          "thickness_mm": 2.0,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 14821,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "ss-pipes",
+      "slug": "ss-304-seamless-pipe-sch10",
+      "name": "SS 304 Seamless Pipe (Sch 10)",
+      "description": "Industrial pipe for water, food and process lines.",
+      "grade": "304",
+      "finish": "Mill",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 32000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1/2\" NB Sch 10 (21.3 mm OD x 2.11 mm) x 20 ft",
+          "size_mm": 21.3,
+          "thickness_mm": 2.11,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 6149,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1\" NB Sch 10 (33.4 mm OD x 2.77 mm) x 20 ft",
+          "size_mm": 33.4,
+          "thickness_mm": 2.77,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 12884,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "2\" NB Sch 10 (60.3 mm OD x 2.77 mm) x 20 ft",
+          "size_mm": 60.3,
+          "thickness_mm": 2.77,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 24199,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-rods-bars",
+      "slug": "ss-304-round-bright-bar",
+      "name": "SS 304 Round Bright Bar",
+      "description": "Bright bars for shafts, fasteners and fabrication.",
+      "grade": "304",
+      "finish": "Bright",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 24000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "6 mm dia x 12 ft",
+          "size_mm": 6,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 820,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "8 mm dia x 12 ft",
+          "size_mm": 8,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 1458,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "10 mm dia x 12 ft",
+          "size_mm": 10,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 2278,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        },
+        {
+          "label": "12 mm dia x 12 ft",
+          "size_mm": 12,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 3280,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 4
+        },
+        {
+          "label": "16 mm dia x 12 ft",
+          "size_mm": 16,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 5832,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 5
+        },
+        {
+          "label": "20 mm dia x 12 ft",
+          "size_mm": 20,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 9112,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 6
+        }
+      ]
+    },
+    {
+      "category": "ss-rods-bars",
+      "slug": "ss-202-round-bar",
+      "name": "SS 202 Round Bar",
+      "description": "Economical bars for grills and gate work.",
+      "grade": "202",
+      "finish": "Bright",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 16500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "8 mm dia x 12 ft",
+          "size_mm": 8,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 1458,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "10 mm dia x 12 ft",
+          "size_mm": 10,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 2278,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "12 mm dia x 12 ft",
+          "size_mm": 12,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 3280,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-rods-bars",
+      "slug": "ss-304-square-bar",
+      "name": "SS 304 Square Bar",
+      "description": "Square bars for gate and grill designs.",
+      "grade": "304",
+      "finish": "Bright",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 24500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "10 x 10 mm x 12 ft",
+          "size_mm": 10,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 2900,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "12 x 12 mm x 12 ft",
+          "size_mm": 12,
+          "length_option": "12ft",
+          "approx_grams_per_unit": 4177,
+          "thickness_mm": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "ss-sheets-plates",
+      "slug": "ss-304-sheet-2b",
+      "name": "SS 304 Sheet (2B)",
+      "description": "Cold rolled sheet for kitchens, cladding and fabrication.",
+      "grade": "304",
+      "finish": "2B",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 24500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "0.5 mm x 8 x 4 ft",
+          "thickness_mm": 0.5,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 11784,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "0.8 mm x 8 x 4 ft",
+          "thickness_mm": 0.8,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 18854,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "1.0 mm x 8 x 4 ft",
+          "thickness_mm": 1.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 23567,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        },
+        {
+          "label": "1.2 mm x 8 x 4 ft",
+          "thickness_mm": 1.2,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 28281,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 4
+        },
+        {
+          "label": "1.5 mm x 8 x 4 ft",
+          "thickness_mm": 1.5,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 35351,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 5
+        },
+        {
+          "label": "2.0 mm x 8 x 4 ft",
+          "thickness_mm": 2.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 47135,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 6
+        }
+      ]
+    },
+    {
+      "category": "ss-sheets-plates",
+      "slug": "ss-304-sheet-hairline",
+      "name": "SS 304 Sheet (Hairline / No.4)",
+      "description": "Brushed sheet for lift cladding, counters and panels.",
+      "grade": "304",
+      "finish": "Hairline",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 25500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "0.8 mm x 8 x 4 ft",
+          "thickness_mm": 0.8,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 18854,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1.0 mm x 8 x 4 ft",
+          "thickness_mm": 1.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 23567,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "1.2 mm x 8 x 4 ft",
+          "thickness_mm": 1.2,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 28281,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-sheets-plates",
+      "slug": "ss-202-sheet-mirror",
+      "name": "SS 202 Sheet (Mirror 8K)",
+      "description": "Mirror sheet for indoor decorative work.",
+      "grade": "202",
+      "finish": "Mirror 8K",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 18500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "0.5 mm x 8 x 4 ft",
+          "thickness_mm": 0.5,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 11784,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "0.8 mm x 8 x 4 ft",
+          "thickness_mm": 0.8,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 18854,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "ss-sheets-plates",
+      "slug": "ss-304-pvd-gold-mirror-sheet",
+      "name": "SS 304 PVD Gold Mirror Sheet",
+      "description": "Coloured sheet for designer interiors; priced per sheet.",
+      "grade": "304",
+      "finish": "PVD gold mirror",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "0.8 mm x 8 x 4 ft",
+          "thickness_mm": 0.8,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 18854,
+          "default_rate_paise": 1450000,
+          "size_mm": null,
+          "length_option": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "ss-sheets-plates",
+      "slug": "ss-304-chequered-plate",
+      "name": "SS 304 Chequered Plate",
+      "description": "Anti-slip plate for steps and platforms.",
+      "grade": "304",
+      "finish": "Chequered",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 25000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "3.0 mm x 8 x 4 ft",
+          "thickness_mm": 3.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "approx_grams_per_unit": 70702,
+          "size_mm": null,
+          "length_option": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "ss-coils-strips",
+      "slug": "ss-304-coil",
+      "name": "SS 304 Coil / Strip",
+      "description": "Sold by weight, cut to width on order.",
+      "grade": "304",
+      "finish": "2B",
+      "selling_unit": "kg",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 23500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "0.5 mm x 1250 mm wide",
+          "thickness_mm": 0.5,
+          "size_mm": 1250,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1.0 mm x 1250 mm wide",
+          "thickness_mm": 1.0,
+          "size_mm": 1250,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        },
+        {
+          "label": "0.8 mm x 150 mm wide",
+          "thickness_mm": 0.8,
+          "size_mm": 150,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-structural",
+      "slug": "ss-304-angle",
+      "name": "SS 304 Equal Angle",
+      "description": "Angles for frames and supports.",
+      "grade": "304",
+      "finish": "Mill",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 26000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "25 x 25 x 3 mm x 20 ft",
+          "size_mm": 25,
+          "thickness_mm": 3,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 6816,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "40 x 40 x 5 mm x 20 ft",
+          "size_mm": 40,
+          "thickness_mm": 5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 18128,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "ss-structural",
+      "slug": "ss-304-flat",
+      "name": "SS 304 Flat Bar",
+      "description": "Flats for gate and grill work.",
+      "grade": "304",
+      "finish": "Mill",
+      "selling_unit": "length",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 25500,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "25 x 3 mm x 20 ft",
+          "size_mm": 25,
+          "thickness_mm": 3,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 3626,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 1
+        },
+        {
+          "label": "40 x 5 mm x 20 ft",
+          "size_mm": 40,
+          "thickness_mm": 5,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 9668,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 2
+        },
+        {
+          "label": "50 x 6 mm x 20 ft",
+          "size_mm": 50,
+          "thickness_mm": 6,
+          "length_option": "20ft",
+          "approx_grams_per_unit": 14502,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-pipe-fittings",
+      "slug": "ss-304-elbow-90",
+      "name": "SS 304 Elbow 90° (Decorative)",
+      "description": "Polished elbow for railing pipe.",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1\"",
+          "default_rate_paise": 9000,
+          "size_mm": 25.4,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1-1/2\"",
+          "default_rate_paise": 14000,
+          "size_mm": 38.1,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        },
+        {
+          "label": "2\"",
+          "default_rate_paise": 20000,
+          "size_mm": 50.8,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-pipe-fittings",
+      "slug": "ss-304-equal-tee",
+      "name": "SS 304 Equal Tee",
+      "description": "",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1\"",
+          "default_rate_paise": 16000,
+          "size_mm": 25.4,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1-1/2\"",
+          "default_rate_paise": 24000,
+          "size_mm": 38.1,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        },
+        {
+          "label": "2\"",
+          "default_rate_paise": 32000,
+          "size_mm": 50.8,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-pipe-fittings",
+      "slug": "ss-304-end-cap",
+      "name": "SS 304 End Cap (Dome)",
+      "description": "",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1\"",
+          "default_rate_paise": 2500,
+          "size_mm": 25.4,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "1-1/2\"",
+          "default_rate_paise": 3500,
+          "size_mm": 38.1,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        },
+        {
+          "label": "2\"",
+          "default_rate_paise": 4500,
+          "size_mm": 50.8,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "ss-pipe-fittings",
+      "slug": "ss-304-concentric-reducer",
+      "name": "SS 304 Concentric Reducer",
+      "description": "",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1-1/2\" x 1\"",
+          "default_rate_paise": 18000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "2\" x 1-1/2\"",
+          "default_rate_paise": 24000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-fittings",
+      "slug": "ss-base-cover-round",
+      "name": "SS Base Cover (Round, for pillar)",
+      "description": "Hides the pillar's floor fixing.",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "For 1-1/2\" pillar",
+          "default_rate_paise": 4000,
+          "size_mm": 38.1,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "For 2\" pillar",
+          "default_rate_paise": 5500,
+          "size_mm": 50.8,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-fittings",
+      "slug": "ss-glass-clamp-d-type",
+      "name": "SS Glass Clamp (D-type)",
+      "description": "Holds glass panels to round or flat posts.",
+      "grade": "304",
+      "finish": "Satin",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "For 8-10 mm glass, flat back",
+          "default_rate_paise": 15000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "For 10-12 mm glass, round back",
+          "default_rate_paise": 17000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-fittings",
+      "slug": "ss-glass-spigot-square",
+      "name": "SS Glass Spigot (Square, core-drill)",
+      "description": "For frameless glass railings without pillars.",
+      "grade": "316",
+      "finish": "Satin",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "For 12 mm glass",
+          "default_rate_paise": 85000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "For 15 mm glass",
+          "default_rate_paise": 95000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-fittings",
+      "slug": "ss-handrail-wall-bracket",
+      "name": "SS Handrail Wall Bracket",
+      "description": "",
+      "grade": "304",
+      "finish": "Satin",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "For 1-1/2\" handrail",
+          "default_rate_paise": 21000,
+          "size_mm": 38.1,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "For 2\" handrail",
+          "default_rate_paise": 24000,
+          "size_mm": 50.8,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-fittings",
+      "slug": "ss-modular-bend-90",
+      "name": "SS Railing Modular Bend 90°",
+      "description": "",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1-1/2\"",
+          "default_rate_paise": 10000,
+          "size_mm": 38.1,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "2\"",
+          "default_rate_paise": 26500,
+          "size_mm": 50.8,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-fittings",
+      "slug": "ss-ball-finial",
+      "name": "SS Ball / Finial",
+      "description": "Top cap for pillars and gate posts.",
+      "grade": "202",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "2\" ball",
+          "default_rate_paise": 6000,
+          "size_mm": 50.8,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "3\" ball",
+          "default_rate_paise": 9000,
+          "size_mm": 76.2,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-pillars",
+      "slug": "ss-304-railing-pillar-round",
+      "name": "SS 304 Railing Pillar (Round, 2\")",
+      "description": "Ready pillar with base cover.",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "2\" x 3 ft, plain",
+          "default_rate_paise": 160000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "2\" x 3 ft, with glass brackets",
+          "default_rate_paise": 210000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "railing-pillars",
+      "slug": "ss-304-railing-pillar-square",
+      "name": "SS 304 Railing Pillar (Square, glass slot)",
+      "description": "Slotted square pillar for 12 mm glass.",
+      "grade": "304",
+      "finish": "Hairline",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "2\" x 2\" x 3 ft",
+          "default_rate_paise": 240000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "railing-pillars",
+      "slug": "ss-304-staircase-post",
+      "name": "SS 304 Staircase Starter Post",
+      "description": "",
+      "grade": "304",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "3\" x 3.5 ft, designer top",
+          "default_rate_paise": 420000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "glass-railings",
+      "slug": "toughened-glass-panel",
+      "name": "Toughened Glass Panel",
+      "description": "Cut to size; priced per square foot.",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "sqft",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "10 mm clear",
+          "default_rate_paise": 33000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "12 mm clear",
+          "default_rate_paise": 42000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        },
+        {
+          "label": "12 mm frosted",
+          "default_rate_paise": 48000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "glass-railings",
+      "slug": "glass-railing-system-top-rail",
+      "name": "Glass Railing System with SS Top Rail",
+      "description": "Supply and fixing per running foot.",
+      "grade": "304",
+      "finish": "Satin",
+      "selling_unit": "rft",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "12 mm glass, 2\" top rail, 3 ft high",
+          "default_rate_paise": 260000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "ss-gates-grills",
+      "slug": "ss-main-gate-swing",
+      "name": "SS Main Gate (Swing, double leaf)",
+      "description": "Made to size; priced per square foot.",
+      "grade": "304",
+      "finish": "Hairline",
+      "selling_unit": "sqft",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Design A, 304 hairline",
+          "default_rate_paise": 145000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "Design B, 304 with gold PVD strips",
+          "default_rate_paise": 185000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "ss-gates-grills",
+      "slug": "ss-sliding-gate",
+      "name": "SS Sliding Gate",
+      "description": "Made to size; priced per square foot.",
+      "grade": "304",
+      "finish": "Hairline",
+      "selling_unit": "sqft",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Track type, 304",
+          "default_rate_paise": 150000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "ss-gates-grills",
+      "slug": "ss-window-grill",
+      "name": "SS Window Grill",
+      "description": "Made to size; priced per square foot.",
+      "grade": null,
+      "finish": "Mirror",
+      "selling_unit": "sqft",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Plain bars, 202",
+          "default_rate_paise": 45000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "Design, 304",
+          "default_rate_paise": 65000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "hpl-sheets",
+      "slug": "hpl-decorative-laminate-1mm",
+      "name": "Decorative HPL Laminate",
+      "description": "Interior laminate for furniture and wall panels.",
+      "grade": null,
+      "finish": "Gloss / suede / texture",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true,
+        "shade_code": "to be filled"
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1.0 mm x 8 x 4 ft",
+          "thickness_mm": 1.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "default_rate_paise": 180000,
+          "size_mm": null,
+          "length_option": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "hpl-sheets",
+      "slug": "compact-hpl",
+      "name": "Compact HPL Sheet",
+      "description": "Self-supporting panels for toilet cubicles, lockers and table tops.",
+      "grade": null,
+      "finish": "Matt",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "6.0 mm x 8 x 4 ft",
+          "thickness_mm": 6.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "default_rate_paise": 850000,
+          "size_mm": null,
+          "length_option": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "8.0 mm x 8 x 4 ft",
+          "thickness_mm": 8.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "default_rate_paise": 1100000,
+          "size_mm": null,
+          "length_option": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        },
+        {
+          "label": "12.0 mm x 8 x 4 ft",
+          "thickness_mm": 12.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "default_rate_paise": 1600000,
+          "size_mm": null,
+          "length_option": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 3
+        }
+      ]
+    },
+    {
+      "category": "hpl-sheets",
+      "slug": "exterior-cladding-hpl",
+      "name": "Exterior Cladding HPL",
+      "description": "Weather-proof facade cladding.",
+      "grade": null,
+      "finish": "UV-resistant",
+      "selling_unit": "sheet",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "6.0 mm x 8 x 4 ft",
+          "thickness_mm": 6.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "default_rate_paise": 1050000,
+          "size_mm": null,
+          "length_option": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "8.0 mm x 8 x 4 ft",
+          "thickness_mm": 8.0,
+          "sheet_width_mm": 1219,
+          "sheet_length_mm": 2438,
+          "default_rate_paise": 1350000,
+          "size_mm": null,
+          "length_option": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "ss-furniture",
+      "slug": "ss-dining-table-6",
+      "name": "SS Dining Table (6 seater)",
+      "description": "",
+      "grade": "304",
+      "finish": "Hairline",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "6 x 3 ft, SS top",
+          "default_rate_paise": 2800000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "ss-furniture",
+      "slug": "ss-kitchen-work-table",
+      "name": "SS Kitchen Work Table",
+      "description": "For hotel and canteen kitchens.",
+      "grade": "304",
+      "finish": "Satin",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "4 x 2 ft with undershelf",
+          "default_rate_paise": 1450000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "6 x 2.5 ft with undershelf",
+          "default_rate_paise": 2150000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "ss-furniture",
+      "slug": "ss-bench-3-seater",
+      "name": "SS Bench (3 seater)",
+      "description": "For hospitals, parks and waiting areas.",
+      "grade": "304",
+      "finish": "Satin",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Perforated seat",
+          "default_rate_paise": 1250000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "ss-furniture",
+      "slug": "ss-plate-rack",
+      "name": "SS Plate Rack (wall mounted)",
+      "description": "",
+      "grade": "202",
+      "finish": "Mirror",
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "3 ft",
+          "default_rate_paise": 550000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "4 ft",
+          "default_rate_paise": 700000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "services",
+      "slug": "buffing-polishing",
+      "name": "Buffing / Polishing",
+      "description": "",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "rft",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Pipe, mirror buff (per rft)",
+          "default_rate_paise": 1500,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "Sheet, hairline (per sqft)",
+          "default_rate_paise": 4000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "services",
+      "slug": "sheet-cutting",
+      "name": "Sheet Cutting",
+      "description": "",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "job",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Per straight cut",
+          "default_rate_paise": 5000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "services",
+      "slug": "pipe-bending",
+      "name": "Pipe Bending",
+      "description": "",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "job",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Per bend, up to 2\"",
+          "default_rate_paise": 8000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "accessories",
+      "slug": "buffing-wheel",
+      "name": "Buffing Wheel (cloth)",
+      "description": "",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "6\"",
+          "default_rate_paise": 12000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "8\"",
+          "default_rate_paise": 18000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "accessories",
+      "slug": "buffing-compound-bar",
+      "name": "Buffing Compound Bar",
+      "description": "",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "Green, 1 kg",
+          "default_rate_paise": 35000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "White, 1 kg",
+          "default_rate_paise": 30000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "accessories",
+      "slug": "ss-tig-filler-rod-308l",
+      "name": "SS TIG Filler Rod 308L",
+      "description": "Sold by weight.",
+      "grade": "308L",
+      "finish": null,
+      "selling_unit": "kg",
+      "pricing_basis": "per_kg",
+      "default_rate_paise": 95000,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1.6 mm",
+          "size_mm": 1.6,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        },
+        {
+          "label": "2.4 mm",
+          "size_mm": 2.4,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "default_rate_paise": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 2
+        }
+      ]
+    },
+    {
+      "category": "accessories",
+      "slug": "cutting-disc-4in",
+      "name": "Cutting Disc 4\" (inox)",
+      "description": "",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "1 mm thin",
+          "default_rate_paise": 2500,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    },
+    {
+      "category": "accessories",
+      "slug": "ss-cleaner",
+      "name": "SS Cleaner Spray",
+      "description": "",
+      "grade": null,
+      "finish": null,
+      "selling_unit": "pcs",
+      "pricing_basis": "per_unit",
+      "default_rate_paise": null,
+      "specs": {
+        "sample": true
+      },
+      "is_published": true,
+      "variants": [
+        {
+          "label": "500 ml",
+          "default_rate_paise": 25000,
+          "size_mm": null,
+          "thickness_mm": null,
+          "length_option": null,
+          "sheet_width_mm": null,
+          "sheet_length_mm": null,
+          "approx_grams_per_unit": null,
+          "sort_order": 1
+        }
+      ]
+    }
+  ]
+}

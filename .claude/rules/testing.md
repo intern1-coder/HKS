@@ -7,7 +7,7 @@ the next milestone starts while the current one has a failing or untested case.
 1. Its automated tests are written and pass: unit (`tests/unit`), integration
    (`tests/integration`), end to end (`tests/e2e/*`) as listed for it in `tests/cases/`.
 2. Every case for that milestone in `tests/cases/PHASE_*.md` is marked **Pass** with evidence
-   (command output summary, screenshot path, or preview URL + device).
+   (command output summary, screenshot path, or local URL + device).
 3. Its items in `tests/UAT_CHECKLIST.md` are ticked on a real Android phone and a real iPhone
    where the checklist says so.
 4. `PROGRESS.md` has an entry with the exact commands, results, failures and next step.
@@ -21,8 +21,10 @@ Agents never open pull requests; work is pushed to a feature branch and handed o
 1. Agent check: runs the milestone's automated tests on the branch's latest commit, confirms the
    change matches the milestone and exit gate, updates the cases, and sends the developer a short
    report (branch name, pass/fail counts, failing IDs, manual items left).
-2. Developer check: opens the branch's preview URL on a real Android phone and iPhone, does the
-   milestone's UAT items and manual cases, and records the evidence in `PROGRESS.md`.
+2. Developer check: runs the branch locally and opens it on desktop and on a real Android phone
+   and iPhone over the same Wi-Fi, does the milestone's UAT items and manual cases, and records
+   the evidence in `PROGRESS.md`. Development is local only (D54); checks that need a hosted
+   HTTPS URL are marked "Deferred to deployment phase" and do not block the milestone.
 3. The developer merges the branch only after both checks pass. Agents never merge. Nothing untested reaches `main`.
 
 ## Never
@@ -32,7 +34,7 @@ Agents never open pull requests; work is pushed to a feature branch and handed o
   in its own commit with the reason.
 - Never test against production data or the production database. Synthetic fixtures only.
 - Never call live external services in tests or CI (cloud storage, push services, Turnstile):
-  use the local Docker Compose stack (PostgreSQL, MinIO) and mocks.
+  use the local Docker Compose stack (PostgreSQL, SeaweedFS) and mocks.
 
 ## Writing tests
 - Write the cases in `tests/cases/` **before** the code for the milestone. Expected results come

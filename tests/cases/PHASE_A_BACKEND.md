@@ -2,7 +2,7 @@
 
 Format and rules: `tests/README.md`. Money in paise, weight in grams. All start as `Not run`.
 Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
-`accountant@example.test`. Integration tests run against Docker PostgreSQL (`lakshmi_test`) and MinIO.
+`accountant@example.test`. Integration tests run against Docker PostgreSQL (`lakshmi_test`) and SeaweedFS.
 
 ## A0 Contract and mocks
 | ID | FR | Type | Steps | Expected | Result | Evidence |
@@ -17,7 +17,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 |---|---|---|---|---|---|---|
 | A1-01 | — | int | GET `/api/health` | 200 `{ok:true,time}`; no DB query | Not run | |
 | A1-02 | — | int | Migrate up, down, up on local DB | all succeed; schema identical | Not run | |
-| A1-03 | NFR-05 | manual | Check `infra/docker-compose.yml` and staging firewall | PostgreSQL and MinIO admin ports not exposed publicly | Not run | |
+| A1-03 | NFR-05 | manual | Check `infra/docker-compose.yml` and staging firewall | PostgreSQL and SeaweedFS admin ports not exposed publicly | Not run | |
 | A1-04 | — | int | Tests started with a `DATABASE_URL` not ending in `_test` | refuse to run | Not run | |
 
 ## A2 Auth, roles, users
@@ -38,7 +38,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 |---|---|---|---|---|---|---|
 | A3-01 | FR-10 | int | Office creates category + product with variant | 201; listed in `/api/products?category=` | Not run | |
 | A3-02 | FR-10 | int | Sales creates a product | 403 | Not run | |
-| A3-03 | FR-11 | int | Upload a 4000 px JPEG to a product | stored in MinIO resized to max 1600 px; image listed with its key | Not run | |
+| A3-03 | FR-11 | int | Upload a 4000 px JPEG to a product | stored in SeaweedFS resized to max 1600 px; image listed with its key | Not run | |
 | A3-04 | FR-14 | int | GET `/api/public/catalog` | only published items; no `rate` fields at all | Not run | |
 | A3-05 | FR-13 | int | Search `q=1.5` | variants with 1.5" returned | Not run | |
 | A3-06 | — | int | Seed | categories match `PRODUCT_CATALOG.md` | Not run | |
@@ -84,7 +84,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-33 | FR-32 | int | GET `/quotations/{id}/pdf` for a draft; as accountant for a confirmed one | draft: 409 `pdf_not_available`; accountant: 200 | Not run | |
 | A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; unit `kg`; no count of lengths (D37) | Not run | |
 | A4-39 | FR-41 | int | Text of a rendered quotation PDF | note reads "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days."; the word "delivery" does not appear (D52) | Not run | |
-| A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s on the staging server | Not run | |
+| A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s in the API image on the local stack (repeat on the staging server in the deployment phase, D54) | Not run | |
 
 ## A5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |

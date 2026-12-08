@@ -17,7 +17,7 @@ tests/
 │   ├── PHASE_B_STAFF_APP.md
 │   └── PHASE_C_WEBSITE.md
 ├── unit/                    pytest for backend/app/domain        (created in A1)
-├── integration/             pytest + httpx, Docker PostgreSQL/MinIO (created in A1)
+├── integration/             pytest + httpx, Docker PostgreSQL/SeaweedFS (created in A1)
 ├── e2e/staff/               Playwright, staff app               (created in B1)
 ├── e2e/web/                 Playwright, website                 (created in C2)
 └── fixtures/                synthetic data + rules/*.json golden cases (created in A0)
@@ -36,7 +36,7 @@ Every case in `cases/` is one table row:
 | Type | `unit`, `int` (integration), `e2e`, `manual` |
 | Steps | what to do, with exact inputs |
 | Expected | exact result (paise, grams, status, HTTP code, error `code`) |
-| Result | `Not run` · `Pass` · `Fail` · `Blocked (Dxx)` |
+| Result | `Not run` · `Pass` · `Fail` · `Blocked (Dxx)` · `Deferred to deployment phase` (needs a hosted URL; does not block a milestone during development, D54) |
 | Evidence | test file + name, command summary, screenshot path, or preview URL + device + date |
 
 Automated cases name the test that implements them (`tests/integration/quotations.test.ts >

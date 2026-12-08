@@ -26,7 +26,7 @@ Stack decision: ADR 0005 (team stack). PWA: ADR 0001. Money: ADR 0003. Offline: 
  │   workers/  Procrastinate tasks: 15-day purge, weekly export, push            │
  └───────────────┬───────────────────────────────┬───────────────────────────────┘
                  ▼                               ▼
-        PostgreSQL 16 (data + job queue)   S3-compatible storage (MinIO locally):
+        PostgreSQL 16 (data + job queue)   S3-compatible storage (SeaweedFS locally):
                                            product images, export files
 ```
 
@@ -46,7 +46,7 @@ Stack decision: ADR 0005 (team stack). PWA: ADR 0001. Money: ADR 0003. Offline: 
 | `backend/app/services` | A | Use cases in transactions, numbering, audit events |
 | `backend/app/adapters` | A | S3 storage, web push, Turnstile |
 | `backend/app/workers` | A | Procrastinate tasks and periodic schedules |
-| `infra/` | A | `docker-compose.yml` (PostgreSQL 16, MinIO, API, worker), Dockerfiles |
+| `infra/` | A | `docker-compose.yml` (PostgreSQL 16, SeaweedFS, API, worker), Dockerfiles |
 | `docs/openapi.json` | A | Generated from FastAPI, committed; the contract for the front ends |
 | `frontend/staff` | B (staff app) | Screens, PWA, offline outbox, PDF download/share, PDFs kept on the device for offline re-share |
 | `frontend/shared` | B | UI components, design tokens, generated API client, preview maths, connection monitor |
@@ -135,7 +135,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | Website rendering | Build-time pre-rendering of public pages (D32) |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings; `uv` |
 | Database | PostgreSQL 16, SQLAlchemy 2.x async (asyncpg), Alembic |
-| Files | S3-compatible storage via boto3 (MinIO locally) |
+| Files | S3-compatible storage via boto3 (SeaweedFS locally) |
 | Jobs | Procrastinate (PostgreSQL-backed queue) with periodic tasks |
 | Auth | Email + password (Argon2), server-side sessions, HTTP-only cookie, CSRF token |
 | Push | Web Push (VAPID) via `pywebpush` |
@@ -144,7 +144,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | Tests | pytest, Vitest + Testing Library, Playwright |
 | Quality | Ruff, mypy, ESLint, Prettier, GitHub Actions CI |
 | Errors | Sentry (backend and front ends) |
-| Hosting | Front ends on Vercel with branch previews (D28); `/api/*` rewritten to the backend. Backend (API, worker, PostgreSQL) on a separate host, D33 (ADR 0006) |
+| Hosting | **Deferred to deployment phase** (D54): development and testing run locally only. Plan (hosts are examples): two front ends as two Vercel projects in the client's account (D28), `/api/*` rewritten to the backend; backend (API, worker, PostgreSQL) on a separate host (D33, ADR 0006) |
 
 ## 6. Repository layout
 

@@ -8,7 +8,7 @@ branch. **Do not start the next step until the exit gate of the current one is m
 | Step | Milestones | Deliverables | Exit gate |
 |---|---|---|---|
 | 0 | — (lead) | Owner answers blocking decisions (D10, D16, D17); product list and photos started; quotation/bill PDF samples requested | Decisions recorded in `docs/00-decisions.md` (answered or safe default accepted) |
-| 1 | P0 | `infra/docker-compose.yml` (PostgreSQL 16, MinIO), `backend/` FastAPI skeleton with `uv`, `frontend/` npm workspaces with Vite apps, Ruff/mypy/ESLint, pytest/Vitest/Playwright, CI, Vercel projects with branch previews and the `/api` rewrite, staging server, `.env.example` | `tests/cases/PHASE_0_FOUNDATIONS.md` all Pass; empty staff app and website on preview URLs |
+| 1 | P0 | `infra/docker-compose.yml` (PostgreSQL 16, SeaweedFS), `backend/` FastAPI skeleton with `uv`, `frontend/` npm workspaces with Vite apps, Ruff/mypy/ESLint, pytest/Vitest/Playwright, CI, `.env.example`. Front-end hosts, branch previews, the `/api` rewrite and a staging server are deferred to the deployment phase (D54) | `tests/cases/PHASE_0_FOUNDATIONS.md` all Pass except the cases marked "Deferred to deployment phase"; empty staff app and website run locally |
 | 2 | A0 | Every endpoint in `docs/API.md` stubbed in FastAPI behind `MOCK_API=true`; `docs/openapi.json` exported; typed client generated in `frontend/shared` | Contract cases Pass; staff app can run fully on the mock API |
 | 3 | A1, A2 → B1, B2 | Backend skeleton, auth, roles, users; staff app shell, PWA install, login, users screen | Cases A1–A2, B1–B2 Pass; app installed on Android + iPhone (UAT) |
 | 4 | A3 → B3 | Catalog API + storage; catalog screens, gallery, admin catalog | Cases A3, B3 Pass; owner adds a product with photos on a phone |
@@ -31,18 +31,19 @@ During B milestones the app may still use the mock API (`MOCK_API=true`) for end
 4. Build. Backend before screens. Never invent a field: change `docs/API.md` and regenerate
    `docs/openapi.json` first.
 5. Run the checks in `tests/AGENT_RUNBOOK.md`; fix until all cases Pass.
-6. Do the UAT items for the milestone on real phones using the branch preview URL.
+6. Do the UAT items for the milestone locally, on real phones over the same Wi-Fi (items that need
+   a hosted HTTPS URL wait for the deployment phase, D54).
 7. Record evidence in `PROGRESS.md` and `traceability.csv`; push the branch and send the handoff
    (`tests/AGENT_RUNBOOK.md` §9). No pull request.
-8. Test before merge: the agent checks the branch and reports; you test the preview build on both
-   phones and record it; then you merge. Tag `v0.<step>.0` at the end of each step.
+8. Test before merge: the agent checks the branch and reports; you test the branch locally (and on
+   both phones over Wi-Fi) and record it; then you merge. Tag `v0.<step>.0` at the end of each step.
 9. Any error fixed along the way goes into `docs/LESSONS_LEARNED.md`; search it first next time.
 
 ## Branch workflow
 
 Feature branches from `main`; one milestone slice per branch, no pull requests; rules in
 `.claude/rules/git-workflow.md`. Database changes need a migration with forward and rollback
-notes. No destructive migration on preview/production without a backup and the lead's approval.
+notes. No destructive migration on staging/production (deployment phase) without a backup and the lead's approval.
 No production deploy without the lead's explicit go-ahead.
 
 ## Using Claude Code or Antigravity

@@ -6,7 +6,7 @@
 - An AI agent never merges into `main`.
 - **Test before merge, always.** Nothing is merged until it is tested:
   1. The agent checks the branch: automated tests green on its latest commit, changes match the milestone in `plans/phases/` and its exit gate, cases in `tests/cases/` updated with evidence. It reports the result to the developer with the branch name.
-  2. The developer tests the branch's preview build (Vercel builds one for every pushed branch) on a real Android phone and iPhone (`tests/UAT_CHECKLIST.md`) and runs the milestone's cases, then records the evidence in `PROGRESS.md`.
+  2. The developer runs the branch locally (Docker Compose stack and `npm run dev`; the staff app also on a real Android phone and iPhone over the same Wi-Fi) and does the milestone's UAT items (`tests/UAT_CHECKLIST.md`) and manual cases, then records the evidence in `PROGRESS.md`. Development is local only (D54): hosting, preview builds and the phone checks that need HTTPS are done in the deployment phase (`plans/DEPLOYMENT.md`).
   3. Only then does the developer merge the branch. A failing or untested item blocks the merge.
 - The handoff checklist in `tests/AGENT_RUNBOOK.md` §9 is filled in the report for every branch.
 - Money and bill code (milestones A4 and A5) needs a reviewer who did not write it. While there is only one developer, run an independent `/code-review` pass on the branch and record its result in `PROGRESS.md` before merging.

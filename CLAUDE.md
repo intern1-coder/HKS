@@ -13,7 +13,8 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
 evidence, then stop and report. Do not start the next milestone unless asked. Agents push a feature
 branch and report its name; they never open pull requests and never merge. Nothing is merged until
-the agent has checked the branch and the developer has tested its preview build.
+the agent has checked the branch and the developer has tested it locally. Development and
+testing are local only; hosting and preview builds wait for the deployment phase (D54).
 
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
@@ -41,7 +42,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 | Stitch + Figma process | `docs/DESIGN.md` |
 | Product taxonomy | `docs/PRODUCT_CATALOG.md` |
 | Build order and exit gates | `plans/IMPLEMENTATION.md`, `plans/phases/` |
-| Environments, preview URLs, env var names | `plans/DEPLOYMENT.md` |
+| Local development now; environments, hosting and env var names for the deployment phase | `plans/DEPLOYMENT.md` |
 | Test cases, runbook, UAT | `tests/` |
 | Requirement → test → status | `traceability.csv` |
 | Known errors and their fixes | `docs/LESSONS_LEARNED.md` |
@@ -58,7 +59,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 - Open decision → build the safe default in `docs/00-decisions.md`; never guess.
 - API change → `docs/API.md` and the regenerated `docs/openapi.json` on the same branch.
 - Stack (ADR 0005): React + TypeScript + Vite (PWA), FastAPI (Python 3.12+), PostgreSQL 16 +
-  SQLAlchemy + Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` and npm.
+  SQLAlchemy + Alembic, S3 (SeaweedFS locally), Procrastinate, Docker Compose, `uv` and npm.
   Stack change → new ADR first.
 - Times stored in UTC, shown in IST.
 - Synthetic data only in code, tests and fixtures.
@@ -67,7 +68,8 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 Confirmed by milestone P0 (fix here if the real scripts differ):
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d   # PostgreSQL 16, MinIO, API, worker
+docker compose -f infra/docker-compose.yml up -d   # PostgreSQL 16, SeaweedFS (S3), API; worker from A6 (--profile worker)
+# another Postgres on port 5432? DB_HOST_PORT=55432 docker compose ... up -d, and point DATABASE_URL / TEST_DATABASE_URL at that port
 cd backend
 uv sync
 uv run alembic upgrade head && uv run python scripts/seed.py
@@ -79,6 +81,7 @@ npm ci
 npm run dev -w staff        # http://localhost:5173
 npm run dev -w web          # http://localhost:5174
 npm run lint && npm run typecheck && npm test   # ESLint, tsc, Vitest (incl. golden rule cases)
+npx playwright install chromium   # once per machine
 npm run test:e2e            # Playwright (tests/e2e)
 ```
 
