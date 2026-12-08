@@ -82,7 +82,19 @@ jobs:
       - name: Health check
         run: curl -fsS http://localhost:8000/api/health
       - name: Buckets exist
-        run: docker compose -f infra/docker-compose.yml logs s3-init | grep -q lakshmi-catalog
+        run: docker compose -f infra/docker-compose.yml logs s3-init | grep -q "buckets ready: lakshmi-catalog lakshmi-private"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: S3 upload and download round trip
+        working-directory: backend
+        env:
+          S3_ENDPOINT_URL: http://localhost:8333
+          S3_ACCESS_KEY_ID: local
+          S3_SECRET_ACCESS_KEY: local
+        run: |
+          uv sync --locked
+          uv run pytest ../tests/integration -m s3 -v
       - name: Container logs
         if: failure()
         run: docker compose -f infra/docker-compose.yml logs --no-color --tail=100
