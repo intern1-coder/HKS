@@ -9,7 +9,7 @@ This file is how the next developer or Claude session knows where things stand.
 | Step | Milestone | State | Next |
 |---|---|---|---|
 | 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 received | Answer D36–D41 |
-| 1 | P0 Foundations | Built on `p0/setup`: 13 of 15 cases Pass locally, P0-08 (CI) see the branch's run, P0-09 Vercel previews for the developer, P0-12 blocked on D33 | Developer: decide D53, set up Vercel projects, test previews, merge |
+| 1 | P0 Foundations | Built on `p0/setup`: 13 of 15 cases Pass (CI green, run 48067000760), P0-09 Vercel previews for the developer, P0-12 blocked on D33 | Developer: decide D53, set up Vercel projects, test previews, merge |
 
 ## Branch chain
 
@@ -75,9 +75,9 @@ from `main`); that branch is left untouched.
 | `npx playwright install chromium`, `npm run test:e2e` | 2 passed |
 
 ### Cases
-13 Pass (P0-01 to P0-07, P0-10, P0-11, P0-13, P0-14, P0-15, with P0-08 pending below), 0 Fail,
-1 Blocked (P0-12, D33), 1 Not run (P0-09 Vercel previews, developer). P0-08 is recorded from the
-branch's CI run on `p0/setup`.
+13 Pass (P0-01 to P0-08, P0-10, P0-11, P0-13, P0-14, P0-15), 0 Fail,
+1 Blocked (P0-12, D33), 1 Not run (P0-09 Vercel previews, developer). P0-08: CI run 48067000760 on
+`p0/setup` (commit 058c6af), all three jobs success. Earlier runs on this branch failed (invalid YAML, S3 tests in the backend job, `up --wait` with a slow `s3-init`) and were fixed.
 
 ### Lessons learned
 L-002 (MinIO image gone), L-003 (pytest config location), L-004 (Playwright module resolution),
