@@ -12,7 +12,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | ID | Decision | Decided by |
 |---|---|---|
 | D01 | Staff app is an installable **PWA**, not Flutter or React Native: iPhones cannot install apps outside the App Store. One codebase for Android, iPhone and desktop. See ADR 0001. | devvvv, 2026-12-07 |
-| D02 | Stack follows the team's other project: React + TypeScript + Vite (PWA), FastAPI, PostgreSQL 16 + SQLAlchemy + Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` + npm. See ADR 0005 (supersedes ADR 0002). | devvvv, 2026-12-07 |
+| D02 | Stack follows the team's other project: React + TypeScript + Vite (PWA), FastAPI, PostgreSQL 16 + SQLAlchemy + Alembic, S3 (MinIO locally, replaced by SeaweedFS while D53 is open, ADR 0008), Procrastinate, Docker Compose, `uv` + npm. See ADR 0005 (supersedes ADR 0002). | devvvv, 2026-12-07 |
 | D03 | Build order: backend + staff app first, marketing website last. | devvvv, 2026-12-07 |
 | D04 | Money as integer paise, weight as integer grams. See ADR 0003. | devvvv, 2026-12-07 |
 | D05 | **Online-first.** Offline mode only when the device's connection is lost or very weak; drafts queue on the device and sync later. The device measures its own connection. See ADR 0004. | devvvv, 2026-12-07 |
@@ -61,9 +61,10 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
 | D33 | Backend hosting: front ends are on Vercel (D28), but Vercel cannot run the API's worker or PostgreSQL. Where do the API, worker and PostgreSQL run, and which S3 provider holds images? | One small server in an Indian region with Docker Compose (ADR 0006, recommended); Vercel rewrites `/api/*` to it | DEPLOYMENT, step 7 |
-| D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives | BUSINESS_RULES §2, PRODUCT_CATALOG |
+| D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives. Until then the seed uses the **SAMPLE** catalog `backend/scripts/data/sample_catalog.json` (placeholder data from what Indian SS traders commonly stock, P0) | BUSINESS_RULES §2, PRODUCT_CATALOG |
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
+| D53 | Local S3 server: MinIO stopped publishing Docker images (October 2025) and its repository was archived (April 2026), so `docker pull minio/minio` fails. Which S3-compatible server runs in local Docker Compose and CI? | SeaweedFS S3 server (ADR 0008, recommended); app code stays plain S3 through boto3, so the production provider (D33) is unaffected | infra, P0, A3 |
 
 ## Waiting for input files
 

@@ -32,7 +32,7 @@ Agents never open pull requests; work is pushed to a feature branch and handed o
   in its own commit with the reason.
 - Never test against production data or the production database. Synthetic fixtures only.
 - Never call live external services in tests or CI (cloud storage, push services, Turnstile):
-  use the local Docker Compose stack (PostgreSQL, MinIO) and mocks.
+  use the local Docker Compose stack (PostgreSQL, SeaweedFS) and mocks.
 
 ## Writing tests
 - Write the cases in `tests/cases/` **before** the code for the milestone. Expected results come

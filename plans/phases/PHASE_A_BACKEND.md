@@ -7,7 +7,7 @@ Counterparts: Phase B (staff app), Phase C (website). Source of truth: `docs/API
 Test cases: `tests/cases/PHASE_A_BACKEND.md`.
 
 Stack: Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.x async + Alembic, PostgreSQL 16,
-boto3 (S3/MinIO), Procrastinate, `uv` (ADR 0005). PDFs: WeasyPrint + Jinja2 templates
+boto3 (S3, SeaweedFS locally), Procrastinate, `uv` (ADR 0005). PDFs: WeasyPrint + Jinja2 templates
 (ADR 0007); quotation PDF in A4, bill PDF in A5.
 
 ## Rules that never bend
@@ -23,7 +23,7 @@ boto3 (S3/MinIO), Procrastinate, `uv` (ADR 0005). PDFs: WeasyPrint + Jinja2 temp
    behind `MOCK_API=true`, returning realistic synthetic data and the common error shape
    (including the 4xx errors).
 2. Export the OpenAPI schema to `docs/openapi.json` (`scripts/export_openapi.py`, CI checks it).
-3. `docker compose up` brings up PostgreSQL 16 and MinIO; complete `.env.example` (names only).
+3. `docker compose up` brings up PostgreSQL 16 and SeaweedFS; complete `.env.example` (names only).
 4. Synthetic fixture factory in `tests/fixtures`, and the first golden rule cases in
    `tests/fixtures/rules/*.json` (from `plans/ACCEPTANCE_CASES.md`).
 
@@ -38,7 +38,7 @@ Exit: Phase B can build every screen against mocks with no backend work pending.
 |---|---|---|---|
 | A1 | FastAPI skeleton finished: `uv` lock, pydantic-settings config validation, error handler, async SQLAlchemy engine, Alembic set up, integration test harness against Docker PostgreSQL (`_test` database only), CI (ruff, mypy, pytest, OpenAPI check) | NFR-05 | boots; health 200; migrate up/down/up; lint/type/test green |
 | A2 | `users`, `sessions`, Argon2 login/logout, cookie + CSRF, lockout, permissions catalogue in `domain/permissions.py`, `/me`, `/users` (create, role, deactivate, reset, last-owner guard), `quotation_events` table with insert-only trigger | FR-01–03 | auth, CSRF, lockout and permission cases Pass (401/403/423 negatives) |
-| A3 | Catalog models and migration, category seed from `PRODUCT_CATALOG.md`, CRUD API, image upload to S3 (MinIO) with resize, public catalog endpoints (no rates) | FR-10–14 | catalog cases Pass; public endpoints never return rates |
+| A3 | Catalog models and migration, category seed from `PRODUCT_CATALOG.md`, CRUD API, image upload to S3 (SeaweedFS) with resize, public catalog endpoints (no rates) | FR-10–14 | catalog cases Pass; public endpoints never return rates |
 | A4 | `backend/app/domain` quotation rules (units, kg.gm, amounts, totals, statuses, expiry); customers; counters and numbering; `PUT /quotations/{id}` idempotent with `version`; confirm, approve, cancel; events; list/search; quotation PDF (`backend/app/pdf`, template per `docs/pdf/quotation/README.md`) | FR-20–26, 30–31, 40–42, 50–53, 60–61, 80–82, NFR-04 | golden money cases exact to the paisa; concurrency test: no duplicate numbers; independent review |
 | A5 | `bills` (draft/issued/cancelled), `bill_items`, `bill_events`; Make bill (copy lines), direct bill drafts (D47), `PUT /bills/{id}` with weights, issue (number, snapshot, stored PDF, quotation → billed), cancel, discard; bill PDF (layout per `docs/pdf/bill/README.md`), amount in words (Indian system) | FR-70–79 | bill cases Pass incl. all 409s; independent review |
 | A6 | Procrastinate set up (worker container, periodic tasks); `purge_unapproved_quotations` + `job_runs`; `/dashboard`; `/settings` | FR-85–87 | purge case with a 16-day and a 14-day fixture Pass; task idempotent |

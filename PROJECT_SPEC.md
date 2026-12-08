@@ -25,7 +25,7 @@ low monthly cost; PDF formats supplied later by the owner.
 ## Stack
 Same as the team's other project (ADR 0005): React + TypeScript + Vite (staff PWA and website),
 Tailwind + shadcn/ui, FastAPI (Python 3.12+), PostgreSQL 16 + SQLAlchemy + Alembic, S3-compatible
-storage (MinIO locally), Procrastinate jobs, Docker Compose, `uv` and npm, pytest, Vitest,
+storage (SeaweedFS locally), Procrastinate jobs, Docker Compose, `uv` and npm, pytest, Vitest,
 Playwright. Details and reasons:
 `docs/ARCHITECTURE.md`, `docs/adr/`.
 
