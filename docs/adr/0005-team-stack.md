@@ -1,10 +1,10 @@
 # ADR 0005: Team stack (React + Vite, FastAPI, PostgreSQL, S3, Procrastinate, Docker Compose)
 
-Status: Accepted (2026-12-07, devvvv). **Supersedes ADR 0002.**
+Status: Accepted (2026-12-07, devvvv). **Supersedes ADR 0002.** Local S3 server amended by ADR 0008 (SeaweedFS instead of MinIO).
 
 ## Context
 The developer works on another project with the same team using React + Vite, FastAPI,
-PostgreSQL, SQLAlchemy/Alembic, S3-compatible storage (MinIO locally), Procrastinate and Docker
+PostgreSQL, SQLAlchemy/Alembic, S3-compatible storage (SeaweedFS locally, ADR 0008), Procrastinate and Docker
 Compose. Using the same stack here means one set of skills, tools and habits, and team members
 can help or take over without learning a second stack. (That project's AI extraction part is not
 needed here.)
@@ -21,17 +21,17 @@ needed here.)
 | PDFs | WeasyPrint on the server from HTML/CSS templates (decided later in ADR 0007) |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
 | Database | PostgreSQL 16, SQLAlchemy 2.x (async, asyncpg), Alembic migrations |
-| Files | S3-compatible object storage via boto3; MinIO locally; production provider open (D33) |
+| Files | S3-compatible object storage via boto3; SeaweedFS locally (ADR 0008); production provider open (D33) |
 | Background jobs | Procrastinate (queue stored in PostgreSQL): 15-day purge, weekly export, push notifications |
 | Auth | Email + password (Argon2), server-side sessions in an HTTP-only cookie, CSRF token |
 | Push | Web Push via `pywebpush` from a Procrastinate task |
-| Local dev | Docker Compose: PostgreSQL 16, MinIO, API, worker |
+| Local dev | Docker Compose: PostgreSQL 16, SeaweedFS (S3), API, worker |
 | Packages | `uv` (Python, `uv.lock`), npm workspaces (frontend, `package-lock.json`) |
 | Quality | Ruff + mypy, ESLint + Prettier, pytest, Vitest + Testing Library, Playwright |
 
 ## What changes from ADR 0002
 - Next.js → Vite + React (two front ends: `frontend/staff`, `frontend/web`).
-- Supabase (Postgres, Auth, Storage, pg_cron) → own PostgreSQL 16, FastAPI auth, S3/MinIO,
+- Supabase (Postgres, Auth, Storage, pg_cron) → own PostgreSQL 16, FastAPI auth, S3/SeaweedFS,
   Procrastinate.
 - Drizzle / TypeScript backend → FastAPI + SQLAlchemy + Alembic.
 - `packages/contracts` (Zod) → FastAPI's OpenAPI schema committed as `docs/openapi.json`; the

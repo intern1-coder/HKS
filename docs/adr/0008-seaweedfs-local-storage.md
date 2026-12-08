@@ -26,6 +26,11 @@ production provider stays open under D33.
 ## Consequences
 - `infra/docker-compose.yml` runs `s3` (SeaweedFS, S3 API on :8333, master UI on :9333) and a
   one-shot `s3-init` that creates the `lakshmi-catalog` and `lakshmi-private` buckets.
+- `s3` is healthy only when the master, the filer and the S3 port all answer; `s3-init` retries
+  until both buckets are listed and exits non-zero if they never appear (a first version that
+  created them once, ignored errors and ran too early failed CI, L-007).
+- Bucket existence is checked with `head_bucket`: `list_buckets` is empty for buckets made by
+  `weed shell` because SeaweedFS lists only buckets owned by the calling identity (L-007).
 - Locally SeaweedFS runs without identities and accepts any key pair (`local`/`local`). Staging
   and production use real keys from the host environment, never from git.
 - Public-read on the catalog bucket and image resizing are checked in A3 against SeaweedFS.

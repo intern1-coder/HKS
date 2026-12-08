@@ -12,7 +12,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | ID | Decision | Decided by |
 |---|---|---|
 | D01 | Staff app is an installable **PWA**, not Flutter or React Native: iPhones cannot install apps outside the App Store. One codebase for Android, iPhone and desktop. See ADR 0001. | devvvv, 2026-12-07 |
-| D02 | Stack follows the team's other project: React + TypeScript + Vite (PWA), FastAPI, PostgreSQL 16 + SQLAlchemy + Alembic, S3 (MinIO locally, replaced by SeaweedFS while D53 is open, ADR 0008), Procrastinate, Docker Compose, `uv` + npm. See ADR 0005 (supersedes ADR 0002). | devvvv, 2026-12-07 |
+| D02 | Stack follows the team's other project: React + TypeScript + Vite (PWA), FastAPI, PostgreSQL 16 + SQLAlchemy + Alembic, S3 (SeaweedFS locally, ADR 0008; MinIO was dropped, D53), Procrastinate, Docker Compose, `uv` + npm. See ADR 0005 (supersedes ADR 0002). | devvvv, 2026-12-07 |
 | D03 | Build order: backend + staff app first, marketing website last. | devvvv, 2026-12-07 |
 | D04 | Money as integer paise, weight as integer grams. See ADR 0003. | devvvv, 2026-12-07 |
 | D05 | **Online-first.** Offline mode only when the device's connection is lost or very weak; drafts queue on the device and sync later. The device measures its own connection. See ADR 0004. | devvvv, 2026-12-07 |

@@ -32,6 +32,22 @@ Copy this block, newest first. Keep the error text exact so a search finds it.
 
 ## Entries
 
+### L-007 · SeaweedFS buckets missing in CI; list_buckets empty
+- Date: 2026-12-08 · Milestone: P0 · Tags: #docker #seaweedfs #s3 #ci
+- Error / symptom: CI `docker` job failed with `container lakshmi-s3-1 is unhealthy`, then at
+  "Buckets exist" (`s3-init` logs had no bucket names). Locally, `list_buckets()` returned `[]`
+  although `weed shell` had created `lakshmi-catalog` and `lakshmi-private`.
+- Where: `infra/docker-compose.yml` (`s3`, `s3-init`), `.github/workflows/ci.yml`, S3 tests.
+- Root cause: (1) the master answered before the filer and S3 port were up, so the healthcheck
+  and the one-shot `s3-init` ran too early; `weed shell ... || true` hid the failure.
+  (2) SeaweedFS lists only buckets owned by the calling identity; buckets made by `weed shell`
+  have no owner.
+- Fix: `s3` healthcheck requires master, filer (:8888) and S3 (:8333) to answer; `s3-init`
+  retries create+list until both buckets show and exits 1 otherwise (no `|| true`); tests use
+  `head_bucket` instead of `list_buckets`.
+- Prevention: P0-01 and P0-14 (`tests/integration/test_s3_roundtrip.py`, run in the CI docker job).
+- Seen again: —
+
 ### L-006 · Scripts cannot import the app package
 - Date: 2026-12-08 · Milestone: P0 · Tags: #setup #uv
 - Error / symptom: `ModuleNotFoundError: No module named 'app'`
