@@ -82,7 +82,8 @@ jobs:
       - name: Health check
         run: curl -fsS http://localhost:8000/api/health
       - name: Buckets exist
-        run: docker compose -f infra/docker-compose.yml logs s3-init | grep -q "buckets ready: lakshmi-catalog lakshmi-private"
+        run: |
+          docker compose -f infra/docker-compose.yml logs s3-init | grep -q "buckets ready: lakshmi-catalog lakshmi-private"
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
