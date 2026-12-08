@@ -31,6 +31,46 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 10 | `p9/website` | C1–C6: marketing website | `p8/reports` |
 
+## 2026-12-08 — Claude Code setup: agents, skills and git guard hook (branch `p0/claude-setup`)
+
+Owner: devvvv. Tooling only, no product code; cut from `p0/setup` (side branch, not part of the
+phase chain). FR IDs: none.
+
+### Change
+- `.claude/agents/`: `triager`, `test-writer`, `fixer`, `verifier`, rewritten for this repo
+  (uv and pytest, npm with Vitest and Playwright, Compose in `infra/`, SeaweedFS S3, whole paise
+  and grams, no GST, lanes, case IDs first). The verifier reviews any money, quotation or bill code
+  independently and cannot edit files.
+- `.claude/skills/`: `run-tests`, `format-lint`, `api-smoke` with this repo's real commands.
+- Not copied from the source project: its bundled program and the hooks that ran it, its state
+  folder, its own git-workflow rules, and its issue and progress records.
+- Rule added to `.claude/rules/git-workflow.md` and `CLAUDE.md`: push only to the phase branch
+  (chain above), never to `main`, never force-push; a pull request only after the owner explicitly
+  asks in that conversation; if the owner has not answered, wait and do nothing.
+- `.claude/settings.json` + `.claude/hooks/guard-git.cjs` (Node only, no packages): a PreToolUse
+  hook on Bash and PowerShell that exits 2 for `git push` to `main` or `master`, force pushes,
+  `--all`, `--mirror`, remote branch deletes, `gh pr create` and `gh api .../pulls` writes. When the
+  owner asks for a pull request they run it themselves with the `!` prefix. Limits are listed at
+  the top of the script (git aliases, `cd` into another repository before a bare push).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `node .claude/hooks/guard-git.test.cjs` | 44 of 44 passed: 26 blocked as expected, 18 allowed; 4 of the allowed pushes were also executed for real against a throwaway local remote and succeeded |
+| blocked (each exit code 2) | `git push origin main`, `master`, `HEAD:main`, `refs/heads/main`, `--force`, `-f`, `-uf`, `--force-with-lease`, `+branch`, `:branch`, `--delete`, `--all`, `--mirror`, bare `git push` and `git push origin` while on `main`, `git -C <dir> push origin main`, chained and `bash -c` forms, `gh pr create`, `gh -R x pr create`, `gh api .../pulls` with `-X POST` or `-f` |
+| allowed (exit 0) | `git push -u origin <phase branch>`, `git push origin <phase branch>`, bare `git push` on a phase branch, `git push origin HEAD`, `p0/mainframe`, `--tags`, `git pull origin main`, `git fetch`, `git status`, `gh pr view`, `gh pr list`, `gh run list`, `gh api .../pulls` read |
+| hook command exactly as in `settings.json`, fed JSON on stdin from a shell | force push gave exit 2 with the message; `git push -u origin p0/claude-setup` gave exit 0; invalid input gave exit 0 (never blocks on a parse error) |
+| grep of the new agents and skills for receipt, Electron, decimal money, the source project's tool and AI wording | no matches |
+
+### Not tested
+- The hook was exercised as a script with the same input Claude Code sends, not inside a live
+  Claude Code session: settings are read when a session starts, so start a new session to have it
+  active. Check once with `git push --force` on a throwaway branch name; it should be refused.
+
+### Next step
+- Developer: review the branch (`p0/claude-setup`), merge when happy. Next milestone is still A0 on
+  `p1/mock-api` from `p0/setup`.
+
 ## 2026-12-08 — P0 independent check, local-only development (branch `p0/setup`)
 
 Owner: devvvv. Checked independently from a fresh checkout of `p0/setup` at 308f259.
