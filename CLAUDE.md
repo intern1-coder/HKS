@@ -58,7 +58,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 - Open decision → build the safe default in `docs/00-decisions.md`; never guess.
 - API change → `docs/API.md` and the regenerated `docs/openapi.json` on the same branch.
 - Stack (ADR 0005): React + TypeScript + Vite (PWA), FastAPI (Python 3.12+), PostgreSQL 16 +
-  SQLAlchemy + Alembic, S3 (MinIO locally), Procrastinate, Docker Compose, `uv` and npm.
+  SQLAlchemy + Alembic, S3 (SeaweedFS locally), Procrastinate, Docker Compose, `uv` and npm.
   Stack change → new ADR first.
 - Times stored in UTC, shown in IST.
 - Synthetic data only in code, tests and fixtures.
@@ -67,7 +67,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 Confirmed by milestone P0 (fix here if the real scripts differ):
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d   # PostgreSQL 16, MinIO, API, worker
+docker compose -f infra/docker-compose.yml up -d   # PostgreSQL 16, SeaweedFS (S3), API; worker from A6 (--profile worker)
 cd backend
 uv sync
 uv run alembic upgrade head && uv run python scripts/seed.py
@@ -79,6 +79,7 @@ npm ci
 npm run dev -w staff        # http://localhost:5173
 npm run dev -w web          # http://localhost:5174
 npm run lint && npm run typecheck && npm test   # ESLint, tsc, Vitest (incl. golden rule cases)
+npx playwright install chromium   # once per machine
 npm run test:e2e            # Playwright (tests/e2e)
 ```
 

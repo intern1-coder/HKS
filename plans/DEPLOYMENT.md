@@ -6,8 +6,8 @@ Stack: ADR 0005. Hosting: ADR 0006. Front ends on Vercel (D28); backend host ope
 
 | Env | Backend (API + worker) | Database / files | Front ends | Use | Data |
 |---|---|---|---|---|---|
-| Local | `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL 16 + MinIO in Docker | `npm run dev -w staff` (:5173), `npm run dev -w web` (:5174) | development, tests | seed (synthetic) |
-| Staging | Docker Compose on one small server (`api-staging.<domain>`) | PostgreSQL in the same Compose, MinIO or a staging bucket | Vercel preview URL per pushed branch, `/api/*` rewritten to the staging API | phone testing, owner demos | seed (synthetic) |
+| Local | `docker compose -f infra/docker-compose.yml up -d` | PostgreSQL 16 + SeaweedFS in Docker | `npm run dev -w staff` (:5173), `npm run dev -w web` (:5174) | development, tests | seed (synthetic) |
+| Staging | Docker Compose on one small server (`api-staging.<domain>`) | PostgreSQL in the same Compose, SeaweedFS or a staging bucket | Vercel preview URL per pushed branch, `/api/*` rewritten to the staging API | phone testing, owner demos | seed (synthetic) |
 | Production | API + worker containers (D33) | PostgreSQL 16 with daily backups; S3 bucket (D33) | Vercel: `staff.<domain>`, `www.<domain>` [D23] | live | real |
 
 Front-end branch previews: Vercel builds `frontend/staff`
@@ -23,7 +23,7 @@ branch on request.
 | API docs | `http://localhost:8000/docs` (FastAPI Swagger UI) locally; on staging at `/docs` behind staff login |
 | Every branch | preview URLs from Vercel for that branch; open on Android + iPhone and install |
 | Database | `docker compose -f infra/docker-compose.yml exec db psql -U lakshmi`, or pgAdmin/DBeaver on localhost |
-| Files | MinIO console `http://localhost:9001` locally |
+| Files | SeaweedFS master UI `http://localhost:9333`, S3 API `http://localhost:8333` locally |
 | Jobs | `job_runs` table; Procrastinate shell (`uv run procrastinate --app=app.workers.app shell`) |
 | Designs | Figma prototype link in `docs/DESIGN.md` |
 | Errors | Sentry project |
@@ -40,7 +40,7 @@ For the owner: send the preview link with three lines on what to try.
 | `TEST_DATABASE_URL` | tests | database name must end in `_test` |
 | `SESSION_SECRET` | api | HMAC for session and CSRF tokens |
 | `CORS_ORIGINS` | api | staff and website origins |
-| `S3_ENDPOINT_URL`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api, worker | object storage (MinIO locally) |
+| `S3_ENDPOINT_URL`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api, worker | object storage (SeaweedFS locally) |
 | `S3_BUCKET_CATALOG`, `S3_BUCKET_PRIVATE` | api, worker | product images (public read), exports (private) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | worker, staff | Web Push |
 | `TURNSTILE_SECRET_KEY`, `VITE_TURNSTILE_SITE_KEY` | api, web | spam protection |

@@ -9,7 +9,59 @@ This file is how the next developer or Claude session knows where things stand.
 | Step | Milestone | State | Next |
 |---|---|---|---|
 | 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 received | Answer D36–D41 |
-| 1 | P0 Foundations | Not started | Start when the developer says go |
+| 1 | P0 Foundations | Built on `chore/p0-foundations`: 11 of 13 cases Pass, P0-09 Vercel previews for the developer, P0-12 blocked on D33 | Developer: decide D53, set up Vercel projects, test previews, merge |
+
+## 2026-12-08 — P0 Foundations (branch `chore/p0-foundations`)
+
+Owner: devvvv (agent build). FR IDs: none (foundations); NFR-05 partly (P0-10). Decisions applied:
+D38 (sample catalog until the item list arrives), D33 (no backend host picked; local Docker
+Compose only), D53 new (MinIO replaced by SeaweedFS, ADR 0008 proposed).
+
+### Change
+- `infra/`: Docker Compose with PostgreSQL 16 (creates `lakshmi_test`), SeaweedFS S3 server plus
+  `s3-init` for the two buckets, API container; worker behind `--profile worker` until A6 applies
+  the Procrastinate schema. `Dockerfile.api` (Python 3.12 slim, uv).
+- `backend/`: FastAPI app with `GET /api/health`, settings, async SQLAlchemy engine, S3 client,
+  Procrastinate app, Alembic (async, no revisions yet), `scripts/seed.py` (checks the database and
+  validates the catalog file), `scripts/export_openapi.py` (+ `--check`), ruff, mypy strict, uv lock.
+- `backend/scripts/data/sample_catalog.json`: **SAMPLE placeholder catalog** (D38), 14 categories,
+  50 products, 119 sizes, from what Indian SS traders commonly stock; every product flagged
+  `specs.sample = true`; replacement steps in its README and `docs/PRODUCT_CATALOG.md`.
+- `frontend/`: npm workspaces `staff`, `web`, `shared` (React 19, Vite 8, TypeScript 6), ESLint,
+  Vitest, Playwright config; `vercel.json` per app with the SPA fallback (no `/api` rewrite until D33).
+- `tests/`: `pytest.ini`, unit (sample + catalog rules), integration smoke, e2e smoke per front end.
+- `.github/workflows/ci.yml`: backend (ruff, mypy, alembic, seed, pytest, openapi check), frontend
+  (lint, typecheck, Vitest, build, Playwright), docker (Compose up, health, buckets).
+- Docs: ADR 0008, D53, MinIO → SeaweedFS in the docs, CLAUDE.md commands, `.env.example` (names only).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `docker compose -f infra/docker-compose.yml up -d --build --wait` (fresh volumes) | db, s3, api healthy; s3-init created `lakshmi-catalog`, `lakshmi-private` |
+| `curl localhost:8000/api/health` | 200 `{"ok":true}` |
+| `uv sync --locked` | OK |
+| `uv run ruff check . ../tests && uv run ruff format --check . ../tests && uv run mypy app scripts` | all passed; mypy no issues in 10 files |
+| `uv run alembic upgrade head && uv run python scripts/seed.py` | OK; "Catalog OK: 14 categories, 50 products, 119 variants" |
+| `uv run pytest ../tests/unit ../tests/integration` | 12 passed |
+| `uv run python scripts/export_openapi.py --check` | up to date |
+| `npm ci && npm run lint && npm run typecheck && npm test` | all exit 0; Vitest 3 passed |
+| `npm run build` | staff and web built |
+| `npm run test:e2e` | 2 passed |
+
+### Cases
+11 Pass, 0 Fail, 1 Blocked (P0-12, D33), 1 Not run (P0-09 Vercel previews, developer). P0-08 is
+recorded from the branch's CI run.
+
+### Lessons learned
+L-002 (MinIO image gone), L-003 (pytest config location), L-004 (Playwright module resolution),
+L-005 (tsc TS6310), L-006 (scripts import path) added.
+
+### Blockers / next step
+- Developer: D53 (SeaweedFS recommended), create Vercel projects for `frontend/staff` and
+  `frontend/web` (P0-09), D33 for P0-12, item list (D38) to replace the sample catalog.
+- Not recorded here (outside P0's lane): the 2026-12-08 answer that edited quotations show
+  "(Edited)" instead of "Rev N" (D41) needs a docs branch.
+- Next milestone after merge: A0 (mock API).
 
 ## 2026-12-07 — Quotation PDF template and branch-only workflow (branch `docs/quotation-pdf`)
 

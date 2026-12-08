@@ -11,7 +11,7 @@
 - 5 failed logins lock the account for 15 minutes (423 `account_locked`); messages never reveal
   whether the email exists.
 - HTTPS only (TLS 1.2+, HSTS). CORS allows only the staff and website origins.
-- The database and MinIO/S3 admin ports are never exposed publicly; the browser has no database
+- The database and S3 storage admin ports are never exposed publicly; the browser has no database
   access.
 - Website enquiry endpoint: Turnstile check, 5 requests per IP per hour, size limits, stores a
   hash of the IP only.

@@ -23,7 +23,7 @@ fix first. After fixing a new error, add an entry (`.claude/rules/lessons-learne
 ## 4. Run the automated checks
 
 ```bash
-docker compose -f infra/docker-compose.yml up -d        # PostgreSQL 16, MinIO (integration/e2e)
+docker compose -f infra/docker-compose.yml up -d        # PostgreSQL 16, SeaweedFS (integration/e2e)
 cd backend && uv sync --locked
 uv run ruff check . && uv run ruff format --check . && uv run mypy app
 uv run alembic upgrade head && uv run python scripts/seed.py

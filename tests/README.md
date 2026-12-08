@@ -17,7 +17,7 @@ tests/
 │   ├── PHASE_B_STAFF_APP.md
 │   └── PHASE_C_WEBSITE.md
 ├── unit/                    pytest for backend/app/domain        (created in A1)
-├── integration/             pytest + httpx, Docker PostgreSQL/MinIO (created in A1)
+├── integration/             pytest + httpx, Docker PostgreSQL/SeaweedFS (created in A1)
 ├── e2e/staff/               Playwright, staff app               (created in B1)
 ├── e2e/web/                 Playwright, website                 (created in C2)
 └── fixtures/                synthetic data + rules/*.json golden cases (created in A0)

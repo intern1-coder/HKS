@@ -10,7 +10,7 @@ Rules: `.claude/rules/testing.md`. Folder guide and gates: `tests/README.md`. Wr
 | Golden rules | pytest + Vitest | the same `tests/fixtures/rules/*.json` cases run against the Python rules and the TypeScript preview copy; both must match exactly | CI |
 | Contract | pytest + script | `docs/openapi.json` is up to date; mock (`MOCK_API=true`) and real responses validate against it | CI |
 | Unit (frontend) | Vitest + Testing Library | components, forms, quantity inputs, connection-state logic, outbox | CI |
-| Integration | pytest + httpx against PostgreSQL 16 and MinIO in Docker Compose | every route: permission (403), CSRF, validation (400), 409 rules, server timestamps, number allocation under concurrency, idempotent replay, Procrastinate tasks (purge, export, push mocked) | CI |
+| Integration | pytest + httpx against PostgreSQL 16 and SeaweedFS in Docker Compose | every route: permission (403), CSRF, validation (400), 409 rules, server timestamps, number allocation under concurrency, idempotent replay, Procrastinate tasks (purge, export, push mocked) | CI |
 | End to end | Playwright, viewports 360×740 and 390×844, Chromium + WebKit | user flows, PDFs downloaded and text-checked, offline mode | CI on every pushed branch |
 | Accessibility | axe in Playwright | every staff screen and website page | CI |
 | Performance | Lighthouse CI | website pages; staff app quotation screen | before C6 and go-live |

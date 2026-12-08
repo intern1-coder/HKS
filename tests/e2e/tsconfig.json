@@ -1,0 +1,16 @@
+{
+  // The Playwright tests live outside frontend/, so map their imports to frontend/node_modules.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@playwright/test": ["../../frontend/node_modules/@playwright/test"]
+    }
+  },
+  "include": ["**/*.ts"]
+}
