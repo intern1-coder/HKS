@@ -181,6 +181,7 @@ taken, including anything added or removed then [D49].
 | NFR-08 | Times shown in IST; Indian number format (1,23,456.00). |
 | NFR-09 | Website Lighthouse 90+ (performance, accessibility, SEO) on mobile. |
 | NFR-10 | Running cost target under about ₹3,000/month at launch [D22]. |
+| NFR-11 | The API contract is complete before the screens are built: every endpoint has a mock, `docs/openapi.json` is generated from the app and checked in CI, and the front ends use a typed client generated from it. |
 
 ## 6. Out of scope (v1)
 
