@@ -1,7 +1,8 @@
-## Branches (no pull requests)
-- Never commit or push directly to `main`. Never force-push. Never delete `main`, other people's branches, or the repository.
-- Work on a feature branch named `<phase>/<slice>`, for example `backend/a2-auth`, `staff/b4-quotation-editor` or `web/c3-products`. Documentation-only changes use `docs/<topic>`.
-- **Agents never open pull requests.** Push the work to its feature branch and report the branch name, the commits and the test report to the developer. The developer reviews the branch and merges it into `main` themselves (or opens a pull request themselves if they want one).
+## Branches and pull requests
+- **Push only to the phase branch** you are working on (the branch chain is in `PROGRESS.md`; each phase branch is cut from the one before it). **Never push to `main`, never force-push** (no `--force`, `-f`, `--force-with-lease`, `+branch`, and no deleting a remote branch). Never delete `main`, other people's branches, or the repository.
+- Work on a feature branch named `<phase>/<slice>`, for example `p1/mock-api`, `backend/a2-auth` or `web/c3-products`. Documentation-only changes use `docs/<topic>`.
+- **Create a pull request only after the owner explicitly asks for one in that conversation.** If the owner has not answered, wait and do nothing; do not open one "to be helpful". Otherwise push the branch and report the branch name, the commits and the test report to the developer, who reviews and merges it into `main` themselves.
+- A guard hook enforces this (`.claude/hooks/guard-git.cjs`, wired in `.claude/settings.json`): it blocks `git push` to `main` or `master`, force pushes, remote branch deletes and `gh pr create`. When the owner does ask for a pull request, give them the exact command to run themselves with the `!` prefix (for example `! gh pr create --base <parent> --head <branch> ...`); never try to get around the hook.
 - One milestone slice per branch, kept small enough to review.
 - An AI agent never merges into `main`.
 - **Test before merge, always.** Nothing is merged until it is tested:

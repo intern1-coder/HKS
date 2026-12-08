@@ -3,7 +3,7 @@
 Guidance for Claude Code, Antigravity agents and any human developer in this repository.
 
 ## Read first, every session
-1. `.claude/rules/git-workflow.md`: branches (no pull requests), no AI attribution, lanes, data safety.
+1. `.claude/rules/git-workflow.md`: branches, pull request rule, no AI attribution, lanes, data safety.
 2. `.claude/rules/testing.md`: a milestone is not done until its tests pass and evidence is recorded.
 3. `.claude/rules/lessons-learned.md`: search `docs/LESSONS_LEARNED.md` before debugging any
    error; add an entry after fixing a new one.
@@ -11,10 +11,14 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 5. The phase file for your milestone in `plans/phases/`.
 
 Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
-evidence, then stop and report. Do not start the next milestone unless asked. Agents push a feature
-branch and report its name; they never open pull requests and never merge. Nothing is merged until
-the agent has checked the branch and the developer has tested it locally. Development and
-testing are local only; hosting and preview builds wait for the deployment phase (D54).
+evidence, then stop and report. Do not start the next milestone unless asked. Agents push only to
+the phase branch (the chain is in `PROGRESS.md`), never to `main`, never with a force push, and
+they never merge. A pull request is created only after the owner explicitly asks for one in that
+conversation; if the owner has not answered, wait and do nothing. A guard hook
+(`.claude/hooks/guard-git.cjs`) blocks pushes to `main`, force pushes and `gh pr create`. Nothing
+is merged until the agent has checked the branch and the developer has tested it locally.
+Development and testing are local only; hosting and preview builds wait for the deployment phase
+(D54).
 
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
@@ -47,6 +51,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 | Requirement → test → status | `traceability.csv` |
 | Known errors and their fixes | `docs/LESSONS_LEARNED.md` |
 | Optional GitHub watcher (your own Claude Code session) | `plans/GITHUB_WATCHER.md` |
+| Claude Code agents, skills and the git guard hook | `.claude/agents/`, `.claude/skills/`, `.claude/hooks/` |
 
 ## Non-negotiable rules (details in the files above)
 - Money in integer paise, weight in integer grams. No floats. Display `₹1,23,456.00`, `12.345 kg`.
