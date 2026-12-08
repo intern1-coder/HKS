@@ -89,7 +89,7 @@ Decisions applied: <Dxx or none>
 [ ] Alembic downgrade works (if any); docs/API.md + docs/openapi.json together (if API changed)
 [ ] Screenshots at 390 px and Figma frame link (screens)
 [ ] Lessons-learned entries (IDs: ); independent review recorded (A4, A5)
-Left for you: branch preview URL to test on Android + iPhone, manual cases <IDs>, then merge.
+Left for you: run the branch locally (desktop, Android + iPhone over Wi-Fi), manual cases <IDs>, then merge.
 ```
 
 Never merge.

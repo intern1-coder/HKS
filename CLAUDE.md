@@ -13,7 +13,8 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
 evidence, then stop and report. Do not start the next milestone unless asked. Agents push a feature
 branch and report its name; they never open pull requests and never merge. Nothing is merged until
-the agent has checked the branch and the developer has tested its preview build.
+the agent has checked the branch and the developer has tested it locally. Development and
+testing are local only; hosting and preview builds wait for the deployment phase (D54).
 
 ## What we are building
 **Lakshmi Enterprises** (formerly Hare Krishna Steel), Mysuru, a stainless steel trader.
@@ -41,7 +42,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 | Stitch + Figma process | `docs/DESIGN.md` |
 | Product taxonomy | `docs/PRODUCT_CATALOG.md` |
 | Build order and exit gates | `plans/IMPLEMENTATION.md`, `plans/phases/` |
-| Environments, preview URLs, env var names | `plans/DEPLOYMENT.md` |
+| Local development now; environments, hosting and env var names for the deployment phase | `plans/DEPLOYMENT.md` |
 | Test cases, runbook, UAT | `tests/` |
 | Requirement → test → status | `traceability.csv` |
 | Known errors and their fixes | `docs/LESSONS_LEARNED.md` |

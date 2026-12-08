@@ -16,7 +16,7 @@
 ## Checklist
 - [ ] Test cases written first in `tests/cases/` and all Pass (IDs: )
 - [ ] Backend: `ruff`, `mypy`, `pytest` green; frontend: `npm run lint`, `typecheck`, `test` green; e2e as needed
-- [ ] UAT items ticked on Android and iPhone (preview URL) where listed
+- [ ] UAT items ticked on Android and iPhone (local, over Wi-Fi) where listed
 - [ ] `PROGRESS.md` entry with commands and results
 - [ ] `traceability.csv` updated with evidence
 - [ ] Alembic migration has a working downgrade and forward/rollback notes (if any)
@@ -27,7 +27,7 @@
 
 ## Test before merge
 - [ ] Agent check passed and handoff report received (tests, scope, exit gate)
-- [ ] Developer tested the preview build on Android: <device, date>
-- [ ] Developer tested the preview build on iPhone: <device, date>
+- [ ] Developer tested the branch locally on Android: <device, date>
+- [ ] Developer tested the branch locally on iPhone: <device, date>
 - [ ] Milestone cases and UAT items recorded in `PROGRESS.md`
 - [ ] Merged by the developer only after all of the above

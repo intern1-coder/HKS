@@ -21,7 +21,7 @@ Rules: `.claude/rules/testing.md`. Folder guide and gates: `tests/README.md`. Wr
 
 Every milestone branch goes through the same gate (`.claude/rules/testing.md`):
 agent check on the branch (automated tests, scope vs plan, exit gate, report) → developer tests the
-preview build on Android and iPhone and runs the manual cases → evidence in `PROGRESS.md` →
+branch locally (desktop, and Android and iPhone over Wi-Fi) and runs the manual cases → evidence in `PROGRESS.md` →
 developer merges. Agents never merge.
 
 Errors met while testing are looked up in, and added to, `docs/LESSONS_LEARNED.md`.

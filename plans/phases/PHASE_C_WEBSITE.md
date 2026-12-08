@@ -17,7 +17,7 @@ Source of truth: `docs/UI_UX.md` (W1–W8), `docs/PRD.md` FR-100–108, `docs/DE
 | # | Scope | Pages | Exit gate |
 |---|---|---|---|
 | C1 | Designs in Stitch → Figma for all pages, mobile + desktop; owner approval | W1–W8 | frames marked "Ready for dev" |
-| C2 | Vite + React site in `frontend/web` with build-time pre-rendering (D32), header/footer, Marwadi accent components, home page | W1 | built HTML contains the page text without JavaScript; preview URL reviewed on phones |
+| C2 | Vite + React site in `frontend/web` with build-time pre-rendering (D32), header/footer, Marwadi accent components, home page | W1 | built HTML contains the page text without JavaScript; local build reviewed on phones over Wi-Fi |
 | C3 | Products, category and product pages pre-rendered from `GET /api/public/catalog`; rebuilt by the `rebuild_website` hook when the catalog changes | W2–W4 | unpublished product not visible; no prices in HTML |
 | C4 | Contact / request-a-quote form with Turnstile; privacy page | W7, W8 | e2e: form → enquiry appears in staff inbox (staging) |
 | C5 | Content: About, Indian steel industry, SS grades, HPL guide (MDX), approved by owner | W5, W6 | owner sign-off recorded in `PROGRESS.md` |

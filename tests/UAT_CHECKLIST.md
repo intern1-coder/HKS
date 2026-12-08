@@ -1,13 +1,16 @@
 # Manual UAT checklist (developer, real devices)
 
-Use the branch **preview URL** from Vercel. Devices: one Android phone (Chrome) and one iPhone (Safari, iOS
+During development (local only, D54) run the branch locally and open it on the phones over the
+same Wi-Fi (`npm run dev -w staff -- --host`). Rows marked **Deferred** need a hosted HTTPS URL
+and are done in the deployment phase; try them on desktop Chrome at `localhost` meanwhile. Devices: one Android phone (Chrome) and one iPhone (Safari, iOS
 16.4+); desktop Chrome for admin screens. Tick only after doing it; write device + date.
 
 | Milestone | Check | Android | iPhone | Notes |
 |---|---|---|---|---|
-| P0 | Preview URLs of staff app and website open over HTTPS | ☐ | ☐ | |
-| B1 | Install from Chrome "Install app" / Safari Share → Add to Home Screen; opens full screen with Lakshmi icon | ☐ | ☐ | |
-| B1 | Deploy a change → "New version available" appears → refresh shows it | ☐ | ☐ | |
+| P0 | Staff app and website open from the laptop over Wi-Fi (`http://<laptop-LAN-IP>:5173`, `:5174`) | ☐ | ☐ | |
+| P0 | Preview URLs of staff app and website open over HTTPS | — | — | Deferred to deployment phase (D54) |
+| B1 | Install from Chrome "Install app" / Safari Share → Add to Home Screen; opens full screen with Lakshmi icon | ☐ | ☐ | Needs HTTPS on phones: deployment phase (D54); desktop `localhost` meanwhile |
+| B1 | Deploy a change → "New version available" appears → refresh shows it | ☐ | ☐ | Deployment phase (D54); desktop `localhost` meanwhile |
 | B2 | Login, logout; wrong password message; deactivated user cannot log in | ☐ | ☐ | |
 | B2 | iPhone Safari (not installed) shows the install help card | — | ☐ | |
 | B3 | Add a product with 3 photos from the phone camera; gallery swipes full screen | ☐ | ☐ | |
