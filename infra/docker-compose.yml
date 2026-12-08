@@ -31,10 +31,12 @@ services:
     volumes:
       - s3-data:/data
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status || exit 1"]
+      # Healthy only when the master, the filer and the S3 port all answer. The master comes up
+      # first and elects its leader later, so checking only the master is too early.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && wget -q -O /dev/null http://127.0.0.1:8888/ && wget -q -O /dev/null http://127.0.0.1:8333/ || exit 1"]
       interval: 3s
       timeout: 3s
-      retries: 40
+      retries: 60
       start_period: 10s
 
   s3-init:
@@ -45,10 +47,22 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        sleep 2
-        printf 's3.bucket.create -name lakshmi-catalog\ns3.bucket.create -name lakshmi-private\n' \
-          | weed shell -master=s3:9333 || true
-        printf 's3.bucket.list\n' | weed shell -master=s3:9333
+        # Create the buckets (creating an existing bucket is harmless) and retry until both
+        # show up in the list. `weed shell` does nothing useful until the filer has registered
+        # with the master, so a single attempt can silently miss. Fail if they never appear.
+        n=0
+        while [ "$$n" -lt 30 ]; do
+          out=$$(printf 's3.bucket.create -name lakshmi-catalog\ns3.bucket.create -name lakshmi-private\ns3.bucket.list\n' | weed shell -master=s3:9333 2>&1)
+          if echo "$$out" | grep -q 'lakshmi-catalog.*size:' && echo "$$out" | grep -q 'lakshmi-private.*size:'; then
+            echo "buckets ready: lakshmi-catalog lakshmi-private"
+            exit 0
+          fi
+          n=$$((n + 1))
+          sleep 2
+        done
+        echo "buckets were not created after 30 attempts; last output:"
+        echo "$$out"
+        exit 1
     restart: "no"
 
   api:
