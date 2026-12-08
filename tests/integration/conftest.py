@@ -7,7 +7,12 @@ import pytest
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
-from app.config import get_settings
+# Local SeaweedFS accepts any key pair. Set before app.config reads the environment
+# (settings are cached).
+os.environ.setdefault("S3_ACCESS_KEY_ID", "local")
+os.environ.setdefault("S3_SECRET_ACCESS_KEY", "local")
+
+from app.config import get_settings  # noqa: E402
 
 
 @pytest.fixture(scope="session")
