@@ -1,6 +1,6 @@
 # ADR 0008: SeaweedFS instead of MinIO for local S3 storage
 
-- Status: Proposed (decision D53; built as the safe default)
+- Status: Accepted (D53, devvvv, 2026-12-08)
 - Date: 2026-12-08
 - Amends: ADR 0005 ("S3, MinIO locally")
 
@@ -34,5 +34,5 @@ production provider stays open under D33.
 - Locally SeaweedFS runs without identities and accepts any key pair (`local`/`local`). Staging
   and production use real keys from the host environment, never from git.
 - Public-read on the catalog bucket and image resizing are checked in A3 against SeaweedFS.
-- Docs that said "MinIO" now say "SeaweedFS". If D53 picks another server, only the Compose file
-  and these docs change.
+- Docs that said "MinIO" now say "SeaweedFS". If another server is ever needed, only the Compose
+  file and these docs change.

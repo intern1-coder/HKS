@@ -12,4 +12,4 @@ A stack change needs a new ADR before code. Business decisions live in `../00-de
 | [0005](0005-team-stack.md) | Team stack: React + Vite, FastAPI, PostgreSQL, S3, Procrastinate, Docker Compose | Accepted |
 | [0006](0006-hosting-vercel-and-backend-host.md) | Front ends on Vercel, backend on a separate container host | Proposed (backend host D33) |
 | [0007](0007-pdf-weasyprint.md) | PDFs rendered on the server from HTML/CSS with WeasyPrint | Accepted |
-| [0008](0008-seaweedfs-local-storage.md) | SeaweedFS instead of MinIO for local S3 storage | Proposed (D53) |
+| [0008](0008-seaweedfs-local-storage.md) | SeaweedFS instead of MinIO for local S3 storage | Accepted (D53) |

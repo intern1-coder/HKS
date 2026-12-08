@@ -43,6 +43,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D51 | Accountants can also see and export the reports; sales and office cannot. | devvvv, 2026-12-07 |
 | D52 | Quotation note wording: "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days." Replaces the sample's "at delivery" (no delivery step, D48); a final-PDF fix like D42 and D43. | devvvv, 2026-12-07 |
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
+| D53 | **SeaweedFS** is the S3-compatible server in local Docker Compose and CI (ADR 0008). MinIO stopped publishing Docker images (October 2025) and its repository was archived (April 2026). App code stays plain S3 through boto3, so the hosted storage provider (deployment phase, D33) is unaffected. | devvvv, 2026-12-08 |
 
 ## Open (owner to answer; default is what we build)
 
@@ -64,7 +65,6 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives. Until then the seed uses the **SAMPLE** catalog `backend/scripts/data/sample_catalog.json` (placeholder data from what Indian SS traders commonly stock, P0) | BUSINESS_RULES §2, PRODUCT_CATALOG |
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
-| D53 | Local S3 server: MinIO stopped publishing Docker images (October 2025) and its repository was archived (April 2026), so `docker pull minio/minio` fails. Which S3-compatible server runs in local Docker Compose and CI? | SeaweedFS S3 server (ADR 0008, recommended); app code stays plain S3 through boto3, so the production provider (D33) is unaffected | infra, P0, A3 |
 
 ## Waiting for input files
 
