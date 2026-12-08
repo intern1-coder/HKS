@@ -21,7 +21,7 @@ security fixes should not be the base of a new project, even locally.
 ## Decision
 Use SeaweedFS for the local Docker Compose stack and CI. The application talks plain S3 through
 boto3 with `S3_ENDPOINT_URL`, so nothing in `backend/app` depends on the server, and the
-production provider stays open under D33.
+hosted provider is chosen in the deployment phase (D33).
 
 ## Consequences
 - `infra/docker-compose.yml` runs `s3` (SeaweedFS, S3 API on :8333, master UI on :9333) and a

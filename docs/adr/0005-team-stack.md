@@ -21,7 +21,7 @@ needed here.)
 | PDFs | WeasyPrint on the server from HTML/CSS templates (decided later in ADR 0007) |
 | Backend | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings |
 | Database | PostgreSQL 16, SQLAlchemy 2.x (async, asyncpg), Alembic migrations |
-| Files | S3-compatible object storage via boto3; SeaweedFS locally (ADR 0008); production provider open (D33) |
+| Files | S3-compatible object storage via boto3; SeaweedFS locally (ADR 0008); hosted provider chosen in the deployment phase (D33) |
 | Background jobs | Procrastinate (queue stored in PostgreSQL): 15-day purge, weekly export, push notifications |
 | Auth | Email + password (Argon2), server-side sessions in an HTTP-only cookie, CSRF token |
 | Push | Web Push via `pywebpush` from a Procrastinate task |
@@ -63,7 +63,8 @@ Until the user decides, plan for option 1.
 
 ## Consequences
 - Production runs Docker containers (API, worker) next to PostgreSQL and S3; static front ends
-  are served from Vercel (D28, ADR 0006).
-- Branch preview URLs exist for the front ends; they talk to a shared staging API (or the mock API).
+  are served from a static host, Vercel as the example (D28, ADR 0006; deployment phase, D54).
+- In the deployment phase, branch preview URLs exist for the front ends; they talk to a shared
+  staging API (or the mock API). During development everything runs locally (D54).
 - Two copies of the preview maths (Python authoritative, TypeScript preview) need the shared
   golden tests; the server value always wins.

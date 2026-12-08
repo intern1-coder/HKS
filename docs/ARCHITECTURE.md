@@ -144,7 +144,7 @@ Android flushes the outbox with Background Sync; iPhone flushes on next open.
 | Tests | pytest, Vitest + Testing Library, Playwright |
 | Quality | Ruff, mypy, ESLint, Prettier, GitHub Actions CI |
 | Errors | Sentry (backend and front ends) |
-| Hosting | Front ends on Vercel with branch previews (D28); `/api/*` rewritten to the backend. Backend (API, worker, PostgreSQL) on a separate host, D33 (ADR 0006) |
+| Hosting | **Deferred to deployment phase** (D54): development and testing run locally only. Plan (hosts are examples): two front ends as two Vercel projects in the client's account (D28), `/api/*` rewritten to the backend; backend (API, worker, PostgreSQL) on a separate host (D33, ADR 0006) |
 
 ## 6. Repository layout
 
