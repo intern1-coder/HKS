@@ -8,8 +8,8 @@ This file is how the next developer or Claude session knows where things stand.
 
 | Step | Milestone | State | Next |
 |---|---|---|---|
-| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16, D33 open; bill format D31 received | Answer D36–D41 |
-| 1 | P0 Foundations | Built on `p0/setup`: 13 of 15 cases Pass (CI green, run 48067000760), P0-09 Vercel previews for the developer, P0-12 blocked on D33 | Developer: decide D53, set up Vercel projects, test previews, merge |
+| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16 open; hosting (D22, D23, D28, D33) deferred to the deployment phase (D54); bill format D31 received | Answer D36–D41 |
+| 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
 
 ## Branch chain
 
@@ -30,6 +30,60 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 8 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 9 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 10 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-08 — P0 independent check, local-only development (branch `p0/setup`)
+
+Owner: devvvv. Checked independently from a fresh checkout of `p0/setup` at 308f259.
+Decisions: D53 and ADR 0008 accepted (SeaweedFS); D54 new: development and testing are local
+only, hosting is deferred to a deployment phase, and host names (Vercel, Render, Supabase) are
+examples. D22, D23, D28 and D33 moved to "Deferred to deployment phase" in `docs/00-decisions.md`;
+ADR 0006 status "Deferred to deployment phase".
+
+### Commands and results (fresh run, Linux, Docker 29)
+| Command | Result |
+|---|---|
+| `DB_HOST_PORT=55432 docker compose -f infra/docker-compose.yml up -d --wait` (empty volumes) | db, s3, api healthy in 32 s; `s3-init` exited 0, `buckets ready: lakshmi-catalog lakshmi-private` |
+| `curl localhost:8000/api/health` | 200 `{"ok":true}` |
+| `uv sync --locked`; `uv run ruff check . ../tests`; `uv run ruff format --check . ../tests`; `uv run mypy app scripts` | all passed; mypy no issues in 10 files |
+| `uv run alembic upgrade head && uv run python scripts/seed.py` | OK; database connected |
+| `uv run pytest ../tests/unit ../tests/integration` (DB on 55432, S3 keys `local`) | 14 passed |
+| `uv run pytest ../tests/integration -m s3 -v` | 2 passed (buckets exist; upload, download, delete round trip on SeaweedFS) |
+| `uv run python scripts/export_openapi.py --check` | up to date |
+| `npm ci && npm run lint && npm run typecheck && npm test` | all exit 0; Vitest 3 passed; `npm ci` still reports the 4 moderate `minimatch` advisories noted below |
+| `npm run build` | staff: `manifest.webmanifest` ("Lakshmi Staff", standalone, 192/512/maskable icons), `sw.js`, `workbox-*.js`, `<link rel="manifest">`; web: no manifest, no service worker |
+| `npm run test:e2e` | 2 passed (staff on Pixel 7, web on desktop Chrome) |
+| `git grep` for key, secret, token and password values, AWS/GitHub/OpenAI key shapes, `.env` files | none; `.env.example` names only |
+| `git grep -i minio` | only history notes, ADR 0008, D02/D53 and one Compose comment explaining the switch |
+| commit authors and messages on the branch | plain messages, no attribution trailers |
+
+Notes from this run (machine-specific, no repo change needed): the cloud machine re-signs HTTPS,
+so the API image was built with its CA added in a throw-away copy of `Dockerfile.api`; its
+preinstalled Chromium was older than Playwright 1.65, so e2e ran with `PLAYWRIGHT_CHROMIUM_PATH`
+(already supported by `frontend/playwright.config.ts`). On a normal machine `--build` and
+`npx playwright install chromium` work as written.
+
+Found, not changed: three of the PDF templates in `docs/pdf/` carry the drawing tool's name in
+their embedded metadata (they came from the developer). Re-export them without metadata if that
+matters.
+
+### Change
+- D53, ADR 0008: Accepted. D54 added. D22, D23, D28, D33: deferred section. ADR 0006: deferred,
+  hosts are examples, two front ends become two Vercel projects in the client's account later.
+- `plans/DEPLOYMENT.md`: new "Development phase (now): local only" section; staging, production,
+  previews, release and backups labelled deployment phase (kept, not deleted).
+- Rules, `CLAUDE.md`, `plans/IMPLEMENTATION.md`, `plans/TESTING.md`, runbook, watcher, UAT
+  checklist, PR template: the developer check is a local run (desktop and phones over Wi-Fi);
+  HTTPS-only phone checks wait for the deployment phase.
+- Cases: P0-09 and P0-12 "Deferred to deployment phase" (new result value in `tests/README.md`);
+  A4-35 timed locally; `traceability.csv` NFR-05 updated.
+
+### Cases
+13 Pass (P0-01 to P0-08, P0-10, P0-11, P0-13, P0-14, P0-15), 0 Fail, 2 Deferred to deployment
+phase (P0-09, P0-12). Nothing blocked.
+
+### Next step
+- Developer: run `p0/setup` locally (and the staff app on a phone over Wi-Fi), then merge.
+- Next milestone after merge: A0 (mock API), branch `p1/mock-api` from `p0/setup`.
 
 ## 2026-12-08 — P0 Foundations (branch `p0/setup`)
 
@@ -76,7 +130,8 @@ from `main`); that branch is left untouched.
 
 ### Cases
 13 Pass (P0-01 to P0-08, P0-10, P0-11, P0-13, P0-14, P0-15), 0 Fail,
-1 Blocked (P0-12, D33), 1 Not run (P0-09 Vercel previews, developer). P0-08: CI run 48067000760 on
+1 Blocked (P0-12, D33), 1 Not run (P0-09 Vercel previews, developer); both later deferred to the
+deployment phase (D54). P0-08: CI run 48067000760 on
 `p0/setup` (commit 058c6af), all three jobs success. Earlier runs on this branch failed (invalid YAML, S3 tests in the backend job, `up --wait` with a slow `s3-init`) and were fixed.
 
 ### Lessons learned
@@ -92,8 +147,9 @@ L-005 (tsc TS6310), L-006 (scripts import path), L-007 (SeaweedFS readiness and 
 - Compose: `DB_HOST_PORT` (default 5432) so the database can use another host port.
 
 ### Blockers / next step
-- Developer: D53 (SeaweedFS recommended), create Vercel projects for `frontend/staff` and
-  `frontend/web` (P0-09), D33 for P0-12, item list (D38) to replace the sample catalog.
+- Superseded by the independent check above: D53 accepted; Vercel projects (P0-09) and D33
+  (P0-12) deferred to the deployment phase (D54). Still open: item list (D38) to replace the
+  sample catalog.
 - Not recorded here (outside P0's lane): the 2026-12-08 answer that edited quotations show
   "(Edited)" instead of "Rev N" (D41) needs a docs branch.
 - `npm install` of `vite-plugin-pwa` reports 4 moderate advisories in `minimatch` (a build-time
