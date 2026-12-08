@@ -84,7 +84,7 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-33 | FR-32 | int | GET `/quotations/{id}/pdf` for a draft; as accountant for a confirmed one | draft: 409 `pdf_not_available`; accountant: 200 | Not run | |
 | A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; unit `kg`; no count of lengths (D37) | Not run | |
 | A4-39 | FR-41 | int | Text of a rendered quotation PDF | note reads "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days."; the word "delivery" does not appear (D52) | Not run | |
-| A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s on the staging server | Not run | |
+| A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s in the API image on the local stack (repeat on the staging server in the deployment phase, D54) | Not run | |
 
 ## A5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |

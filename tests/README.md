@@ -36,7 +36,7 @@ Every case in `cases/` is one table row:
 | Type | `unit`, `int` (integration), `e2e`, `manual` |
 | Steps | what to do, with exact inputs |
 | Expected | exact result (paise, grams, status, HTTP code, error `code`) |
-| Result | `Not run` · `Pass` · `Fail` · `Blocked (Dxx)` |
+| Result | `Not run` · `Pass` · `Fail` · `Blocked (Dxx)` · `Deferred to deployment phase` (needs a hosted URL; does not block a milestone during development, D54) |
 | Evidence | test file + name, command summary, screenshot path, or preview URL + device + date |
 
 Automated cases name the test that implements them (`tests/integration/quotations.test.ts >
