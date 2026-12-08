@@ -83,5 +83,8 @@ jobs:
         run: curl -fsS http://localhost:8000/api/health
       - name: Buckets exist
         run: docker compose -f infra/docker-compose.yml logs s3-init | grep -q lakshmi-catalog
+      - name: Container logs
+        if: failure()
+        run: docker compose -f infra/docker-compose.yml logs --no-color --tail=100
       - if: always()
         run: docker compose -f infra/docker-compose.yml down -v
