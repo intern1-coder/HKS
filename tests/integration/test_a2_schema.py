@@ -193,8 +193,8 @@ async def test_a2_27_seed_refuses_staging_and_production(
     ("email", "password", "needle"),
     [
         ("owner@example.test", STRONG, "synthetic"),
-        ("ram@kumar-steel.in", "lakshmi12345", "common or default"),
-        ("ram@kumar-steel.in", "short", "at least 12"),
+        ("ram@trader.invalid", "lakshmi12345", "common or default"),
+        ("ram@trader.invalid", "short", "at least 12"),
         ("", "", "Refusing"),
     ],
 )
@@ -218,20 +218,20 @@ async def test_a2_27_create_owner_with_a_strong_password(api: Api, test_database
     env = {
         "APP_ENV": "test",
         "DATABASE_URL": test_database_url,
-        "SEED_OWNER_EMAIL": "Ram.Kumar@kumar-steel.in",
+        "SEED_OWNER_EMAIL": "Ram.Kumar@trader.invalid",
         "SEED_OWNER_PASSWORD": "Teakwood-Lantern-Quartz-882",
     }
     out = _run("create_owner.py", env)
     assert out.returncode == 0, out.stderr
     assert "Teakwood" not in out.stdout + out.stderr
     rows = await api.sql("select email, role from users")
-    assert rows == [("ram.kumar@kumar-steel.in", "owner")]
+    assert rows == [("ram.kumar@trader.invalid", "owner")]
     again = _run("create_owner.py", env)
     assert again.returncode == 0
     assert "nothing changed" in again.stdout
     assert len(await api.sql("select 1 from users")) == 1
     async with api.client() as c:
-        resp = await api.login(c, "ram.kumar@kumar-steel.in", "Teakwood-Lantern-Quartz-882")
+        resp = await api.login(c, "ram.kumar@trader.invalid", "Teakwood-Lantern-Quartz-882")
         assert resp.status_code == 200
         assert resp.json()["user"]["role"] == "owner"
         # A2-36: a password typed on a command line must be changed at once
