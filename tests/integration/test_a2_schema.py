@@ -140,6 +140,7 @@ PROD = {
     "SESSION_SECRET": "k3Jd9sLq0Vx7mWz2Pn8RtYb5HcAe1UfG",
     "S3_ACCESS_KEY_ID": "key-id-for-tests",
     "S3_SECRET_ACCESS_KEY": "secret-for-tests",
+    "S3_PUBLIC_BASE_URL": "https://img.example.invalid/lakshmi-catalog",
 }
 
 
