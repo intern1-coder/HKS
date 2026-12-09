@@ -33,4 +33,4 @@
 ## Evidence
 - Run the relevant checks before pushing the branch for review. Record the exact commands and any failures in `PROGRESS.md`.
 - Update `traceability.csv` with real evidence only. Do not mark anything done without it.
-- Testing gates are in `.claude/rules/testing.md`; errors and fixes go in `docs/LESSONS_LEARNED.md` (`.claude/rules/lessons-learned.md`).
+- Testing gates are in `.claude/rules/testing.md`; errors and fixes go in `LEARNED_LESSONS.md` (`.claude/rules/lessons-learned.md`).

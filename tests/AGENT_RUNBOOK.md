@@ -17,7 +17,7 @@ skip steps, and do not mark anything Pass that you did not run in this session.
   commit them before code.
 
 ## 3. When something fails
-Before debugging, search `docs/LESSONS_LEARNED.md` for the error text or a tag and try the known
+Before debugging, search `LEARNED_LESSONS.md` for the error text or a tag and try the known
 fix first. After fixing a new error, add an entry (`.claude/rules/lessons-learned.md`).
 
 ## 4. Run the automated checks
@@ -76,7 +76,7 @@ Do not start the next milestone yourself unless the developer asks after seeing 
 Push the milestone's feature branch (never `main`, never force-push) and do not open a pull
 request. Confirm CI is green on the branch's latest commit, the diff stays in the milestone's lane
 and scope, every case for the milestone has a result and evidence, and `PROGRESS.md`,
-`traceability.csv` and `docs/LESSONS_LEARNED.md` are updated. Then send the developer this
+`traceability.csv` and `LEARNED_LESSONS.md` are updated. Then send the developer this
 handoff (plain text, no AI attribution):
 
 ```

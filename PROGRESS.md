@@ -104,7 +104,7 @@ L-008 added (asyncpg `cache lookup failed for type` after a test migrates down a
   `-m "s3 or live"` 4 passed on the rebuilt Docker stack; ruff, format check, mypy, `export_openapi.py --check`,
   `npm run lint`, `typecheck`, `check:api`, `npm test` (7 passed) all pass. api-smoke on the real API: login shows the flag,
   `/users` 403 `password_change_required`, wrong current 400, weak new 400, change 204, `/users` 200, old password 401, new 200.
-- Lessons: L-009 (docs/LESSONS_LEARNED.md); `LEARNED_LESSONS.md` created (LL-001 VERIFIED; LL-002 and LL-003 OPEN, meaning unconfirmed).
+- Lessons: L-009 (LEARNED_LESSONS.md); `LEARNED_LESSONS.md` created (LL-001 VERIFIED; LL-002 and LL-003 OPEN, meaning unconfirmed).
 - Deployment check recorded (also in `docs/SECURITY.md`): the sign-in email hint (only an existing account answers 423) is accepted for
   now; before go-live the owner confirms it and a per-IP rate limit is set at the proxy for `/api/auth/login` and `/api/auth/change-password`.
 

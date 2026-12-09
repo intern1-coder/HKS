@@ -23,5 +23,5 @@ npm run typecheck    # tsc for shared, staff and web
 ## Rules
 - Fix the cause; do not silence a rule or add a blanket ignore to get green.
 - Keep formatting changes out of feature commits when they touch unrelated files.
-- A lint or type error that keeps coming back across sessions belongs in `docs/LESSONS_LEARNED.md`
+- A lint or type error that keeps coming back across sessions belongs in `LEARNED_LESSONS.md`
   (search it first, add an entry after a new fix).

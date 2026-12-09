@@ -22,7 +22,7 @@
 - [ ] Alembic migration has a working downgrade and forward/rollback notes (if any)
 - [ ] `docs/API.md` + regenerated `docs/openapi.json` updated together (if API changed)
 - [ ] Screenshots at 390 px (screens) and Figma frame link
-- [ ] Errors fixed in this milestone recorded in `docs/LESSONS_LEARNED.md` (IDs: )
+- [ ] Errors fixed in this milestone recorded in `LEARNED_LESSONS.md` (IDs: )
 - [ ] Independent review recorded (A4, A5 only)
 
 ## Test before merge
