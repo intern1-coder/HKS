@@ -67,6 +67,7 @@ FORCED = {
     "weights_missing": (409, "item_ids"),
     "quotation_locked": (409, None),
     "bill_exists": (409, None),
+    "owner_protected": (409, "reason"),
     "not_checked": (409, None),
     "pdf_not_available": (409, None),
     "rate_limited": (429, None),

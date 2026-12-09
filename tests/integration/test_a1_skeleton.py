@@ -63,7 +63,9 @@ async def _snapshot(engine: AsyncEngine) -> dict[str, list[Any]]:
         "indexes": "select tablename, indexname, indexdef from pg_indexes "
         "where schemaname='public' order by 1, 2",
         "constraints": "select table_name, constraint_name, constraint_type "
-        "from information_schema.table_constraints where table_schema='public' order by 1, 2",
+        "from information_schema.table_constraints where table_schema='public' "
+        # PostgreSQL names NOT NULL checks after the table's OID, which changes on every create
+        "and constraint_name not like '%\\_not\\_null' order by 1, 2",
         "tables": "select table_name from information_schema.tables "
         "where table_schema='public' order by 1",
     }

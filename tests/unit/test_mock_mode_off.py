@@ -1,4 +1,5 @@
-"""A0-10: without MOCK_API only /api/health is served; the schema export still has everything."""
+"""A0-10: without MOCK_API only the built endpoints are served (health; from A2 sign-in, /me and
+users); the schema export still has everything."""
 
 import importlib.util
 import json
@@ -12,18 +13,25 @@ from app.main import create_app
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_a0_10_with_mock_off_only_health_is_served() -> None:
+def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
     app = create_app(mock=False)
     client = TestClient(app)
     health = client.get("/api/health")
     assert health.status_code == 200
     body = health.json()
     assert body["ok"] is True and "time" in body
-    for url in ("/api/categories", "/api/products", "/api/public/catalog", "/api/me"):
+    for url in ("/api/categories", "/api/products", "/api/public/catalog", "/api/dashboard"):
         resp = client.get(url)
         assert resp.status_code == 404, url
         assert resp.json()["error"]["code"] == "not_found"
-    assert set(app.openapi()["paths"]) == {"/api/health"}
+    assert set(app.openapi()["paths"]) == {
+        "/api/health",
+        "/api/auth/login",
+        "/api/auth/logout",
+        "/api/me",
+        "/api/users",
+        "/api/users/{user_id}",
+    }
 
 
 def test_a0_10_the_schema_export_is_built_with_the_stubs_on() -> None:
