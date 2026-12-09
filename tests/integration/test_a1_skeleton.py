@@ -120,7 +120,14 @@ def test_a1_04_refuses_a_database_that_is_not_a_test_database() -> None:
     bad = url.set(database="lakshmi").render_as_string(hide_password=False)
     env = {**os.environ, "TEST_DATABASE_URL": bad}
     result = subprocess.run(  # noqa: S603
-        [sys.executable, "-m", "pytest", "../tests/integration/test_smoke.py", "-p", "no:cacheprovider"],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "../tests/integration/test_smoke.py",
+            "-p",
+            "no:cacheprovider",
+        ],
         cwd=BACKEND,
         env=env,
         capture_output=True,

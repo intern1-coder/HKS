@@ -4,6 +4,15 @@ from functools import lru_cache
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
+
+ASYNC_SCHEME = "postgresql+asyncpg://"
+LOCAL_DB_DEFAULT = "lakshmi"  # the Docker Compose default; never acceptable outside local/test
+
+
+class ConfigError(RuntimeError):
+    """The environment holds a setting the app must not start with. Names settings, never values."""
 
 
 class Settings(BaseSettings):
@@ -29,7 +38,41 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
+    def problems(self) -> list[str]:
+        """Every setting the app refuses to start with, by name (no values, they may be secrets)."""
+        found: list[str] = []
+        for name in ("database_url", "test_database_url"):
+            if not getattr(self, name).startswith(ASYNC_SCHEME):
+                found.append(f"{name.upper()} must start with {ASYNC_SCHEME}")
+        if self.app_env in ("staging", "production"):
+            if self.mock_api:
+                found.append("MOCK_API must be false (mock data is for local development)")
+            if not self.cookie_secure:
+                found.append("COOKIE_SECURE must be true (the site is served over HTTPS)")
+            if not self.s3_access_key_id:
+                found.append("S3_ACCESS_KEY_ID must be set")
+            if not self.s3_secret_access_key:
+                found.append("S3_SECRET_ACCESS_KEY must be set")
+            if _url_password(self.database_url) in ("", LOCAL_DB_DEFAULT):
+                found.append("DATABASE_URL must not use the empty or local default password")
+        return found
+
+    def validate_runtime(self) -> None:
+        found = self.problems()
+        if found:
+            raise ConfigError(f"Invalid configuration ({self.app_env}): " + "; ".join(found))
+
+
+def _url_password(url: str) -> str:
+    """The password part of a database URL, or "" when there is none or the URL is malformed."""
+    try:
+        return make_url(url).password or ""
+    except ArgumentError:
+        return ""
+
 
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    settings = Settings()
+    settings.validate_runtime()
+    return settings
