@@ -69,6 +69,12 @@ def forced_error(code: str) -> ApiError | None:
             "There must always be one active owner",
             {"reason": "last_owner"},
         ),
+        "in_use": ApiError(
+            409,
+            "in_use",
+            "This category still has products or sub-categories",
+            {"products": 1, "children": 0},
+        ),
         "password_change_required": ApiError(
             403, "password_change_required", "Change your temporary password first"
         ),
@@ -96,6 +102,7 @@ ALL_CODES: tuple[ErrorCode, ...] = (
     "quotation_locked",
     "bill_exists",
     "owner_protected",
+    "in_use",
     "password_change_required",
     "not_checked",
     "pdf_not_available",

@@ -20,7 +20,7 @@ def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
     assert health.status_code == 200
     body = health.json()
     assert body["ok"] is True and "time" in body
-    for url in ("/api/categories", "/api/products", "/api/public/catalog", "/api/dashboard"):
+    for url in ("/api/dashboard", "/api/quotations", "/api/bills", "/api/enquiries"):
         resp = client.get(url)
         assert resp.status_code == 404, url
         assert resp.json()["error"]["code"] == "not_found"
@@ -32,6 +32,14 @@ def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
         "/api/me",
         "/api/users",
         "/api/users/{user_id}",
+        "/api/categories",
+        "/api/categories/{category_id}",
+        "/api/products",
+        "/api/products/{product_id}",
+        "/api/products/{product_id}/images",
+        "/api/images/{image_id}",
+        "/api/public/catalog",
+        "/api/public/products/{slug}",
     }
 
 

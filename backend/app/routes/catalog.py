@@ -90,6 +90,7 @@ async def update_category(category_id: UUID, body: CategoryPatch) -> Category:
     "/categories/{category_id}",
     perm="catalog.edit",
     status_code=204,
+    errors=(409,),
     operation_id="delete_category",
 )
 async def delete_category(category_id: UUID) -> Response:
@@ -102,7 +103,13 @@ async def delete_category(category_id: UUID) -> Response:
 )
 async def list_products(
     category: Annotated[UUID | None, Query(description="Category id")] = None,
-    q: Annotated[str | None, Query(description="Search in name and grade")] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Search in name, grade, finish, variant label and sizes",
+        ),
+    ] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> ProductPage:

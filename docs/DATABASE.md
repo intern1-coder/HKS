@@ -43,10 +43,10 @@ last_seen_at, user_agent`. Deleting a session signs that device out.
 (`pcs`,`sheet`,`length`,`kg`,`sqft`,`rft`,`job`), `pricing_basis` (`per_unit`,`per_kg`),
 `default_rate_paise null, specs jsonb, is_published, is_active`.
 
-**product_variants**: `id, product_id, label, size_mm, thickness_mm, length_option`
+**product_variants**: `id, product_id, label, size_mm numeric(7,2), thickness_mm numeric(7,2), length_option`
 (`12ft`,`20ft`,null), `sheet_width_mm, sheet_length_mm, default_rate_paise, approx_grams_per_unit, sort_order`.
 
-**product_images**: `id, product_id, storage_path, alt_text, sort_order`.
+**product_images**: `id, product_id, storage_path, alt_text, sort_order` (`storage_path` is the key in the catalog bucket; the bytes are never in the database). A category or product with children cannot be deleted (RESTRICT); variants and images go with their product (CASCADE).
 
 **customers**: `id, name, phone unique, town, address, notes` (no GSTIN, D11).
 

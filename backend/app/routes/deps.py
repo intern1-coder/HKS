@@ -143,7 +143,7 @@ _ERROR_TEXT = {
     403: "csrf_failed, forbidden_role or password_change_required",
     404: "not_found",
     409: "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, "
-    "owner_protected, not_checked or pdf_not_available",
+    "owner_protected, in_use, not_checked or pdf_not_available",
     423: "account_locked",
     429: "rate_limited",
 }

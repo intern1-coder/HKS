@@ -1,7 +1,7 @@
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 from app.schemas.common import (
     LengthOption,
@@ -13,6 +13,9 @@ from app.schemas.common import (
     Schema,
     SellingUnit,
 )
+
+# Whitespace is stripped before the length check: a blank name is a 400 naming the field.
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Category(Out):
@@ -27,7 +30,7 @@ class Category(Out):
 
 
 class CategoryIn(Schema):
-    name: str = Field(min_length=1)
+    name: Name
     slug: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     description: str = ""
     parent_id: UUID | None = None
@@ -36,7 +39,7 @@ class CategoryIn(Schema):
 
 
 class CategoryPatch(Schema):
-    name: str | None = Field(default=None, min_length=1)
+    name: Name | None = None
     description: str | None = None
     sort_order: int | None = None
     is_published: bool | None = None
@@ -56,7 +59,7 @@ class Variant(Out):
 
 
 class VariantIn(Schema):
-    label: str = Field(min_length=1)
+    label: Name
     size_mm: Millimetres | None = None
     thickness_mm: Millimetres | None = None
     length_option: LengthOption | None = None
@@ -99,7 +102,7 @@ class Product(ProductSummary):
 
 class ProductIn(Schema):
     category_id: UUID
-    name: str = Field(min_length=1)
+    name: Name
     slug: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     description: str = ""
     grade: str | None = None
@@ -113,7 +116,7 @@ class ProductIn(Schema):
 
 
 class ProductPatch(Schema):
-    name: str | None = Field(default=None, min_length=1)
+    name: Name | None = None
     description: str | None = None
     grade: str | None = None
     finish: str | None = None

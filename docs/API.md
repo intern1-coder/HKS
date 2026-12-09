@@ -37,6 +37,7 @@ same branch as the regenerated `docs/openapi.json`.**
 | 403 | `forbidden_role` | role lacks the route's permission; `details.permission` |
 | 404 | `not_found` | |
 | 409 | `version_conflict` | stale `version` on save; `details.server` holds the current quotation |
+| 409 | `in_use` | delete a category that still has products or sub-categories; `details.products` and `details.children` are the counts |
 | 409 | `invalid_transition` | status change not allowed (`BUSINESS_RULES.md` §3); `details.from`, `details.to` |
 | 409 | `weights_missing` | issuing a bill with unweighed per-kg lines; `details.item_ids` |
 | 409 | `quotation_locked` | edit/cancel a quotation that has a bill draft or issued bill |
@@ -54,8 +55,9 @@ is stale). The front ends use the typed client in `frontend/shared/src/api` (`np
 `npm run check:api`). Creates answer 201, deletes and logout 204, files are `attachment` downloads.
 Every route carries its permission as `x-permission` in the schema. Pages are `{ items, page, page_size, total }`.
 
-Open for A3 (D55): `docs/DATABASE.md` stores millimetre sizes as integers, but the sample catalog has 1.2 mm
-sheets and 19.05 mm pipes, so the contract sends them as decimal strings until A3 settles the column type.
+Millimetre sizes (D55): the sample catalog has 1.2 mm sheets and 19.05 mm pipes, so `size_mm` and `thickness_mm` travel as
+decimal strings with at most 2 decimals and are stored as `numeric(7,2)` (A3). They come back without trailing zeros
+(`"1.2"`, `"19.05"`, `"50"`). Sheet width and length are whole millimetres.
 
 ## Mock mode (A0)
 
@@ -84,10 +86,10 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | POST `/auth/change-password` | any staff | body `{ current_password, new_password }`; same password rules as a new account (12+ characters, no default or common words, not built from the email name, 256 at most); 204; ends the user's other sessions and clears `must_change_password`; a wrong current password is 400 `validation_failed` naming `current_password` and counts towards the lockout (423 when locked) |
 | GET `/me` | any staff | profile, permission list and `must_change_password` (also in the login response) |
 | GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, approved (to bill), bill drafts, new enquiries, expiring soon |
-| GET `/categories` · POST · PATCH `/{id}` · DELETE `/{id}` | view: any staff; write: `catalog.edit` | categories |
-| GET `/products?category&q&page` · GET `/{id}` | any staff | search and detail (with variants, images, rates) |
-| POST `/products` · PATCH `/{id}` · DELETE `/{id}` | `catalog.edit` | product CRUD |
-| POST `/products/{id}/images` (multipart) · DELETE `/images/{id}` | `catalog.edit` | upload (resized to max 1600 px, stored in S3), delete image |
+| GET `/categories` · POST · PATCH `/{id}` · DELETE `/{id}` | view: any staff; write: `catalog.edit` | categories, published or not, in display order; a duplicate slug or an unknown parent is 400 `validation_failed`; DELETE refuses a category with products or sub-categories (409 `in_use`) |
+| GET `/products?category&q&page&page_size` · GET `/{id}` | any staff | search (`q` matches name, grade, finish, variant label and sizes; `%` and `_` are literal) and detail (with variants, images, rates); the list includes unpublished and inactive products, check `is_published` and `is_active` |
+| POST `/products` · PATCH `/{id}` · DELETE `/{id}` | `catalog.edit` | product CRUD. A variant must fit its product: `length` needs `length_option`, `sheet` needs width, length and thickness, a per-kg item sold by count or length needs `approx_grams_per_unit`; labels are unique within a product (400 `validation_failed`, field `variants.<n>.<name>`). Variants are set when the product is created; PATCH changes the product fields only. DELETE removes the variants and the stored images too |
+| POST `/products/{id}/images` (multipart, field `file`) · DELETE `/images/{id}` | `catalog.edit` | upload: JPEG, PNG or WebP up to 10 MB and 50 megapixels, anything else is 400 `validation_failed` naming `file`; stored as a JPEG of at most 1600 px without EXIF in the catalog bucket (`products/<product_id>/<image_id>.jpg`); `url` is public read; delete removes the row and the file |
 | GET `/customers?phone&q` · GET `/{id}` | `quotations.view` | lookup by phone, history |
 | GET `/quotations?status&from&to&salesperson&town&q&page` | `quotations.view` | list (FR-80/81) |
 | GET `/quotations/{id}` · GET `/{id}/events` | `quotations.view` | detail, activity log |

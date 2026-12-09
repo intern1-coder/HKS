@@ -51,7 +51,15 @@ async def sessions(
 
 @pytest.fixture
 async def api(sessions: async_sessionmaker[AsyncSession]) -> AsyncIterator[Api]:
-    for table in ("sessions", "quotation_events", "users"):
+    for table in (
+        "product_images",
+        "product_variants",
+        "products",
+        "categories",
+        "sessions",
+        "quotation_events",
+        "users",
+    ):
         async with sessions() as s:
             await s.execute(text(f"delete from {table}"))  # noqa: S608 (fixed names)
             await s.commit()

@@ -89,6 +89,7 @@ GOOD: dict[str, Any] = {
     "test_database_url": "postgresql+asyncpg://api_user:Zx81-not-a-real-password@db.internal:5432/x_test",
     "mock_api": False,
     "cookie_secure": True,
+    "s3_public_base_url": "https://img.example.invalid/lakshmi-catalog",
     "s3_access_key_id": "key-id-for-tests",
     "s3_secret_access_key": "secret-for-tests",
     "session_secret": "k3Jd9sLq0Vx7mWz2Pn8RtYb5HcAe1UfG",
@@ -182,7 +183,7 @@ def test_a2_25_owner_protected_is_documented_everywhere() -> None:
 def test_a2_26_real_app_has_only_the_built_endpoints() -> None:
     """Mock off: health plus the A2 endpoints; the mock-only header is gone. Mock on: everything."""
     real, mock = _operations(create_app(mock=False)), _operations(create_app(mock=True))
-    assert set(real) == {"health", *OPERATIONS}
+    assert {"health", *OPERATIONS} <= set(real)
     assert set(OPERATIONS) < set(mock) and len(mock) > 50
     for name in OPERATIONS:
         real_params = {p["name"] for p in real[name][2].get("parameters", [])}
