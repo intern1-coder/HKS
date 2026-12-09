@@ -16,7 +16,9 @@
     "lint": "eslint .",
     "typecheck": "tsc -p shared && tsc -p staff && tsc -p web",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "generate:api": "npm run generate:api -w shared",
+    "check:api": "npm run check:api -w shared"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
