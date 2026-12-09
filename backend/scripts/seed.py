@@ -50,7 +50,7 @@ def main() -> int:
 
     if not args.skip_db:
         print(f"Database OK: connected to {asyncio.run(check_database())}")
-    print("Nothing inserted yet: tables arrive in A1 (users) and A3 (catalog).")
+    print("Nothing inserted yet: tables arrive in A2 (users) and A3 (catalog).")
     return 0
 
 

@@ -13,9 +13,9 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 Work on **one milestone at a time**: build it, test it (`tests/AGENT_RUNBOOK.md`), record the
 evidence, then stop and report. Do not start the next milestone unless asked. Agents push only to
 the phase branch (the chain is in `PROGRESS.md`), never to `main`, never with a force push, and
-they never merge. A pull request is created only after the owner explicitly asks for one in that
-conversation; if the owner has not answered, wait and do nothing. A guard hook
-(`.claude/hooks/guard-git.cjs`) blocks pushes to `main`, force pushes and `gh pr create`. Nothing
+they merge only when the owner explicitly asks. A pull request is created only after the owner
+explicitly asks for one in that conversation; if the owner has not answered, wait and do nothing. A guard hook
+(`.claude/hooks/guard-git.cjs`) blocks pushes to `main` and force pushes; `gh pr create` and `gh pr merge` are allowed. Nothing
 is merged until the agent has checked the branch and the developer has tested it locally.
 Development and testing are local only; hosting and preview builds wait for the deployment phase
 (D54).

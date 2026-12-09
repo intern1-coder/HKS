@@ -6,12 +6,10 @@
 //      or a bare push whose upstream is main)
 //   2. force pushes (--force, -f, --force-with-lease, --force-if-includes, +refspec), pushing with
 //      --all or --mirror, and deleting a remote branch (--delete, -d, :branch)
-//   3. gh pr create, and a pull request created through `gh api .../pulls`
+//   (gh pr create and other GitHub tasks are allowed: the owner assigns them by request)
 // Everything else is allowed (exit 0). Rules: .claude/rules/git-workflow.md.
 //
-// A pull request is made only when the owner asks. The owner then runs it themselves with the `!`
-// prefix in the prompt (for example `! gh pr create --base p0/setup --head p0/claude-setup`);
-// commands typed that way are not tool calls, so this hook does not see them.
+// A pull request is made, and a pull request merged, only when the owner asks for it in the conversation.
 //
 // Known limits (a guard against slips, not a security boundary): git aliases, a `cd` into another
 // repository before a bare `git push`, and commands built from variables are not resolved.
@@ -141,13 +139,6 @@ function checkGh(args) {
   while (i < args.length && args[i].startsWith('-')) {
     i += /^(-R|--repo|--hostname)$/.test(args[i]) ? 2 : 1;
   }
-  if (args[i] === 'pr' && args[i + 1] === 'create') return 'gh pr create';
-  if (args[i] === 'api') {
-    const rest = args.slice(i + 1);
-    const pulls = rest.some((a) => /\/pulls\/?(\?.*)?$/.test(a));
-    const writes = rest.some((a, k) => /^(-f|-F|--field|--raw-field|--input)$/.test(a) || (/^(-X|--method)$/i.test(a) && /^post$/i.test(rest[k + 1] || '')));
-    if (pulls && writes) return 'creating a pull request through gh api';
-  }
   return null;
 }
 
@@ -193,8 +184,7 @@ function main() {
   process.stderr.write(
     `BLOCKED by .claude/hooks/guard-git.cjs: ${reason}.\n` +
       'Rules: push only to the phase branch (chain in PROGRESS.md), never to main, never force-push, ' +
-      'and open a pull request only when the owner asks for one.\n' +
-      'If the owner asked for a pull request, give them the command to run themselves with the ! prefix.\n',
+      'and open or merge a pull request only when the owner asks for it.\n',
   );
   process.exit(2);
 }

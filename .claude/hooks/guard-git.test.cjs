@@ -77,10 +77,6 @@ for (const c of [
   'echo hi; git push origin master',
   'bash -c "git push origin main"',
   'GIT_TRACE=1 git push origin main',
-  'gh pr create --title x --body y',
-  'gh -R owner/repo pr create',
-  'gh api repos/o/r/pulls -X POST -f title=x',
-  'gh api repos/o/r/pulls -f title=x',
 ]) expect('', c, 'block');
 expect('', 'git push', 'block', { branch: 'main' });
 expect('', 'git push origin', 'block', { branch: 'main' });
@@ -101,6 +97,10 @@ for (const c of [
   'git log --grep="push main"',
   'git commit -m "docs: explain why git push origin main is blocked"',
   'echo "gh pr create"',
+  'gh pr create --title x --body y',
+  'gh -R owner/repo pr create',
+  'gh api repos/o/r/pulls -X POST -f title=x',
+  'gh pr merge 6 --squash',
   'gh pr view 6',
   'gh pr list --state open',
   'gh pr checks 6',

@@ -11,7 +11,7 @@ services:
       POSTGRES_PASSWORD: lakshmi
       POSTGRES_DB: lakshmi
     ports:
-      - "${DB_HOST_PORT:-5432}:5432"   # set DB_HOST_PORT when another Postgres already uses 5432
+      - "127.0.0.1:${DB_HOST_PORT:-5432}:5432"   # set DB_HOST_PORT when another Postgres already uses 5432
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./postgres-init:/docker-entrypoint-initdb.d:ro
@@ -26,8 +26,8 @@ services:
     image: chrislusf/seaweedfs:4.03
     command: "server -ip.bind=0.0.0.0 -dir=/data -s3 -s3.port=8333 -master.volumeSizeLimitMB=256 -volume.max=0"
     ports:
-      - "8333:8333"   # S3 API
-      - "9333:9333"   # master UI
+      - "127.0.0.1:8333:8333"   # S3 API (storage ports bind to this machine only, NFR-05)
+      - "127.0.0.1:9333:9333"   # master UI
     volumes:
       - s3-data:/data
     healthcheck:

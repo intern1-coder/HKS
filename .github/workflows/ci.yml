@@ -43,6 +43,8 @@ jobs:
       - run: uv run ruff format --check . ../tests
       - run: uv run mypy app scripts
       - run: uv run alembic upgrade head
+      - run: uv run alembic downgrade base
+      - run: uv run alembic upgrade head
       - run: uv run python scripts/seed.py
       - run: uv run python scripts/export_openapi.py --check
       # The S3 and live tests (markers s3, live) need the Compose stack; the docker job runs them.
