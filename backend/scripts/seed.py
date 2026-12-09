@@ -1,7 +1,8 @@
 """Seed local and preview data (never production).
 
 P0: checks the database connection and validates the SAMPLE catalog file.
-A2 adds one user per role, A3 inserts the catalog, A4/A5 add quotations and a bill
+A2 adds one synthetic user per role (local and test only), A3 inserts the catalog,
+A4/A5 add quotations and a bill
 (docs/DATABASE.md "Seed").
 
 Usage: uv run python scripts/seed.py [--catalog path/to/catalog.json]
@@ -14,8 +15,10 @@ from pathlib import Path
 
 from sqlalchemy import text
 
+from app.auth.bootstrap import create_user, generated_password
 from app.config import get_settings
-from app.db import make_engine
+from app.db import SessionLocal, engine, make_engine
+from app.domain.permissions import ROLES
 from app.seed_catalog import SAMPLE_CATALOG_PATH, load_catalog
 
 
@@ -29,14 +32,30 @@ async def check_database() -> str:
     return str(name)
 
 
+async def seed_users() -> list[tuple[str, str]]:
+    """One synthetic user per role. Returns (email, password) for the ones created, so the
+    passwords can be shown once; nothing is stored in plain text."""
+    created: list[tuple[str, str]] = []
+    try:
+        async with SessionLocal() as db:
+            for role in ROLES:
+                email, password = f"{role}@example.test", generated_password()
+                if await create_user(db, email, role, f"Sample {role.title()}", password):
+                    created.append((email, password))
+    finally:
+        await engine.dispose()
+    return created
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog", type=Path, default=SAMPLE_CATALOG_PATH)
     parser.add_argument("--skip-db", action="store_true", help="only validate the catalog file")
     args = parser.parse_args()
 
-    if get_settings().app_env == "production":
-        print("Refusing to seed: APP_ENV is production.", file=sys.stderr)
+    if get_settings().app_env in ("staging", "production"):
+        print("Refusing to seed: sample data is for local and test only.", file=sys.stderr)
+        print("Create the first owner with scripts/create_owner.py.", file=sys.stderr)
         return 2
 
     catalog = load_catalog(args.catalog)
@@ -50,7 +69,12 @@ def main() -> int:
 
     if not args.skip_db:
         print(f"Database OK: connected to {asyncio.run(check_database())}")
-    print("Nothing inserted yet: tables arrive in A2 (users) and A3 (catalog).")
+        created = asyncio.run(seed_users())
+        for email, password in created:
+            print(f"User created: {email}  password (shown once): {password}")
+        if not created:
+            print("Sample users already exist; nothing changed.")
+    print("Catalog and quotations are not seeded yet (A3 onward).")
     return 0
 
 
