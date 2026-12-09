@@ -29,19 +29,25 @@ class Category(Out):
     is_published: bool
 
 
+# Bounds keep every value inside its database column and out of the 500 path.
+SortOrder = Annotated[int, Field(ge=-1_000_000, le=1_000_000)]
+SheetMm = Annotated[int, Field(gt=0, le=1_000_000, description="Whole millimetres")]
+Grams = Annotated[int, Field(gt=0, le=10**9, description="Whole grams")]
+
+
 class CategoryIn(Schema):
     name: Name
     slug: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     description: str = ""
     parent_id: UUID | None = None
-    sort_order: int = 0
+    sort_order: SortOrder = 0
     is_published: bool = False
 
 
 class CategoryPatch(Schema):
     name: Name | None = None
     description: str | None = None
-    sort_order: int | None = None
+    sort_order: SortOrder | None = None
     is_published: bool | None = None
 
 
@@ -63,11 +69,11 @@ class VariantIn(Schema):
     size_mm: Millimetres | None = None
     thickness_mm: Millimetres | None = None
     length_option: LengthOption | None = None
-    sheet_width_mm: int | None = None
-    sheet_length_mm: int | None = None
+    sheet_width_mm: SheetMm | None = None
+    sheet_length_mm: SheetMm | None = None
     default_rate_paise: Paise | None = None
-    approx_grams_per_unit: int | None = Field(default=None, gt=0)
-    sort_order: int = 0
+    approx_grams_per_unit: Grams | None = None
+    sort_order: SortOrder = 0
 
 
 class ProductImage(Out):

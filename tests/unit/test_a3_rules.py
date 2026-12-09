@@ -132,3 +132,37 @@ def test_a3_25_quotation_and_bill_schemas_carry_no_images() -> None:
                 name,
                 prop,
             )
+
+
+def _mpo() -> bytes:
+    """A multi-picture JPEG, the kind many phone cameras write (Pillow reports format MPO)."""
+    import io
+
+    from PIL import Image
+
+    base = Image.new("RGB", (640, 480), (20, 80, 160))
+    second = Image.new("RGB", (320, 240), (160, 80, 20))
+    buf = io.BytesIO()
+    base.save(buf, "MPO", save_all=True, append_images=[second])
+    return buf.getvalue()
+
+
+def test_a3_30_multi_picture_jpeg_is_accepted() -> None:
+    import io
+
+    from PIL import Image
+
+    from app.images import process_image
+
+    raw = _mpo()
+    with Image.open(io.BytesIO(raw)) as probe:
+        assert probe.format == "MPO"
+    out = process_image(raw)
+    with Image.open(io.BytesIO(out)) as img:
+        assert img.format == "JPEG"
+        assert img.size == (640, 480)
+    for fmt in ("JPEG", "PNG", "WEBP"):
+        buf = io.BytesIO()
+        Image.new("RGB", (2000, 1000), "blue").save(buf, fmt)
+        with Image.open(io.BytesIO(process_image(buf.getvalue()))) as img:
+            assert img.format == "JPEG" and img.size == (1600, 800)

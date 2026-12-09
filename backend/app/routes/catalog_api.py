@@ -13,7 +13,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
 from sqlalchemy import Text, cast, exists, func, or_, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app.storage as storage
@@ -156,6 +156,13 @@ async def _get_product(db: AsyncSession, product_id: UUID) -> ProductRow:
     return row
 
 
+REFUSED_BY_DATABASE = "The database refused a value (for example a NUL character)"
+
+
+def _refused() -> ApiError:
+    return _invalid([{"field": "body", "message": REFUSED_BY_DATABASE}])
+
+
 def _unique_violation(err: IntegrityError, constraint: str) -> bool:
     return constraint in str(err.orig)
 
@@ -211,6 +218,9 @@ async def create_category(
         if _unique_violation(err, "uq_categories_slug"):
             raise _invalid([{"field": "slug", "message": "Already in use"}]) from None
         raise
+    except DataError:
+        await db.rollback()
+        raise _refused() from None
     return category_out(row)
 
 
@@ -234,7 +244,11 @@ async def update_category(
         if value is None and field != "description":
             continue  # name, sort order and publishing cannot be cleared
         setattr(row, field, value)
-    await db.commit()
+    try:
+        await db.commit()
+    except DataError:
+        await db.rollback()
+        raise _refused() from None
     return category_out(row)
 
 
@@ -377,6 +391,7 @@ async def get_product(
 def _variant_fields(v: VariantIn) -> VariantFields:
     return VariantFields(
         label=v.label,
+        size_mm=_mm(v.size_mm),
         thickness_mm=_mm(v.thickness_mm),
         length_option=v.length_option,
         sheet_width_mm=v.sheet_width_mm,
@@ -431,6 +446,9 @@ async def create_product(
         if _unique_violation(err, "uq_products_slug"):
             raise _invalid([{"field": "slug", "message": "Already in use"}]) from None
         raise
+    except DataError:
+        await db.rollback()
+        raise _refused() from None
     for v in body.variants:
         db.add(
             VariantRow(
@@ -453,6 +471,9 @@ async def create_product(
         if _unique_violation(err, "uq_products_slug"):
             raise _invalid([{"field": "slug", "message": "Already in use"}]) from None
         raise
+    except DataError:
+        await db.rollback()
+        raise _refused() from None
     return await product_detail(db, row)
 
 
@@ -474,7 +495,11 @@ async def update_product(
         if value is None and field in ("name", "is_published", "is_active", "description"):
             continue  # these cannot be cleared; grade, finish and the rate can
         setattr(row, field, value)
-    await db.commit()
+    try:
+        await db.commit()
+    except DataError:
+        await db.rollback()
+        raise _refused() from None
     return await product_detail(db, row)
 
 

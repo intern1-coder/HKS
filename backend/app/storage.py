@@ -1,5 +1,6 @@
 """S3 client for object storage (SeaweedFS S3 locally, provider per D33 later)."""
 
+import logging
 from typing import TYPE_CHECKING
 
 import boto3
@@ -8,6 +9,8 @@ from app.config import get_settings
 
 if TYPE_CHECKING:
     from mypy_boto3_s3 import S3Client
+
+log = logging.getLogger(__name__)
 
 
 def s3_client() -> "S3Client":
@@ -41,7 +44,10 @@ def delete_catalog_objects(keys: list[str]) -> None:
     """Blocking: call through `asyncio.to_thread`. Missing keys are not an error."""
     if not keys:
         return
-    s3_client().delete_objects(
+    out = s3_client().delete_objects(
         Bucket=get_settings().s3_bucket_catalog,
         Delete={"Objects": [{"Key": k} for k in keys], "Quiet": True},
     )
+    errors = out.get("Errors", [])
+    if errors:  # a per-key failure is not an exception: log it so the leftovers can be cleaned
+        log.error("catalog bucket: %d object(s) were not deleted: %s", len(errors), errors)

@@ -671,3 +671,95 @@ async def test_a3_26_failed_commit_removes_the_stored_file(
     monkeypatch.undo()
     assert await api.sql("select 1 from product_images") == []
     await quiet.aclose()
+
+
+@pytest.mark.parametrize(
+    ("variant_over", "field"),
+    [
+        ({"sheet_width_mm": 0}, "variants.0.sheet_width_mm"),
+        ({"sheet_width_mm": -1}, "variants.0.sheet_width_mm"),
+        ({"sheet_width_mm": 10_000_000}, "variants.0.sheet_width_mm"),
+        ({"sheet_length_mm": 0}, "variants.0.sheet_length_mm"),
+        ({"sheet_length_mm": -5}, "variants.0.sheet_length_mm"),
+        ({"sheet_length_mm": 10_000_000}, "variants.0.sheet_length_mm"),
+        ({"sort_order": 2_000_000}, "variants.0.sort_order"),
+        ({"sort_order": -2_000_000}, "variants.0.sort_order"),
+        ({"size_mm": "0"}, "variants.0.size_mm"),
+        ({"size_mm": "0.00"}, "variants.0.size_mm"),
+        ({"thickness_mm": "0"}, "variants.0.thickness_mm"),
+        ({"approx_grams_per_unit": 10**9 + 1}, "variants.0.approx_grams_per_unit"),
+    ],
+)
+async def test_a3_29_out_of_range_variant_numbers_are_400(
+    api: Api, signed_in: SignedIn, variant_over: dict[str, Any], field: str
+) -> None:
+    c = await signed_in("office@example.test", "office")
+    cat = await make_category(c)
+    resp = await c.post(
+        "/api/products", json=pipe(cat["id"], "range", variants=[variant(**variant_over)])
+    )
+    assert resp.status_code == 400, resp.text
+    assert resp.json()["error"]["code"] == "validation_failed"
+    assert field in fields(resp)
+    assert await api.sql("select 1 from products") == []
+    assert await api.sql("select 1 from product_variants") == []
+
+
+@pytest.mark.parametrize("order", [2_000_000, -2_000_000])
+async def test_a3_29_category_sort_order_is_bounded(
+    api: Api, signed_in: SignedIn, order: int
+) -> None:
+    c = await signed_in("office@example.test", "office")
+    resp = await c.post("/api/categories", json={"name": "X", "slug": "x", "sort_order": order})
+    assert resp.status_code == 400 and fields(resp) == {"sort_order"}
+    cat = await make_category(c, "ok")
+    resp = await c.patch(f"/api/categories/{cat['id']}", json={"sort_order": order})
+    assert resp.status_code == 400 and fields(resp) == {"sort_order"}
+    assert len(await api.sql("select 1 from categories")) == 1
+
+
+async def test_a3_29_a_valid_sheet_still_works(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("office@example.test", "office")
+    cat = await make_category(c)
+    resp = await c.post(
+        "/api/products",
+        json=pipe(
+            cat["id"],
+            "sheet-ok",
+            selling_unit="sheet",
+            pricing_basis="per_unit",
+            variants=[
+                {
+                    "label": "8x4 1.2",
+                    "sheet_width_mm": 1219,
+                    "sheet_length_mm": 2438,
+                    "thickness_mm": "1.2",
+                }
+            ],
+        ),
+    )
+    assert resp.status_code == 201, resp.text
+    v = resp.json()["variants"][0]
+    assert (v["sheet_width_mm"], v["sheet_length_mm"], v["thickness_mm"]) == (1219, 2438, "1.2")
+
+
+async def test_a3_31_nul_characters_are_a_400_not_a_500(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("office@example.test", "office")
+    cat = await make_category(c)
+    prod = await make_product(c, cat["id"])
+    bad = "bad\u0000name"
+    calls = [
+        await c.post("/api/categories", json={"name": bad, "slug": "nul"}),
+        await c.post("/api/categories", json={"name": "ok", "slug": "nul2", "description": bad}),
+        await c.patch(f"/api/categories/{cat['id']}", json={"description": bad}),
+        await c.post("/api/products", json=pipe(cat["id"], "nul-p", name=bad)),
+        await c.post("/api/products", json=pipe(cat["id"], "nul-p2", variants=[variant(bad)])),
+        await c.patch(f"/api/products/{prod['id']}", json={"description": bad}),
+        await c.patch(f"/api/products/{prod['id']}", json={"grade": bad}),
+    ]
+    for resp in calls:
+        assert resp.status_code == 400, (resp.request.url, resp.text)
+        assert resp.json()["error"]["code"] == "validation_failed"
+    assert len(await api.sql("select 1 from categories")) == 1
+    assert len(await api.sql("select 1 from products")) == 1
+    assert (await api.sql("select description from products"))[0][0] == ""

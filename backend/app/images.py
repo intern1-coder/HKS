@@ -13,7 +13,9 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 MAX_PIXELS = 50_000_000
 MAX_SIDE = 1600
 JPEG_QUALITY = 85
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+# MPO is a JPEG with extra pictures attached (many phone cameras write it); re-encoding keeps
+# only the first picture.
+ALLOWED_FORMATS = {"JPEG", "MPO", "PNG", "WEBP"}
 NOT_AN_IMAGE = "must be a JPEG, PNG or WebP picture"
 
 

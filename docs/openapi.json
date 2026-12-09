@@ -845,6 +845,8 @@
           },
           "sort_order": {
             "default": 0,
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
             "title": "Sort Order",
             "type": "integer"
           }
@@ -896,6 +898,8 @@
           "sort_order": {
             "anyOf": [
               {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
                 "type": "integer"
               },
               {
@@ -4341,7 +4345,9 @@
           "approx_grams_per_unit": {
             "anyOf": [
               {
+                "description": "Whole grams",
                 "exclusiveMinimum": 0.0,
+                "maximum": 1000000000.0,
                 "type": "integer"
               },
               {
@@ -4387,6 +4393,9 @@
           "sheet_length_mm": {
             "anyOf": [
               {
+                "description": "Whole millimetres",
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
                 "type": "integer"
               },
               {
@@ -4398,6 +4407,9 @@
           "sheet_width_mm": {
             "anyOf": [
               {
+                "description": "Whole millimetres",
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
                 "type": "integer"
               },
               {
@@ -4420,6 +4432,8 @@
           },
           "sort_order": {
             "default": 0,
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
             "title": "Sort Order",
             "type": "integer"
           },

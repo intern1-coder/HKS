@@ -171,3 +171,16 @@ async def test_a3_14_delete_product_removes_its_files(api: Api, office: httpx.As
     assert keys_in_bucket(f"products/{prod['id']}/") == []
     assert await api.sql("select 1 from product_images") == []
     assert (await office.delete(f"/api/products/{prod['id']}")).status_code == 404
+
+
+async def test_a3_30_multi_picture_jpeg_upload(api: Api, office: httpx.AsyncClient) -> None:
+    prod = await product(office)
+    base = Image.new("RGB", (640, 480), (20, 80, 160))
+    buf = io.BytesIO()
+    base.save(buf, "MPO", save_all=True, append_images=[Image.new("RGB", (320, 240), "red")])
+    resp = await upload(office, prod["id"], buf.getvalue(), "phone.jpg")
+    assert resp.status_code == 201, resp.text
+    key = f"products/{prod['id']}/{resp.json()['id']}.jpg"
+    with Image.open(io.BytesIO(stored(key))) as img:
+        assert img.format == "JPEG"
+        assert img.size == (640, 480)

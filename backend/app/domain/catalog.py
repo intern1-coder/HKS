@@ -14,6 +14,7 @@ class VariantFields:
     """The variant values the rules look at (sizes as Decimal, whole mm for sheets)."""
 
     label: str
+    size_mm: Decimal | None = None
     thickness_mm: Decimal | None = None
     length_option: str | None = None
     sheet_width_mm: int | None = None
@@ -26,6 +27,10 @@ def variant_problems(
 ) -> list[tuple[str, str]]:
     """(field, reason) pairs for a variant that does not fit its product."""
     found: list[tuple[str, str]] = []
+    for name in ("size_mm", "thickness_mm"):
+        value = getattr(variant, name)
+        if value is not None and value <= 0:
+            found.append((name, "must be above zero"))
     if selling_unit == "length" and variant.length_option is None:
         found.append(("length_option", "is required for pipes, rods and sections (12ft or 20ft)"))
     if selling_unit != "length" and variant.length_option is not None:
@@ -35,7 +40,7 @@ def variant_problems(
             found.append(("sheet_width_mm", "is required for sheets"))
         if not variant.sheet_length_mm:
             found.append(("sheet_length_mm", "is required for sheets"))
-        if not variant.thickness_mm:
+        if variant.thickness_mm is None:
             found.append(("thickness_mm", "is required for sheets"))
     if pricing_basis == "per_kg" and selling_unit != "kg" and variant.approx_grams_per_unit is None:
         found.append(
