@@ -6,9 +6,11 @@ until the real endpoints land (A1 onward).
 """
 
 from collections.abc import Awaitable, Callable
+from typing import Any
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.utils import get_openapi
 
 from app.config import get_settings
 from app.errors import install_error_handlers
@@ -44,6 +46,26 @@ def create_app(mock: bool | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     install_error_handlers(app)
+
+    def contract_openapi() -> dict[str, Any]:
+        """FastAPI documents a 422; this API answers 400 `validation_failed` (docs/API.md)."""
+        if app.openapi_schema:
+            return app.openapi_schema
+        schema = get_openapi(
+            title=app.title,
+            version=app.version,
+            description=app.description,
+            routes=app.routes,
+        )
+        for item in schema["paths"].values():
+            for operation in item.values():
+                operation["responses"].pop("422", None)
+        for name in ("HTTPValidationError", "ValidationError"):
+            schema.get("components", {}).get("schemas", {}).pop(name, None)
+        app.openapi_schema = schema
+        return schema
+
+    app.openapi = contract_openapi  # type: ignore[method-assign]
     app.include_router(system.health_router, prefix="/api")
     if use_mock:
         for module in (system, catalog, quotations, bills, admin, public):

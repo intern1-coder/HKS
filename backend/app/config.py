@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     test_database_url: str = "postgresql+asyncpg://lakshmi:lakshmi@localhost:5432/lakshmi_test"
     cors_origins: str = "http://localhost:5173,http://localhost:5174"
     mock_api: bool = False
+    # Session cookie `Secure` flag: on wherever the site is served over HTTPS, off for local HTTP.
+    # (D54)
+    cookie_secure: bool = False
 
     s3_endpoint_url: str = "http://localhost:8333"
     s3_region: str = "us-east-1"

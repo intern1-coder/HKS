@@ -9,6 +9,8 @@ from app.schemas.catalog import PublicCatalog, PublicProduct
 from app.schemas.misc import EnquiryAccepted, EnquiryIn
 
 router = APIRouter(prefix="/public", tags=["public"])
+# Mock only: this token value plays a failed spam check.
+MOCK_FAILING_TOKEN = "invalid"  # noqa: S105
 
 
 @endpoint(
@@ -55,4 +57,11 @@ async def create_public_enquiry(body: EnquiryIn) -> EnquiryAccepted:
 
     The real API checks the Turnstile token and rate-limits 5 per IP per hour.
     """
+    if body.turnstile_token == MOCK_FAILING_TOKEN:
+        raise ApiError(
+            400,
+            "validation_failed",
+            "The spam check failed",
+            {"fields": [{"field": "turnstile_token", "message": "Spam check failed"}]},
+        )
     return EnquiryAccepted(id=data.uid("enquiry", "public-new"))

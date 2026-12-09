@@ -1,7 +1,7 @@
-from typing import Literal
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.schemas.common import (
     BillStatus,
@@ -18,6 +18,7 @@ from app.schemas.common import (
     SellingUnit,
     SignedPaise,
     UtcDateTime,
+    check_quantity,
 )
 from app.schemas.quotations import CustomerIn, CustomerSnapshot
 
@@ -39,6 +40,11 @@ class BillLineIn(Schema):
         default=None, description="Weighed on the day (per-kg lines)"
     )
     note: str | None = None
+
+    @model_validator(mode="after")
+    def _quantity_fits_the_unit(self) -> Self:
+        check_quantity(self.unit, self.quantity)
+        return self
 
 
 class BillLine(Out):
@@ -103,9 +109,11 @@ class Bill(Out):
 class BillSummary(Out):
     id: UUID
     number: str | None
+    quotation_number: str | None
     status: BillStatus
     source: Literal["quotation", "direct"]
     customer_name: str
+    customer_phone: str
     customer_town: str
     total_paise: Paise
     created_at: UtcDateTime

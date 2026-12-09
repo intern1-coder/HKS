@@ -12,9 +12,8 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-import pytest
-
 import mock_walk
+import pytest
 
 pytestmark = pytest.mark.live
 

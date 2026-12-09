@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request, Response
 
+from app.config import get_settings
 from app.errors import ApiError
 from app.mock import data
 from app.mock.auth import CSRF_TOKEN, SESSION_COOKIE, cookie_value, me, role_from_email
@@ -33,7 +34,7 @@ async def health() -> Health:
     "/auth/login",
     perm=PUBLIC,
     tags=["auth"],
-    errors=(423,),
+    errors=(401, 423),
     response_model=LoginResponse,
     operation_id="login",
 )
@@ -47,7 +48,14 @@ async def login(body: LoginRequest, response: Response) -> LoginResponse:
     role = role_from_email(body.email)
     if role is None or not body.password:
         raise ApiError(401, "unauthenticated", "Wrong email or password")
-    response.set_cookie(SESSION_COOKIE, cookie_value(role), httponly=True, samesite="lax", path="/")
+    response.set_cookie(
+        SESSION_COOKIE,
+        cookie_value(role),
+        httponly=True,
+        secure=get_settings().cookie_secure,
+        samesite="lax",
+        path="/",
+    )
     return LoginResponse(csrf_token=CSRF_TOKEN, user=me(role))
 
 

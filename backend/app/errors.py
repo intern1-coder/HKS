@@ -53,7 +53,8 @@ async def _validation_error(_: Request, exc: Exception) -> JSONResponse:
 
 async def _http_error(_: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, StarletteHTTPException)
-    return JSONResponse(error_body("not_found", "Not found"), status_code=exc.status_code)
+    # No route matches the path or the method: both are answered as 404 not_found.
+    return JSONResponse(error_body("not_found", "Not found"), status_code=404)
 
 
 def install_error_handlers(app: FastAPI) -> None:

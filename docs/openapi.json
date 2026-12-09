@@ -44,6 +44,7 @@
           },
           "discount_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Discount Paise",
             "type": "integer"
@@ -122,6 +123,8 @@
           },
           "round_off_paise": {
             "description": "Whole paise; may be negative (round off)",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
             "title": "Round Off Paise",
             "type": "integer"
           },
@@ -136,12 +139,14 @@
           },
           "subtotal_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Subtotal Paise",
             "type": "integer"
           },
           "total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Total Paise",
             "type": "integer"
@@ -185,6 +190,7 @@
           "discount_paise": {
             "default": 0,
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Discount Paise",
             "type": "integer"
@@ -228,6 +234,7 @@
             "anyOf": [
               {
                 "description": "Whole grams",
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -239,6 +246,7 @@
           },
           "amount_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Amount Paise",
             "type": "integer"
@@ -309,6 +317,7 @@
           },
           "rate_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Rate Paise",
             "type": "integer"
@@ -401,6 +410,7 @@
             "anyOf": [
               {
                 "description": "Whole grams",
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -474,6 +484,7 @@
           },
           "rate_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Rate Paise",
             "type": "integer"
@@ -596,6 +607,10 @@
             "title": "Customer Name",
             "type": "string"
           },
+          "customer_phone": {
+            "title": "Customer Phone",
+            "type": "string"
+          },
           "customer_town": {
             "title": "Customer Town",
             "type": "string"
@@ -628,6 +643,17 @@
             ],
             "title": "Number"
           },
+          "quotation_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotation Number"
+          },
           "source": {
             "enum": [
               "quotation",
@@ -647,6 +673,7 @@
           },
           "total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Total Paise",
             "type": "integer"
@@ -655,9 +682,11 @@
         "required": [
           "id",
           "number",
+          "quotation_number",
           "status",
           "source",
           "customer_name",
+          "customer_phone",
           "customer_town",
           "total_paise",
           "created_at",
@@ -1097,6 +1126,17 @@
         "additionalProperties": false,
         "description": "Customer as it was when the document was saved.",
         "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
           "customer_id": {
             "anyOf": [
               {
@@ -1126,7 +1166,8 @@
           "customer_id",
           "name",
           "phone",
-          "town"
+          "town",
+          "address"
         ],
         "title": "CustomerSnapshot",
         "type": "object"
@@ -1600,19 +1641,6 @@
         "title": "ErrorResponse",
         "type": "object"
       },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
-        "type": "object"
-      },
       "Health": {
         "additionalProperties": false,
         "properties": {
@@ -1659,6 +1687,7 @@
         "properties": {
           "amount_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Amount Paise",
             "type": "integer"
@@ -1715,6 +1744,7 @@
         "properties": {
           "amount_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Amount Paise",
             "type": "integer"
@@ -1727,6 +1757,7 @@
             "anyOf": [
               {
                 "description": "Whole grams",
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -1802,6 +1833,7 @@
           },
           "rate_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Rate Paise",
             "type": "integer"
@@ -1901,6 +1933,7 @@
             "anyOf": [
               {
                 "description": "Whole grams",
+                "maximum": 1000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -1969,6 +2002,7 @@
           },
           "rate_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Rate Paise",
             "type": "integer"
@@ -2149,6 +2183,7 @@
             "anyOf": [
               {
                 "description": "Whole paise (100 paise = 1 rupee)",
+                "maximum": 1000000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -2325,6 +2360,7 @@
             "anyOf": [
               {
                 "description": "Whole paise (100 paise = 1 rupee)",
+                "maximum": 1000000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -2464,6 +2500,7 @@
             "anyOf": [
               {
                 "description": "Whole paise (100 paise = 1 rupee)",
+                "maximum": 1000000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -2556,6 +2593,7 @@
             "anyOf": [
               {
                 "description": "Whole paise (100 paise = 1 rupee)",
+                "maximum": 1000000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -3020,6 +3058,7 @@
           },
           "discount_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Discount Paise",
             "type": "integer"
@@ -3108,6 +3147,8 @@
           },
           "round_off_paise": {
             "description": "Whole paise; may be negative (round off)",
+            "maximum": 1000000000000.0,
+            "minimum": -1000000000000.0,
             "title": "Round Off Paise",
             "type": "integer"
           },
@@ -3127,12 +3168,14 @@
           },
           "subtotal_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Subtotal Paise",
             "type": "integer"
           },
           "total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Total Paise",
             "type": "integer"
@@ -3248,6 +3291,7 @@
           "discount_paise": {
             "default": 0,
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Discount Paise",
             "type": "integer"
@@ -3410,6 +3454,7 @@
           },
           "total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Total Paise",
             "type": "integer"
@@ -3486,6 +3531,7 @@
           },
           "total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Total Paise",
             "type": "integer"
@@ -3571,6 +3617,7 @@
           },
           "total_amount_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Total Amount Paise",
             "type": "integer"
@@ -3622,6 +3669,7 @@
         "properties": {
           "average_bill_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Average Bill Paise",
             "type": "integer"
@@ -3644,6 +3692,7 @@
           },
           "bills_total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Bills Total Paise",
             "type": "integer"
@@ -3709,6 +3758,7 @@
           },
           "bills_total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Bills Total Paise",
             "type": "integer"
@@ -3883,6 +3933,7 @@
           },
           "bills_total_paise": {
             "description": "Whole paise (100 paise = 1 rupee)",
+            "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Bills Total Paise",
             "type": "integer"
@@ -4131,46 +4182,6 @@
         "title": "UserPatch",
         "type": "object"
       },
-      "ValidationError": {
-        "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "title": "Location",
-            "type": "array"
-          },
-          "msg": {
-            "title": "Message",
-            "type": "string"
-          },
-          "type": {
-            "title": "Error Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError",
-        "type": "object"
-      },
       "Variant": {
         "additionalProperties": false,
         "properties": {
@@ -4189,6 +4200,7 @@
             "anyOf": [
               {
                 "description": "Whole paise (100 paise = 1 rupee)",
+                "maximum": 1000000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -4307,6 +4319,7 @@
             "anyOf": [
               {
                 "description": "Whole paise (100 paise = 1 rupee)",
+                "maximum": 1000000000000.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -4470,6 +4483,16 @@
             },
             "description": "validation_failed"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "unauthenticated"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -4479,16 +4502,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           },
           "423": {
             "content": {
@@ -4583,16 +4596,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -4797,16 +4800,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -4826,7 +4819,7 @@
     },
     "/api/bills/{bill_id}": {
       "delete": {
-        "description": "Discard a draft (its creator or the owner).",
+        "description": "Discard a draft: its creator or the owner (403 `forbidden_role` for anyone else).\n\nThe sample drafts were created by the sample sales user, so in the mock only `sales` and\n`owner` may discard.",
         "operationId": "discard_bill",
         "parameters": [
           {
@@ -4911,16 +4904,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5020,16 +5003,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5159,16 +5132,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5290,16 +5253,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5421,16 +5374,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5543,16 +5486,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5648,16 +5581,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5756,16 +5679,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5859,16 +5772,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -5977,16 +5880,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -6137,16 +6030,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -6248,16 +6131,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -6349,16 +6222,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -6495,16 +6358,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -6616,16 +6469,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -6737,16 +6580,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -6875,16 +6708,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7001,16 +6824,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7102,16 +6915,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7263,16 +7066,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7371,16 +7164,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7474,16 +7257,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7583,16 +7356,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7701,16 +7464,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7822,16 +7575,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7903,16 +7646,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -7994,16 +7727,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           },
           "429": {
             "content": {
@@ -8094,16 +7817,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -8198,16 +7911,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -8307,16 +8010,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -8534,16 +8227,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -8645,16 +8328,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -8784,16 +8457,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -8905,16 +8568,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -9026,16 +8679,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -9164,16 +8807,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -9288,16 +8921,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -9403,16 +9026,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -9525,16 +9138,6 @@
               }
             },
             "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -9695,16 +9298,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -9854,16 +9447,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -10013,16 +9596,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -10172,16 +9745,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -10331,16 +9894,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -10490,16 +10043,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -10663,16 +10206,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -10823,16 +10356,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -10983,16 +10506,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -11084,16 +10597,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -11192,16 +10695,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -11293,16 +10786,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -11402,16 +10885,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
@@ -11523,16 +10996,6 @@
               }
             },
             "description": "not_found"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [

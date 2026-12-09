@@ -175,6 +175,7 @@ async def save_quotation(quotation_id: UUID, body: QuotationIn, response: Respon
         name=body.customer.name,
         phone=body.customer.phone,
         town=body.customer.town,
+        address=body.customer.address,
     )
     current = data.QUOTATIONS.get(quotation_id)
     if current is None:

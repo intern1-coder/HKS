@@ -1,7 +1,7 @@
-from typing import Any, Literal
+from typing import Any, Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from app.schemas.common import (
     Grams,
@@ -19,6 +19,7 @@ from app.schemas.common import (
     SellingUnit,
     SignedPaise,
     UtcDateTime,
+    check_quantity,
 )
 
 
@@ -36,6 +37,7 @@ class CustomerSnapshot(Out):
     name: str
     phone: str
     town: str
+    address: str | None
 
 
 class Customer(Out):
@@ -64,6 +66,11 @@ class LineIn(Schema):
     rate_paise: Paise
     estimated_grams: Grams | None = None
     note: str | None = None
+
+    @model_validator(mode="after")
+    def _quantity_fits_the_unit(self) -> Self:
+        check_quantity(self.unit, self.quantity)
+        return self
 
 
 class Line(Out):

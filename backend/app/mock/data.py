@@ -246,7 +246,9 @@ OWNER_REF = Ref(id=user_id("owner"), name=_ROLE_NAME["owner"])
 
 
 def snapshot(c: Customer) -> CustomerSnapshot:
-    return CustomerSnapshot(customer_id=c.id, name=c.name, phone=c.phone, town=c.town)
+    return CustomerSnapshot(
+        customer_id=c.id, name=c.name, phone=c.phone, town=c.town, address=c.address
+    )
 
 
 # ---- quotations ------------------------------------------------------------------------------
@@ -513,9 +515,11 @@ def bill_summary(b: Bill) -> BillSummary:
     return BillSummary(
         id=b.id,
         number=b.number,
+        quotation_number=b.quotation_number,
         status=b.status,
         source="quotation" if b.quotation_id else "direct",
         customer_name=b.customer.name,
+        customer_phone=b.customer.phone,
         customer_town=b.customer.town,
         total_paise=b.total_paise,
         created_at=b.created_at,

@@ -38,9 +38,14 @@ ErrorCode = Literal[
 Quantity = Annotated[str, StringConstraints(pattern=r"^\d{1,9}(\.\d{1,3})?$")]
 # Millimetres with up to 2 decimals, e.g. a 1.2 mm sheet.
 Millimetres = Annotated[str, StringConstraints(pattern=r"^\d{1,5}(\.\d{1,2})?$")]
-Paise = Annotated[int, Field(ge=0, description="Whole paise (100 paise = 1 rupee)")]
-SignedPaise = Annotated[int, Field(description="Whole paise; may be negative (round off)")]
-Grams = Annotated[int, Field(ge=0, description="Whole grams")]
+MAX_PAISE = 10**12  # 10^10 rupees: far above any bill, and safe as a JavaScript number
+MAX_GRAMS = 10**9
+Paise = Annotated[int, Field(ge=0, le=MAX_PAISE, description="Whole paise (100 paise = 1 rupee)")]
+SignedPaise = Annotated[
+    int,
+    Field(ge=-MAX_PAISE, le=MAX_PAISE, description="Whole paise; may be negative (round off)"),
+]
+Grams = Annotated[int, Field(ge=0, le=MAX_GRAMS, description="Whole grams")]
 Phone = Annotated[str, StringConstraints(pattern=r"^\+91[6-9]\d{9}$")]
 
 UtcDateTime = AwareDatetime
@@ -82,3 +87,16 @@ class Ref(Out):
 class Health(Out):
     ok: bool
     time: datetime
+
+
+WHOLE_UNITS = ("pcs", "sheet", "length")
+
+
+def check_quantity(unit: str, quantity: str) -> str:
+    """pcs, sheet and length are whole numbers of at least 1; the others are above zero
+    (docs/BUSINESS_RULES.md section 1)."""
+    if unit in WHOLE_UNITS and (not quantity.isdigit() or int(quantity) < 1):
+        raise ValueError(f"{unit} needs a whole number of at least 1")
+    if float(quantity) <= 0:
+        raise ValueError("quantity must be above zero")
+    return quantity

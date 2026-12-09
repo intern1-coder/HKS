@@ -4,12 +4,12 @@ from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Response
+from fastapi import APIRouter, Query, Request, Response
 
 from app.errors import ApiError
 from app.mock import data
 from app.mock.files import sample_pdf
-from app.routes.deps import endpoint
+from app.routes.deps import endpoint, principal
 from app.schemas.bills import (
     Bill,
     BillIn,
@@ -75,6 +75,7 @@ async def save_bill(bill_id: UUID, body: BillIn, response: Response) -> Bill:
         name=body.customer.name,
         phone=body.customer.phone,
         town=body.customer.town,
+        address=body.customer.address,
     )
     current = data.BILLS.get(bill_id)
     if current is None:
@@ -152,15 +153,26 @@ async def issue_bill(bill_id: UUID, body: IssueBillRequest) -> Bill:
     errors=(409,),
     operation_id="discard_bill",
 )
-async def discard_bill(bill_id: UUID) -> Response:
-    """Discard a draft (its creator or the owner)."""
+async def discard_bill(bill_id: UUID, request: Request) -> Response:
+    """Discard a draft: its creator or the owner (403 `forbidden_role` for anyone else).
+
+    The sample drafts were created by the sample sales user, so in the mock only `sales` and
+    `owner` may discard.
+    """
     b = _get(bill_id)
+    if principal(request).role not in ("owner", "sales"):
+        raise ApiError(
+            403,
+            "forbidden_role",
+            "Only the creator of a draft bill or the owner can discard it",
+            {"permission": "bills.issue", "reason": "creator_or_owner_only"},
+        )
     if b.status != "draft":
         raise ApiError(
             409,
             "invalid_transition",
             "Only a draft bill can be discarded",
-            {"from": b.status, "to": "discarded"},
+            {"from": b.status},
         )
     return Response(status_code=204)
 
@@ -199,7 +211,9 @@ async def list_bills(
     found = []
     for b in data.BILLS.values():
         s = data.bill_summary(b)
-        text = f"{s.number or ''} {s.customer_name}".lower()
+        text = (
+            f"{s.number or ''} {s.quotation_number or ''} {s.customer_name} {s.customer_phone}"
+        ).lower()
         if (
             (status is None or s.status == status)
             and (from_ is None or s.created_at.date() >= from_)
