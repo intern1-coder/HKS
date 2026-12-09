@@ -31,7 +31,8 @@ quotations ─< bills
 ## Tables
 
 **users**: `id, email unique, password_hash` (Argon2), `full_name, phone, role` (`owner`,`office`,
-`sales`,`accountant`), `is_active, failed_login_count, locked_until, last_login_at`.
+`sales`,`accountant`), `is_active, must_change_password` (true for a temporary or reset password),
+`failed_login_count, locked_until, last_login_at, created_at, updated_at`.
 
 **sessions**: `id, user_id, token_hash, csrf_hash` (HMAC hashes only), `created_at, expires_at,
 last_seen_at, user_agent`. Deleting a session signs that device out.

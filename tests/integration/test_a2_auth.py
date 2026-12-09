@@ -524,3 +524,30 @@ async def test_a2_20_an_owner_demoted_while_waiting_is_refused(api: Api) -> None
         0
     ] == "Sample Person"
     await a.aclose()
+
+
+@pytest.mark.parametrize("blank", ["", "   ", "\t", " \n "])
+async def test_a2_37_blank_full_name_is_a_400(api: Api, signed_in: SignedIn, blank: str) -> None:
+    owner = await signed_in("owner@example.test", "owner")
+    resp = await owner.post("/api/users", json={**NEW_USER, "full_name": blank})
+    assert resp.status_code == 400
+    err = resp.json()["error"]
+    assert err["code"] == "validation_failed"
+    assert "full_name" in {f["field"] for f in err["details"]["fields"]}
+    assert len(await api.sql("select 1 from users")) == 1
+
+    await api.make_user("sales@example.test", "sales", full_name="Keep Me")
+    uid = await _id(api, "sales@example.test")
+    resp = await owner.patch(f"/api/users/{uid}", json={"full_name": blank})
+    assert resp.status_code == 400
+    assert "full_name" in {f["field"] for f in resp.json()["error"]["details"]["fields"]}
+    assert (await api.sql("select full_name from users where id = :i", i=uid))[0][0] == "Keep Me"
+
+
+async def test_a2_37_padded_full_name_is_saved_stripped(api: Api, signed_in: SignedIn) -> None:
+    owner = await signed_in("owner@example.test", "owner")
+    resp = await owner.post("/api/users", json={**NEW_USER, "full_name": "  Asha Rao  "})
+    assert resp.status_code == 201
+    assert resp.json()["full_name"] == "Asha Rao"
+    resp = await owner.patch(f"/api/users/{resp.json()['id']}", json={"full_name": " Asha K Rao "})
+    assert resp.json()["full_name"] == "Asha K Rao"
