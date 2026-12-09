@@ -90,6 +90,24 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 
 ## Errors and fixes (L)
 
+### L-011 · Phone photos refused: Pillow reports some JPEGs as MPO
+- Date: 2026-12-09 · Milestone: A3 · Tags: #api #s3 #android #ios
+- Error / symptom: `400 validation_failed` with field `file` "must be a JPEG, PNG or WebP picture" for a normal camera JPEG (found in review; `MpoImageFile.format == "MPO"`)
+- Where: `backend/app/images.py`, the allowed-format check on `img.format`
+- Root cause: a JPEG with extra pictures attached (the multi-picture format many phone cameras write) is identified as `MPO`, not `JPEG`
+- Fix: allow `MPO` and re-encode; the output keeps only the first picture
+- Prevention: `test_a3_30_multi_picture_jpeg_is_accepted` and `test_a3_30_multi_picture_jpeg_upload` (case A3-30)
+- Seen again:
+
+### L-010 · IntegrityError escapes a try around commit: 500 instead of 400 for a duplicate slug
+- Date: 2026-12-09 · Milestone: A3 · Tags: #sqlalchemy #api #postgres
+- Error / symptom: `sqlalchemy.exc.IntegrityError: duplicate key value violates unique constraint "uq_products_slug"` raised out of `POST /api/products` (500)
+- Where: `backend/app/routes/catalog_api.py` `create_product`; `test_a3_11_product_validation`
+- Root cause: `db.flush()` (needed for the product id before the variants) ran outside the `try` that mapped the constraint error; the unique check happens at flush, not at commit
+- Fix: put the flush inside the `try` and map `uq_products_slug` (and database data errors) to 400 `validation_failed`
+- Prevention: the duplicate-slug case in `test_a3_11_product_validation`; map database errors wherever a statement can reach the database (flush, commit)
+- Seen again:
+
 ### L-009 · SELECT ... FOR UPDATE returns stale values for a row already loaded in the session
 - Date: 2026-12-09 · Milestone: A2 · Tags: #sqlalchemy #postgres #auth
 - Error / symptom: six parallel wrong-password attempts on `POST /api/auth/change-password` all read `failed_login_count` 0 and all wrote 1, so the 5-failure lockout never triggered (found in review; reproduced with a SQLAlchemy script: `after locked reselect n = 0 (db is 4)`)
