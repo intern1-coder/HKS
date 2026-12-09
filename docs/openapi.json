@@ -1604,6 +1604,7 @@
               "weights_missing",
               "quotation_locked",
               "bill_exists",
+              "owner_protected",
               "not_checked",
               "pdf_not_available",
               "rate_limited"
@@ -4903,7 +4904,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5131,7 +5132,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5252,7 +5253,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5373,7 +5374,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5485,7 +5486,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -6579,7 +6580,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8456,7 +8457,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8567,7 +8568,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8678,7 +8679,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8806,7 +8807,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8920,7 +8921,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -9137,7 +9138,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [

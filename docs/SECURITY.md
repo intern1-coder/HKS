@@ -8,8 +8,13 @@
   stored. Sessions last 30 days on a device (shared counter phones stay signed in, FR-03) and end on
   logout, deactivation, role change or password reset.
 - CSRF token required on every state-changing request.
-- 5 failed logins lock the account for 15 minutes (423 `account_locked`); messages never reveal
-  whether the email exists.
+- 5 failed logins lock the account for 15 minutes (423 `account_locked`; the count restarts after a
+  lock, a good login or a password reset); the sign-in error is the same for an unknown email, a wrong
+  password and a deactivated account.
+- Passwords the owner sets must have 12+ characters, no default or common words (`lakshmi`, `password`,
+  ...) and not contain the person's email name (`backend/app/domain/passwords.py`). Staging and
+  production also refuse to start without a random `SESSION_SECRET` (32+ characters), the HMAC key of
+  the stored token hashes.
 - HTTPS only (TLS 1.2+, HSTS). CORS allows only the staff and website origins.
 - The database and S3 storage admin ports are never exposed publicly; the browser has no database
   access.

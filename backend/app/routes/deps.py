@@ -4,12 +4,19 @@ Order of checks (docs/API.md): session, then CSRF for writes, then the route's p
 then the body is validated, so a forbidden role never learns about field errors.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Annotated, Any, NamedTuple
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Request, Response, Security
 from fastapi.security import APIKeyCookie, APIKeyHeader
+from sqlalchemy import update
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth import security as tokens
+from app.auth import service
+from app.config import get_settings
+from app.db import get_session
 from app.errors import ApiError
 from app.mock.auth import (
     CSRF_HEADER,
@@ -19,6 +26,7 @@ from app.mock.auth import (
     role_from_cookie,
 )
 from app.mock.errors import forced_error
+from app.models import User
 from app.schemas.common import ErrorResponse, Role
 
 cookie_scheme = APIKeyCookie(name=SESSION_COOKIE, auto_error=False, scheme_name="SessionCookie")
@@ -31,6 +39,8 @@ Perm = str | tuple[str, ...] | None
 
 class Principal(NamedTuple):
     role: Role
+    user_id: UUID | None = None  # real sessions only; the mock has no user rows
+    session_id: UUID | None = None
 
 
 def principal(request: Request) -> Principal:
@@ -38,8 +48,54 @@ def principal(request: Request) -> Principal:
     return p
 
 
+def current_user(request: Request) -> User:
+    user: User = request.state.user
+    return user
+
+
+def _needed(perm: Perm) -> tuple[str, ...]:
+    return () if perm is None else ((perm,) if isinstance(perm, str) else perm)
+
+
+def _real_guard(perm: Perm, csrf: bool) -> Callable[..., Awaitable[Principal | None]]:
+    """Session cookie, then CSRF for writes, then the permission (docs/API.md order)."""
+    needed = _needed(perm)
+
+    async def dependency(
+        request: Request,
+        db: Annotated[AsyncSession, Depends(get_session)],
+        session: Annotated[str | None, Security(cookie_scheme)] = None,
+        csrf_token: Annotated[str | None, Security(csrf_scheme)] = None,
+    ) -> Principal | None:
+        if perm is None:
+            return None
+        found = await service.find_session(db, session) if session else None
+        if found is None:
+            raise ApiError(401, "unauthenticated", "Sign in again")
+        row, user = found
+        key = get_settings().session_key
+        if csrf and not (csrf_token and tokens.same(tokens.digest(key, csrf_token), row.csrf_hash)):
+            raise ApiError(403, "csrf_failed", "Missing or wrong CSRF token")
+        role: Role = user.role
+        for p in needed:
+            if not has_permission(role, p):
+                raise ApiError(403, "forbidden_role", "Your role cannot do this", {"permission": p})
+        now = service.utcnow()
+        if now - row.last_seen_at > service.LAST_SEEN_EVERY:
+            await db.execute(
+                update(type(row)).where(type(row).id == row.id).values(last_seen_at=now)
+            )
+            await db.commit()
+        request.state.user = user
+        who = Principal(role, user.id, row.id)
+        request.state.principal = who
+        return who
+
+    return dependency
+
+
 def _guard(perm: Perm, csrf: bool) -> Callable[..., Principal | None]:
-    needed: tuple[str, ...] = () if perm is None else ((perm,) if isinstance(perm, str) else perm)
+    needed = _needed(perm)
 
     def dependency(
         request: Request,
@@ -82,7 +138,7 @@ _ERROR_TEXT = {
     403: "csrf_failed or forbidden_role",
     404: "not_found",
     409: "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, "
-    "not_checked or pdf_not_available",
+    "owner_protected, not_checked or pdf_not_available",
     423: "account_locked",
     429: "rate_limited",
 }
@@ -97,11 +153,13 @@ def endpoint(
     status_code: int = 200,
     errors: Sequence[int] = (),
     csrf: bool | None = None,
+    real: bool = False,
     conditional: Sequence[str] = (),
     **kwargs: Any,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Register one route. `perm` is a permission name from docs/SECURITY.md, a tuple of names that
-    are all required, `"any"` for any signed-in user, or `PUBLIC`."""
+    are all required, `"any"` for any signed-in user, or `PUBLIC`. `real=True` checks a database
+    session (A2); otherwise the mock session of A0 is used."""
     needs_csrf = (method in WRITES and perm is not None) if csrf is None else csrf
     statuses = {400, 404, *errors} | ({401, 403} if perm is not None else set())
     responses: dict[int | str, dict[str, Any]] = {
@@ -120,7 +178,7 @@ def endpoint(
     return router.api_route(
         path,
         methods=[method],
-        dependencies=[Depends(_guard(perm, needs_csrf))],
+        dependencies=[Depends((_real_guard if real else _guard)(perm, needs_csrf))],
         status_code=status_code,
         responses=responses,
         openapi_extra=extra,

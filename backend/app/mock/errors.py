@@ -63,6 +63,12 @@ def forced_error(code: str) -> ApiError | None:
             "This quotation already has a bill",
             {"bill_id": str(data.B_ISSUED.id)},
         ),
+        "owner_protected": ApiError(
+            409,
+            "owner_protected",
+            "There must always be one active owner",
+            {"reason": "last_owner"},
+        ),
         "not_checked": ApiError(409, "not_checked", "Confirm the items were checked"),
         "pdf_not_available": ApiError(
             409, "pdf_not_available", "The PDF is not available for this status"
@@ -86,6 +92,7 @@ ALL_CODES: tuple[ErrorCode, ...] = (
     "weights_missing",
     "quotation_locked",
     "bill_exists",
+    "owner_protected",
     "not_checked",
     "pdf_not_available",
     "rate_limited",
