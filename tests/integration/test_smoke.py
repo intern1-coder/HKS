@@ -25,7 +25,9 @@ async def test_smoke_health_endpoint() -> None:
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         resp = await client.get("/api/health")
     assert resp.status_code == 200
-    assert resp.json() == {"ok": True}
+    body = resp.json()
+    assert body["ok"] is True
+    assert "time" in body
 
 
 async def test_smoke_unknown_api_route_is_404() -> None:

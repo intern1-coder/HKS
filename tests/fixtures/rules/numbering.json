@@ -1,0 +1,10 @@
+{
+  "note": "Document numbers take the year of the IST date of allocation and restart at 001 on 1 January (docs/BUSINESS_RULES.md section 6).",
+  "cases": [
+    {"id": "quotation-last-minute-of-year", "series": "quotation", "allocated_at_ist": "2026-12-31T23:59:30+05:30", "last_number_of_that_year": 42, "expected": "LE/QTN/2026/043"},
+    {"id": "quotation-first-minute-of-year", "series": "quotation", "allocated_at_ist": "2027-01-01T00:00:30+05:30", "last_number_of_that_year": 0, "expected": "LE/QTN/2027/001"},
+    {"id": "quotation-utc-evening-is-next-ist-year", "series": "quotation", "allocated_at_utc": "2026-12-31T18:45:00Z", "last_number_of_that_year": 0, "expected": "LE/QTN/2027/001"},
+    {"id": "bill-first", "series": "bill", "allocated_at_ist": "2026-12-05T15:00:00+05:30", "last_number_of_that_year": 0, "expected": "LE/INV/2026/001"},
+    {"id": "quotation-grows-to-four-digits", "series": "quotation", "allocated_at_ist": "2026-12-05T15:00:00+05:30", "last_number_of_that_year": 999, "expected": "LE/QTN/2026/1000"}
+  ]
+}

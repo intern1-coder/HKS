@@ -1,0 +1,11 @@
+{
+  "note": "Weight input in kg.gm to whole grams (docs/BUSINESS_RULES.md section 2): at most 3 decimals, never negative.",
+  "cases": [
+    {"input": "12.345", "grams": 12345},
+    {"input": "12.3", "grams": 12300},
+    {"input": "12", "grams": 12000},
+    {"input": "0.001", "grams": 1},
+    {"input": "12.3456", "error": "too_many_decimals"},
+    {"input": "-1", "error": "negative"}
+  ]
+}
