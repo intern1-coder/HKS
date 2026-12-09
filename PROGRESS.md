@@ -11,6 +11,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16 open; hosting (D22, D23, D28, D33) deferred to the deployment phase (D54); bill format D31 received | Answer D36–D41 |
 | 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
 | 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
+| 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
 
 ## Branch chain
 
@@ -31,6 +32,48 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 8 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 9 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 10 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-09 — A1 Backend skeleton (branch `p2/auth-shell`)
+
+Owner: agent build. FR IDs: NFR-05 (part). Decisions applied: D54. Cut from `main` (A0 merged as #8).
+Scope note: the prompt called A1 the "auth shell"; `plans/phases/PHASE_A_BACKEND.md` defines A1 as the
+backend skeleton and puts login, CSRF, roles and users in A2 and the frontend shell in B1/B2. The plan
+was followed; A2, B1 and B2 are not started. No pull request.
+
+### Change
+- `backend/app/config.py`: `Settings.validate_runtime()` run by `get_settings()`; staging and production refuse
+  `MOCK_API=true`, `COOKIE_SECURE=false`, empty S3 keys and the local default database password; every
+  environment requires `postgresql+asyncpg://`. Errors name settings, never values (also for malformed values).
+- `backend/app/db.py`: constraint naming convention. `backend/alembic/env.py`: URL from `DATABASE_URL`, `%` escaped, `compare_type`.
+  `backend/alembic/versions/0001_baseline.py`: empty baseline (forward and rollback: nothing).
+- `infra/docker-compose.yml`: `db` and `s3` ports bound to `127.0.0.1`. `.github/workflows/ci.yml`: migrate up, down, up.
+- Tests: `tests/integration/test_a1_skeleton.py`, `tests/unit/test_a1_config.py`. Cases A1-01 to A1-06.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `uv run ruff check . ../tests`, `ruff format --check . ../tests`, `uv run mypy app scripts` | all passed; mypy 31 files |
+| `uv run alembic upgrade head && downgrade base && upgrade head` (dev DB, port 55432) | exit 0 each |
+| `uv run python scripts/export_openapi.py --check` | up to date |
+| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` | 121 passed, 4 deselected |
+| `uv run pytest ../tests/integration -m "s3 or live"` (rebuilt stack) | 4 passed |
+| `npm run lint`, `typecheck`, `check:api`, `npm test` | exit 0; Vitest 7 passed |
+| `DB_HOST_PORT=55432 docker compose -f infra/docker-compose.yml up -d --build --wait`, `curl localhost:8000/api/health` | healthy; 200 `{"ok":true,...}`; db and s3 ports on 127.0.0.1 |
+
+Skills used: `run-tests`, `format-lint`, `api-smoke` (health only: no endpoint changed, mock contract unchanged).
+Agents: independent `verifier` review: approve, no blockers. Its medium finding (pydantic could print a secret
+value for a malformed typed field) is fixed with a test; its other notes: weak-password and `SESSION_SECRET`
+checks belong to A2, and the A1-02 snapshot is nearly empty until A2 adds tables.
+
+### Cases
+6 Pass (A1-01 to A1-06), 0 Fail, 0 Blocked. Deferred to deployment phase: the staging firewall part of A1-03.
+
+### Lessons learned
+none (no new error needed a fix entry)
+
+### Blockers / next step
+- Developer: confirm A1 only was intended; then A2 (auth, users) on this branch.
+- Storage ports are loopback-only: a phone cannot reach S3 directly; revisit in A3.
 
 ## 2026-12-09 — A0 Contract and mock API (branch `p1/mock-api`)
 

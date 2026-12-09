@@ -25,7 +25,9 @@ def make(**overrides: Any) -> Settings:
     return Settings(_env_file=None, **{**GOOD_PRODUCTION, **overrides})  # type: ignore[arg-type]
 
 
-def test_a1_05_valid_production_and_local_defaults_load() -> None:
+def test_a1_05_valid_production_and_local_defaults_load(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("APP_ENV", "MOCK_API", "COOKIE_SECURE", "DATABASE_URL", "TEST_DATABASE_URL"):
+        monkeypatch.delenv(name, raising=False)
     make().validate_runtime()
     Settings(_env_file=None).validate_runtime()  # type: ignore[call-arg]
 
@@ -109,3 +111,18 @@ def test_a1_06_ci_backend_job_runs_every_check_in_order() -> None:
         assert found >= 0, f"CI backend job lacks '{step}' after position {position}"
         position = found + len(step)
     assert re.search(r"^\s+- run: uv run alembic downgrade base$", job, re.M)
+
+
+def test_a1_05_malformed_value_names_the_setting_not_the_value(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("COOKIE_SECURE", "not-a-bool-s3cret")
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(ConfigError) as err:
+            get_settings()
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+    assert "COOKIE_SECURE" in str(err.value)
+    assert "s3cret" not in str(err.value)

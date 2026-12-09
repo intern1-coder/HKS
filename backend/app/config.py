@@ -3,6 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -73,6 +74,11 @@ def _url_password(url: str) -> str:
 
 @lru_cache
 def get_settings() -> Settings:
-    settings = Settings()
+    try:
+        settings = Settings()
+    except ValidationError as err:
+        # pydantic would print the offending values, which may be secrets: name the fields only.
+        names = sorted({".".join(str(p) for p in e["loc"]).upper() for e in err.errors()})
+        raise ConfigError("Invalid configuration: bad value for " + ", ".join(names)) from None
     settings.validate_runtime()
     return settings
