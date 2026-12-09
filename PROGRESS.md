@@ -12,7 +12,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
 | 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
-| 3b | A2 Auth, roles, users | Built on `backend/a2-auth` (2026-12-09): 28 of 28 cases Pass; verifier approved with fixes applied | Developer: run locally, decide change-password (see entry), merge. Next A3 or B1/B2 |
+| 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 36 of 36 cases Pass; two verifier reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 
 ## Branch chain
 
@@ -86,12 +86,27 @@ existing email can answer 423. Not done: expired session rows are not purged (A6
 L-008 added (asyncpg `cache lookup failed for type` after a test migrates down and up: dispose the test engine).
 
 ### Blockers / next step
-- **Decision for the owner:** `must_change_password` is set for new and reset accounts, but there is no change-password
-  endpoint in `docs/API.md` and nothing enforces it, so a temporary password stays valid until the owner resets it.
-  `SECURITY.md` says it must be changed at first login. Safe default built: nothing enforced. Proposed: add
-  `POST /auth/change-password` and block other routes until it is used (an API change; needed before B2).
-- Branch name: confirm `backend/a2-auth` is acceptable, or tell me the name you want.
-- Next: A3 (catalog) on `p3/catalog`, or B1 and B2 (staff app shell and login) on a staff-app branch.
+- Branch name: `backend/a2-auth` (the chain now lists it; A3 is `p3/catalog`). Developer: run the branch locally and merge.
+- Next: A3 (catalog) on `p3/catalog`, or B1 and B2 (staff app shell, login, change-password screen) on a staff-app branch.
+
+### Addendum: change password and the forced change (same branch, after the first A2 push)
+- `POST /auth/change-password` (current and new password, same policy as create and reset, 204, ends the user's other
+  sessions, clears `must_change_password`; a wrong current password counts towards the lockout, 423 when locked).
+- While `must_change_password` is set every route except change-password, logout and `/me` answers 403
+  `password_change_required` (after the session and CSRF checks, before the permission). `must_change_password` is in
+  `/me` and the login response. Documented in `docs/API.md` and `docs/SECURITY.md`; `docs/openapi.json` and the client regenerated.
+- First owner made by `scripts/create_owner.py` must change the password (typed on a command line); local sample users do not.
+- Review (verifier, fresh context) rejected the first version: the row re-read under `FOR UPDATE` returned the copy the
+  guard had loaded, so parallel wrong guesses could skip the lockout. Fixed with `populate_existing` on every lock-then-decide
+  select (`service.py`, `auth.py`, `users.py`); tests added that fail without it (L-009). Other findings LOW: no action.
+- Cases A2-29 to A2-36: 8 Pass. All 36 A2 cases Pass.
+- Commands: `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` 203 passed, 4 deselected;
+  `-m "s3 or live"` 4 passed on the rebuilt Docker stack; ruff, format check, mypy, `export_openapi.py --check`,
+  `npm run lint`, `typecheck`, `check:api`, `npm test` (7 passed) all pass. api-smoke on the real API: login shows the flag,
+  `/users` 403 `password_change_required`, wrong current 400, weak new 400, change 204, `/users` 200, old password 401, new 200.
+- Lessons: L-009 (docs/LESSONS_LEARNED.md); `LEARNED_LESSONS.md` created (LL-001 VERIFIED; LL-002 and LL-003 OPEN, meaning unconfirmed).
+- Deployment check recorded (also in `docs/SECURITY.md`): the sign-in email hint (only an existing account answers 423) is accepted for
+  now; before go-live the owner confirms it and a per-IP rate limit is set at the proxy for `/api/auth/login` and `/api/auth/change-password`.
 
 ## 2026-12-09 — A1 Backend skeleton (branch `p2/auth-shell`)
 
