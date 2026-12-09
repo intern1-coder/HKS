@@ -12,7 +12,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
 | 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
-| 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 36 of 36 cases Pass; two verifier reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
+| 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 
 ## Branch chain
 
@@ -107,6 +107,15 @@ L-008 added (asyncpg `cache lookup failed for type` after a test migrates down a
 - Lessons: L-009 (LEARNED_LESSONS.md); `LEARNED_LESSONS.md` created (LL-001 VERIFIED; LL-002 and LL-003 OPEN, meaning unconfirmed).
 - Deployment check recorded (also in `docs/SECURITY.md`): the sign-in email hint (only an existing account answers 423) is accepted for
   now; before go-live the owner confirms it and a per-IP rate limit is set at the proxy for `/api/auth/login` and `/api/auth/change-password`.
+
+### Addendum: fixes from the PR 10 review comment
+- `docs/DATABASE.md` users line now lists `must_change_password`, `created_at` and `updated_at` (matches migration 0002 and the model).
+  Note: case A2-23 compares the models with the migration, not with `DATABASE.md`; the doc was corrected by hand.
+- `full_name` in `UserCreate` and `UserPatch` is stripped before the length check (`PersonName` in `backend/app/schemas/misc.py`), so a blank
+  name is 400 `validation_failed` naming `full_name` instead of being saved as an empty string. New case A2-37 written first, then the test
+  (it failed 3 of 4 blank values before the fix). `docs/openapi.json` is unchanged (the schema still says minLength 1).
+- Results (2026-12-09): `uv run ruff check . ../tests`, `ruff format --check`, `uv run mypy app scripts` pass; `export_openapi.py --check` up to date;
+  `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` 208 passed, 4 deselected. All 37 A2 cases Pass.
 
 ## 2026-12-09 — A1 Backend skeleton (branch `p2/auth-shell`)
 
