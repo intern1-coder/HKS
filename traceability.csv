@@ -1,6 +1,6 @@
 ID,Requirement,Priority,Milestone,Test cases,Status,Evidence
 FR-01,Staff sign in; no public sign-up,Must,A2/B2,"A2-01,A2-02,B2-01,B2-02,A2-07,A2-08,A2-09,A2-10,A2-11,A2-12,A2-13,A2-14,A2-15,A2-21,A2-27,A2-29,A2-30,A2-31,A2-32,A2-33,A2-34,A2-36",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py, test_a2_rules.py, test_a2_schema.py); B2-01 and B2-02 not run (staff app),
-FR-02,Owner adds/deactivates users and changes roles,Must,A2/B2,"A2-03,A2-04,A2-05,B2-03,B2-04,A2-16,A2-17,A2-18,A2-19,A2-20,A2-28",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py); B2-03 and B2-04 not run (staff app),
+FR-02,Owner adds/deactivates users and changes roles,Must,A2/B2,"A2-03,A2-04,A2-05,B2-03,B2-04,A2-16,A2-17,A2-18,A2-19,A2-20,A2-28,A2-37",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py); B2-03 and B2-04 not run (staff app),
 FR-03,Each quotation records who created and changed it,Must,A2/A4,"A4-08,A4-17,A2-24",In progress,A2-24 Pass 2026-12-09 (events table is insert-only); who created/changed a quotation arrives with A4 (A4-08 and A4-17 not run),
 FR-10,Owner/office manage categories and products,Must,A3/B3,"A3-01,A3-02,B3-04,B3-05",Not started,
 FR-11,Product fields and multiple images,Must,A3/B3,"A3-03,B3-04",Not started,
