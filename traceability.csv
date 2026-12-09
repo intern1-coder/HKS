@@ -1,5 +1,5 @@
 ID,Requirement,Priority,Milestone,Test cases,Status,Evidence
-FR-01,Staff sign in; no public sign-up,Must,A2/B2,"A2-01,A2-02,B2-01,B2-02,A2-07,A2-08,A2-09,A2-10,A2-11,A2-12,A2-13,A2-14,A2-15,A2-21,A2-27",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py, test_a2_rules.py, test_a2_schema.py); B2-01 and B2-02 not run (staff app),
+FR-01,Staff sign in; no public sign-up,Must,A2/B2,"A2-01,A2-02,B2-01,B2-02,A2-07,A2-08,A2-09,A2-10,A2-11,A2-12,A2-13,A2-14,A2-15,A2-21,A2-27,A2-29,A2-30,A2-31,A2-32,A2-33,A2-34,A2-36",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py, test_a2_rules.py, test_a2_schema.py); B2-01 and B2-02 not run (staff app),
 FR-02,Owner adds/deactivates users and changes roles,Must,A2/B2,"A2-03,A2-04,A2-05,B2-03,B2-04,A2-16,A2-17,A2-18,A2-19,A2-20,A2-28",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py); B2-03 and B2-04 not run (staff app),
 FR-03,Each quotation records who created and changed it,Must,A2/A4,"A4-08,A4-17,A2-24",In progress,A2-24 Pass 2026-12-09 (events table is insert-only); who created/changed a quotation arrives with A4 (A4-08 and A4-17 not run),
 FR-10,Owner/office manage categories and products,Must,A3/B3,"A3-01,A3-02,B3-04,B3-05",Not started,
@@ -76,4 +76,4 @@ NFR-07,Activity log for changes and bills,Must,A4/A5,"A4-17",Not started,
 NFR-08,IST times and Indian number format,Must,A4/B4,"A4-27,B4-10,A5-20",Not started,
 NFR-09,Website Lighthouse 90+,Should,C6,"C6-02",Not started,
 NFR-10,Running cost target (D22),Should,—,n/a,Not started,
-NFR-11,"API contract: mock for every endpoint, openapi.json checked in CI, typed client",Must,A0,"A0-01,A0-02,A0-03,A0-04,A0-05,A0-06,A0-07,A0-08,A0-09,A0-10,A0-11,A0-12,A0-13,A0-14,A0-15,A2-25,A2-26",In progress,A2-25 and A2-26 Pass 2026-12-09 (real routes keep the mock contract; docs/openapi.json and the typed client regenerated); the A0 cases are recorded in PROGRESS.md,
+NFR-11,"API contract: mock for every endpoint, openapi.json checked in CI, typed client",Must,A0,"A0-01,A0-02,A0-03,A0-04,A0-05,A0-06,A0-07,A0-08,A0-09,A0-10,A0-11,A0-12,A0-13,A0-14,A0-15,A2-25,A2-26,A2-35",In progress,A2-25 and A2-26 Pass 2026-12-09 (real routes keep the mock contract; docs/openapi.json and the typed client regenerated); the A0 cases are recorded in PROGRESS.md,
