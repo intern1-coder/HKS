@@ -1,7 +1,7 @@
 ID,Requirement,Priority,Milestone,Test cases,Status,Evidence
-FR-01,Staff sign in; no public sign-up,Must,A2/B2,"A2-01,A2-02,B2-01,B2-02,A2-07,A2-08,A2-09",Not started,
-FR-02,Owner adds/deactivates users and changes roles,Must,A2/B2,"A2-03,A2-04,A2-05,B2-03,B2-04",Not started,
-FR-03,Each quotation records who created and changed it,Must,A2/A4,"A4-08,A4-17",Not started,
+FR-01,Staff sign in; no public sign-up,Must,A2/B2,"A2-01,A2-02,B2-01,B2-02,A2-07,A2-08,A2-09,A2-10,A2-11,A2-12,A2-13,A2-14,A2-15,A2-21,A2-27",Not started,
+FR-02,Owner adds/deactivates users and changes roles,Must,A2/B2,"A2-03,A2-04,A2-05,B2-03,B2-04,A2-16,A2-17,A2-18,A2-19,A2-20,A2-28",Not started,
+FR-03,Each quotation records who created and changed it,Must,A2/A4,"A4-08,A4-17,A2-24",Not started,
 FR-10,Owner/office manage categories and products,Must,A3/B3,"A3-01,A3-02,B3-04,B3-05",Not started,
 FR-11,Product fields and multiple images,Must,A3/B3,"A3-03,B3-04",Not started,
 FR-12,Stock not tracked,Must,—,n/a (scope),Not started,
@@ -70,10 +70,10 @@ NFR-01,Installs on Android and iPhone without stores,Must,B1/B2,"B1-01,B1-02,B1-
 NFR-02,Usable at 360 px,Must,B1,"B1-03",Not started,
 NFR-03,Quotation screen under 2 s on 4G; PDF under 2 s,Should,A4/B4,"A4-35; manual (UAT)",Not started,
 NFR-04,Totals match to the paisa everywhere,Must,A4/B4,"A4-10,A4-32,B4-20,B4-21",Not started,
-NFR-05,Server-side permissions; no browser DB access; session cookie via Vercel rewrite,Must,A1/A2,"A1-03,A1-05,A2-06,P0-08,P0-12,P0-10",In progress,P0-10 and P0-08 Pass (2026-12-08); A1-03 and A1-05 Pass (2026-12-09, test_a1_skeleton.py and test_a1_config.py); A2-06 open; P0-12 deferred to deployment phase (D54)
+NFR-05,Server-side permissions; no browser DB access; session cookie via Vercel rewrite,Must,A1/A2,"A1-03,A1-05,A2-06,P0-08,P0-12,P0-10,A2-22,A2-23",In progress,P0-10 and P0-08 Pass (2026-12-08); A1-03 and A1-05 Pass (2026-12-09, test_a1_skeleton.py and test_a1_config.py); A2-06 open; P0-12 deferred to deployment phase (D54)
 NFR-06,Backups and weekly CSV,Must,A7,"A7-06",Not started,
 NFR-07,Activity log for changes and bills,Must,A4/A5,"A4-17",Not started,
 NFR-08,IST times and Indian number format,Must,A4/B4,"A4-27,B4-10,A5-20",Not started,
 NFR-09,Website Lighthouse 90+,Should,C6,"C6-02",Not started,
 NFR-10,Running cost target (D22),Should,—,n/a,Not started,
-NFR-11,"API contract: mock for every endpoint, openapi.json checked in CI, typed client",Must,A0,"A0-01,A0-02,A0-03,A0-04,A0-05,A0-06,A0-07,A0-08,A0-09,A0-10,A0-11,A0-12,A0-13,A0-14,A0-15",Not started,
+NFR-11,"API contract: mock for every endpoint, openapi.json checked in CI, typed client",Must,A0,"A0-01,A0-02,A0-03,A0-04,A0-05,A0-06,A0-07,A0-08,A0-09,A0-10,A0-11,A0-12,A0-13,A0-14,A0-15,A2-25,A2-26",Not started,
