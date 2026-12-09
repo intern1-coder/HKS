@@ -32,6 +32,15 @@ Copy this block, newest first. Keep the error text exact so a search finds it.
 
 ## Entries
 
+### L-008 · asyncpg "cache lookup failed for type" after a migration down and up
+- Date: 2026-12-09 · Milestone: A2 · Tags: #alembic #postgres #sqlalchemy #pytest
+- Error / symptom: `asyncpg.exceptions.InternalServerError: cache lookup failed for type 17971` (shown as `sqlalchemy.exc.InternalError`) on an INSERT into a table with an enum column
+- Where: `uv run pytest ../tests/unit ../tests/integration`, a test after `test_a1_02_migrate_up_down_up` or `test_a2_23_schema_up_down_up`; passes when run alone
+- Root cause: those tests run `alembic downgrade base` and `upgrade head`, which drops and recreates the enum types with new OIDs, while the session-wide test engine keeps pooled asyncpg connections that cached the old type OIDs
+- Fix: `await test_engine.dispose()` at the end of every test that runs migrations, so the pool reconnects with fresh type information
+- Prevention: the comment and the dispose call in both tests; any new test that downgrades or upgrades the schema must do the same
+- Seen again:
+
 ### L-007 · SeaweedFS buckets missing in CI; list_buckets empty
 - Date: 2026-12-08 · Milestone: P0 · Tags: #docker #seaweedfs #s3 #ci
 - Error / symptom: CI `docker` job failed with `container lakshmi-s3-1 is unhealthy`, then at

@@ -85,6 +85,8 @@ async def test_a1_02_migrate_up_down_up(test_engine: AsyncEngine, test_database_
     after_down = await _snapshot(test_engine)
     _alembic(sync_url, "upgrade", "head")
     second = await _snapshot(test_engine)
+    # the migrations recreated the enum types: drop pooled connections that cached the old OIDs
+    await test_engine.dispose()
     assert first == second
     assert [t[0] for t in after_down["tables"]] == ["alembic_version"]
     assert first["tables"], "upgrade head created nothing, not even alembic_version"

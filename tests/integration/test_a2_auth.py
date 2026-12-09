@@ -452,8 +452,9 @@ async def test_a2_28_concurrent_demotions_never_leave_no_owner(api: Api) -> None
             b.patch(f"/api/users/{ida}", json={"role": "sales"}),
         )
         codes = sorted(r.status_code for r in (r1, r2))
-        # the loser is refused: 409 at the lock, or 401 if its session already ended
-        assert codes[0] == 200 and codes[1] in (401, 409), f"round {round_no}: {codes}"
+        # the loser is refused: 409 at the lock, 403 if it lost the owner role while waiting,
+        # or 401 if its session already ended
+        assert codes[0] == 200 and codes[1] in (401, 403, 409), f"round {round_no}: {codes}"
         owners = await api.sql("select 1 from users where role = 'owner' and is_active")
         assert len(owners) == 1
         await a.aclose()

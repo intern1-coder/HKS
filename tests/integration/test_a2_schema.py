@@ -70,7 +70,10 @@ async def test_a2_23_schema_up_down_up(test_engine: AsyncEngine, test_database_u
     assert down["triggers"] == []
 
     alembic(test_database_url, "upgrade", "head")
-    assert await _snapshot(test_engine) == first
+    second = await _snapshot(test_engine)
+    # the migrations recreated the enum types: drop pooled connections that cached the old OIDs
+    await test_engine.dispose()
+    assert second == first
 
 
 async def test_a2_23_models_match_the_migration(api: Api, test_engine: AsyncEngine) -> None:

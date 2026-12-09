@@ -12,6 +12,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
 | 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
+| 3b | A2 Auth, roles, users | Built on `backend/a2-auth` (2026-12-09): 28 of 28 cases Pass; verifier approved with fixes applied | Developer: run locally, decide change-password (see entry), merge. Next A3 or B1/B2 |
 
 ## Branch chain
 
@@ -32,6 +33,63 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 8 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 9 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 10 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-09 — A2 Auth, roles and users (branch `backend/a2-auth`)
+
+Owner: agent build. FR IDs: FR-01, FR-02, FR-03 (part), NFR-05 (part), NFR-11. Decisions applied: D17, D54.
+Cut from `main` after A1 merged (#9). Branch name: the chain in this file lists `p3/catalog` next, but that is
+A3; this slice uses `backend/a2-auth` (the `<phase>/<slice>` rule). No pull request.
+
+### Change
+- `backend/app/domain/permissions.py`: the permission catalogue (one source; the mock uses it too) and
+  `backend/app/domain/passwords.py`: password policy (12+ characters, no default or common words such as
+  `lakshmi` or `password`, not built from the email name, 256 at most).
+- Migration `0002_users_sessions_events`: enums `user_role` and `quotation_event_type`; tables `users`, `sessions`,
+  `quotation_events`; trigger that refuses UPDATE on `quotation_events`. Downgrade drops all of it.
+  Models in `backend/app/models`.
+- `backend/app/auth/`: Argon2id hashing (run off the event loop), random session and CSRF tokens stored only as
+  HMAC-SHA256 digests (key `SESSION_SECRET`), login with lockout (5 failures, 15 minutes, row locked), 30-day sessions.
+- `backend/app/routes/auth.py` and `users.py`: login, logout, `/me`, `/users` (create, role, deactivate, reset password,
+  last-owner guard with row locks). Mounted when `MOCK_API` is off; the mock keeps working as in A0. Check order:
+  session, CSRF, permission, then validation. Sessions end on role change, deactivation and password reset.
+- Contract: new error `owner_protected` (409, `details.reason` `self` or `last_owner`); `max_length` 256 on password
+  fields; `docs/API.md`, `docs/SECURITY.md`, regenerated `docs/openapi.json` and `frontend/shared` client.
+- Config: `SESSION_SECRET` is required (32+ random characters) in staging and production.
+- Scripts: `scripts/create_owner.py` (first owner, any environment, strict), `scripts/seed.py` creates one sample user
+  per role (local and test only; refuses staging and production). `.env.example`: `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD`.
+- Tests: `tests/integration/test_a2_auth.py`, `test_a2_schema.py`, `support.py`; `tests/unit/test_a2_rules.py`. Three
+  earlier tests changed because A2 changed what they assert: A0-10 (mock off now serves health and the A2 endpoints),
+  A1-02 (the snapshot ignores PostgreSQL's OID-based NOT NULL names), A1-05 (the valid production set has a `SESSION_SECRET`).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `uv run ruff check . ../tests`, `ruff format --check . ../tests`, `uv run mypy app scripts` | passed; 71 files formatted; mypy 42 files |
+| `uv run python scripts/export_openapi.py --check` | up to date |
+| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` (db on 55432) | 193 passed, 4 deselected |
+| `DB_HOST_PORT=55432 docker compose -f infra/docker-compose.yml up -d --build --wait`, then `uv run pytest ../tests/integration -m "s3 or live"` | healthy; 4 passed |
+| api-smoke against the real API (`uvicorn`, mock off, dev DB, seeded users): `/me` without cookie, bad login, login, `/me`, POST `/users` without CSRF, weak password, list, owner deactivates self, unbuilt route, logout | 401, 401, 200 with HttpOnly SameSite=lax cookie, 200, 403 `csrf_failed`, 400 naming `temporary_password`, 200 (4 users, no secrets), 409 `owner_protected`, 404, 204 then 401 |
+| `npm run lint`, `typecheck`, `check:api`, `npm test` | exit 0; Vitest 7 passed |
+
+Skills used: `run-tests`, `format-lint`, `api-smoke`. Agents: independent `verifier` review (fresh context): approve, no
+blockers. Its findings fixed: Argon2 blocked the event loop and passwords had no length limit (now threadpool and
+256 max), an owner demoted while waiting kept going (now refused 403), duplicate-email message (now checks the
+constraint), `last_seen_at` refresh untested (test added). Accepted and documented in `docs/SECURITY.md`: only an
+existing email can answer 423. Not done: expired session rows are not purged (A6 job).
+
+### Cases
+28 Pass (A2-01 to A2-28), 0 Fail, 0 Blocked. Not covered here: staff-app cases B2-*.
+
+### Lessons learned
+L-008 added (asyncpg `cache lookup failed for type` after a test migrates down and up: dispose the test engine).
+
+### Blockers / next step
+- **Decision for the owner:** `must_change_password` is set for new and reset accounts, but there is no change-password
+  endpoint in `docs/API.md` and nothing enforces it, so a temporary password stays valid until the owner resets it.
+  `SECURITY.md` says it must be changed at first login. Safe default built: nothing enforced. Proposed: add
+  `POST /auth/change-password` and block other routes until it is used (an API change; needed before B2).
+- Branch name: confirm `backend/a2-auth` is acceptable, or tell me the name you want.
+- Next: A3 (catalog) on `p3/catalog`, or B1 and B2 (staff app shell and login) on a staff-app branch.
 
 ## 2026-12-09 — A1 Backend skeleton (branch `p2/auth-shell`)
 
