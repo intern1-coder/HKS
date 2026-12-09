@@ -11,7 +11,7 @@ OUT = Path(__file__).resolve().parents[2] / "docs" / "openapi.json"
 
 
 def render() -> str:
-    return json.dumps(create_app().openapi(), indent=2, sort_keys=True) + "\n"
+    return json.dumps(create_app(mock=True).openapi(), indent=2, sort_keys=True) + "\n"
 
 
 def main() -> int:
