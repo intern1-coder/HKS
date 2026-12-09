@@ -10,7 +10,7 @@ This file is how the next developer or Claude session knows where things stand.
 |---|---|---|---|
 | 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16 open; hosting (D22, D23, D28, D33) deferred to the deployment phase (D54); bill format D31 received | Answer D36–D41 |
 | 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
-| 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 14 of 15 cases Pass locally, A0-13 (CI) after the push; independent review done (see the entry) | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
+| 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
 
 ## Branch chain
 
@@ -74,7 +74,7 @@ Skills used: `run-tests`, `format-lint`, `api-smoke` (every stub endpoint called
 
 ### Cases
 A0-01 to A0-12, A0-14 and A0-15 Pass (evidence: the tests above; the case rows hold the file names).
-A0-13 (CI fails on a stale schema or client) is recorded from the CI run on the pushed branch.
+A0-13 Pass: CI run 48256284275 on the pushed branch, backend, frontend and docker jobs success.
 Within the cases: A0-02 also proved that `export_openapi.py --check` exits 1 on an edited file.
 
 ### Independent review (verifier agent, separate context)
@@ -84,7 +84,7 @@ Within the cases: A0-02 also proved that `export_openapi.py --check` exits 1 on 
   spam-check error; no upper bounds; no per-unit quantity rules; 405 answered as not_found by accident;
   D-number missing for mm precision). All were fixed in commits 673145f and 810aa2b with new cases
   A0-14 and A0-15 and tests.
-- Review 2 (after the fixes): see below.
+- Review 2 (after the fixes): approved. Notes: re-run A0-11 (Docker live walk) locally before merge; set `COOKIE_SECURE=true` in the deployment phase.
 
 ### Not done / flagged
 - Lane: the typed client lives in `frontend/shared`, which is a Phase B lane, but `plans/phases/PHASE_A_BACKEND.md`
