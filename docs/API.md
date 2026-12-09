@@ -10,9 +10,14 @@ same branch as the regenerated `docs/openapi.json`.**
 
 - One API (`https://api.<domain>/api`) for both front ends; CORS allows only the staff and
   website origins.
-- JSON only. Money as integer paise, weight as integer grams, times as ISO-8601 UTC strings.
-- Auth: session cookie (HTTP-only, Secure, SameSite=Lax) set by `POST /api/auth/login`; every
-  state-changing request also sends the `X-CSRF-Token` header. Every route names **one
+- JSON only. Money as integer paise, weight as integer grams, times as ISO-8601 UTC strings, ids as
+  UUIDs, phones as `+91XXXXXXXXXX`. Quantities and millimetre sizes are **decimal strings**
+  (`"12.345"` kg, `"1.2"` mm: at most 3 and 2 decimals), so no float is ever sent. Sheet width and
+  length are whole millimetres. Money is at most 10^12 paise and weight at most 10^9 grams (safe as JavaScript
+  numbers). Quantities of `pcs`, `sheet` and `length` are whole numbers of at least 1; the other units are above zero.
+- Auth: session cookie `lakshmi_session` (HTTP-only, SameSite=Lax, and Secure wherever the site is served over
+  HTTPS: `COOKIE_SECURE=true`; off for local HTTP, D54) set by `POST /api/auth/login`,
+  which also returns the CSRF token; every state-changing request sends it in the `X-CSRF-Token` header. Every route names **one
   permission** (`SECURITY.md`), checked before validation and before any side effect.
 - Lists: `?page=1&page_size=25` → `{ items, page, page_size, total }`.
 - Writes that may be retried (offline outbox) are idempotent by client-generated `id`.
@@ -24,20 +29,47 @@ same branch as the regenerated `docs/openapi.json`.**
 
 | HTTP | `code` | When |
 |---|---|---|
-| 400 | `validation_failed` | Pydantic validation; `details.fields` lists problems (FastAPI's 422 is mapped to this shape) |
+| 400 | `validation_failed` | Pydantic validation; `details.fields` lists problems as `{field, message}` (FastAPI's 422 is mapped to this shape) |
 | 401 | `unauthenticated` | missing/expired session, inactive user, wrong email or password (same message for both) |
 | 403 | `csrf_failed` | missing or wrong CSRF token |
-| 423 | `account_locked` | 5 failed logins, locked 15 minutes |
+| 423 | `account_locked` | 5 failed logins, locked 15 minutes; `details.locked_until` |
 | 403 | `forbidden_role` | role lacks the route's permission; `details.permission` |
 | 404 | `not_found` | |
 | 409 | `version_conflict` | stale `version` on save; `details.server` holds the current quotation |
-| 409 | `invalid_transition` | status change not allowed (`BUSINESS_RULES.md` §3) |
+| 409 | `invalid_transition` | status change not allowed (`BUSINESS_RULES.md` §3); `details.from`, `details.to` |
 | 409 | `weights_missing` | issuing a bill with unweighed per-kg lines; `details.item_ids` |
 | 409 | `quotation_locked` | edit/cancel a quotation that has a bill draft or issued bill |
-| 409 | `bill_exists` | Make bill when the quotation already has a bill draft or issued bill |
+| 409 | `bill_exists` | Make bill when the quotation already has a bill draft or issued bill; `details.bill_id` |
 | 409 | `not_checked` | bill request without `checked: true` |
 | 409 | `pdf_not_available` | quotation PDF before `confirmed`, or bill PDF before issue |
-| 429 | `rate_limited` | enquiry form |
+| 429 | `rate_limited` | enquiry form; `details.retry_after_seconds` |
+
+## Schemas and typed client
+
+Request and response bodies are defined by the app's Pydantic models and published in
+`docs/openapi.json` (generated, never edited by hand; `scripts/export_openapi.py --check` fails when it
+is stale). The front ends use the typed client in `frontend/shared/src/api` (`npm run generate:api`,
+`npm run check:api`). Creates answer 201, deletes and logout 204, files are `attachment` downloads.
+Every route carries its permission as `x-permission` in the schema. Pages are `{ items, page, page_size, total }`.
+
+Open for A3 (D55): `docs/DATABASE.md` stores millimetre sizes as integers, but the sample catalog has 1.2 mm
+sheets and 19.05 mm pipes, so the contract sends them as decimal strings until A3 settles the column type.
+
+## Mock mode (A0)
+
+With `MOCK_API=true` (the Docker Compose default) every endpoint below is served from **fixed
+placeholder data** built from the P0 sample catalog, so the screens can be built before the real
+backend exists. Nothing is stored: a save returns the sample record with the version rules applied.
+- Every mock response carries `X-Data-Source: mock-sample`.
+- Sign in as `owner@example.test`, `sales@example.test`, `office@example.test` or
+  `accountant@example.test` with any non-empty password; the role decides the permissions
+  (`SECURITY.md`), the cookie and CSRF rules are the real ones.
+- Send `X-Mock-Error: <code>` (any code in the table above) to any route to get that error. It is checked
+  first, before the session, CSRF and permission checks, so it can force any code on any route.
+  Natural errors also occur: an unknown id is 404, a stale `version` 409, Make bill on a draft quotation 409.
+- Sample ids are stable: one quotation per status, bills (draft with weights, draft without weights,
+  issued, cancelled) and enquiries are listed by the list routes.
+- Without `MOCK_API` only `/api/health` exists until the real endpoints land (A1 onward).
 
 ## Endpoints
 
@@ -61,14 +93,14 @@ same branch as the regenerated `docs/openapi.json`.**
 | POST `/quotations/{id}/bill` | `bills.issue` | Make bill: approved quotation → new bill draft with a copy of its lines; 409 `invalid_transition` if not approved, `bill_exists` if it has one |
 | PUT `/bills/{id}` | `bills.issue` | create a direct bill draft (no `quotation_id`) or update a draft (idempotent, `version`): customer, items with `actual_grams`, discount, round_off; returns server totals |
 | POST `/bills/{id}/issue` | `bills.issue` | body `{ version, checked: true }` → number, snapshot, stored PDF; linked quotation → `billed` |
-| DELETE `/bills/{id}` | `bills.issue` (creator) or owner | discard a draft only |
+| DELETE `/bills/{id}` | `bills.issue` (creator) or owner | discard a draft only; anyone else gets 403 `forbidden_role` with `details.permission` `bills.issue` and `details.reason` `creator_or_owner_only`; 409 `invalid_transition` (`details.from`) when it is not a draft |
 | GET `/bills/{id}` · GET `/bills?status&from&to&q&source` | `quotations.view` | bill and list; `source` = `quotation` or `direct` |
 | POST `/bills/{id}/cancel` | `bills.cancel` | issued bill; body `{ reason }`; linked quotation → `approved` |
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
 | GET `/users` · POST · PATCH `/{id}` | `users.manage` | create with a temporary password (changed at first login), role, deactivate, reset password |
 | GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms |
-| POST `/push/subscriptions` · DELETE | any staff | Web Push subscription |
+| POST `/push/subscriptions` · DELETE | any staff | Web Push subscription; DELETE takes `?endpoint=` |
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |
 | GET `/reports/summary?from&to&preset&group` | `reports.view` | FR-96 as JSON; `preset` = `this_week`, `last_week`, `this_month`, `last_month` (overrides `from`/`to`); `group` = `day` or `week` |
 | GET `/reports/items?from&to&preset` | `reports.view` | FR-97 as JSON |
@@ -88,4 +120,4 @@ Public (used by the website):
 | Method & path | Auth | Purpose |
 |---|---|---|
 | GET `/public/catalog` · GET `/public/products/{slug}` | public | published categories and products, **never rates**; used at build time for pre-rendering |
-| POST `/public/enquiries` | Turnstile token + 5 per IP per hour | create enquiry; queues `notify_new_enquiry` |
+| POST `/public/enquiries` | Turnstile token + 5 per IP per hour | create enquiry; queues `notify_new_enquiry`; a missing or failed Turnstile token is 400 `validation_failed` with `details.fields` naming `turnstile_token`; the sixth in an hour is 429 |

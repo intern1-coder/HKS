@@ -1,0 +1,159 @@
+from typing import Any
+from uuid import UUID
+
+from pydantic import Field
+
+from app.schemas.common import (
+    LengthOption,
+    Millimetres,
+    Out,
+    PageMeta,
+    Paise,
+    PricingBasis,
+    Schema,
+    SellingUnit,
+)
+
+
+class Category(Out):
+    id: UUID
+    parent_id: UUID | None
+    name: str
+    slug: str
+    description: str
+    image_path: str | None
+    sort_order: int
+    is_published: bool
+
+
+class CategoryIn(Schema):
+    name: str = Field(min_length=1)
+    slug: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    description: str = ""
+    parent_id: UUID | None = None
+    sort_order: int = 0
+    is_published: bool = False
+
+
+class CategoryPatch(Schema):
+    name: str | None = Field(default=None, min_length=1)
+    description: str | None = None
+    sort_order: int | None = None
+    is_published: bool | None = None
+
+
+class Variant(Out):
+    id: UUID
+    label: str
+    size_mm: Millimetres | None
+    thickness_mm: Millimetres | None
+    length_option: LengthOption | None
+    sheet_width_mm: int | None
+    sheet_length_mm: int | None
+    default_rate_paise: Paise | None
+    approx_grams_per_unit: int | None
+    sort_order: int
+
+
+class VariantIn(Schema):
+    label: str = Field(min_length=1)
+    size_mm: Millimetres | None = None
+    thickness_mm: Millimetres | None = None
+    length_option: LengthOption | None = None
+    sheet_width_mm: int | None = None
+    sheet_length_mm: int | None = None
+    default_rate_paise: Paise | None = None
+    approx_grams_per_unit: int | None = Field(default=None, gt=0)
+    sort_order: int = 0
+
+
+class ProductImage(Out):
+    id: UUID
+    url: str
+    alt_text: str
+    sort_order: int
+
+
+class ProductSummary(Out):
+    id: UUID
+    category_id: UUID
+    name: str
+    slug: str
+    grade: str | None
+    finish: str | None
+    selling_unit: SellingUnit
+    pricing_basis: PricingBasis
+    default_rate_paise: Paise | None
+    is_published: bool
+    is_active: bool
+    thumbnail_url: str | None
+    variant_count: int
+
+
+class Product(ProductSummary):
+    description: str
+    specs: dict[str, Any]
+    variants: list[Variant]
+    images: list[ProductImage]
+
+
+class ProductIn(Schema):
+    category_id: UUID
+    name: str = Field(min_length=1)
+    slug: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    description: str = ""
+    grade: str | None = None
+    finish: str | None = None
+    selling_unit: SellingUnit
+    pricing_basis: PricingBasis
+    default_rate_paise: Paise | None = None
+    specs: dict[str, Any] = Field(default_factory=dict)
+    is_published: bool = False
+    variants: list[VariantIn] = Field(min_length=1)
+
+
+class ProductPatch(Schema):
+    name: str | None = Field(default=None, min_length=1)
+    description: str | None = None
+    grade: str | None = None
+    finish: str | None = None
+    default_rate_paise: Paise | None = None
+    is_published: bool | None = None
+    is_active: bool | None = None
+
+
+class ProductPage(PageMeta):
+    items: list[ProductSummary]
+
+
+# Public (website): never any rate or price field.
+class PublicVariant(Out):
+    label: str
+    size_mm: Millimetres | None
+    thickness_mm: Millimetres | None
+    length_option: LengthOption | None
+
+
+class PublicProduct(Out):
+    slug: str
+    name: str
+    description: str
+    category_slug: str
+    grade: str | None
+    finish: str | None
+    selling_unit: SellingUnit
+    variants: list[PublicVariant]
+    images: list[ProductImage]
+
+
+class PublicCategory(Out):
+    slug: str
+    name: str
+    description: str
+    image_path: str | None
+    sort_order: int
+    products: list[PublicProduct]
+
+
+class PublicCatalog(Out):
+    categories: list[PublicCategory]

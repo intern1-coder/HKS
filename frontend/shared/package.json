@@ -2,5 +2,18 @@
   "name": "@lakshmi/shared",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "openapi-typescript": "^7.13.0"
+  },
+  "scripts": {
+    "generate:api": "openapi-typescript ../../docs/openapi.json --default-non-nullable false -o src/api/schema.d.ts",
+    "check:api": "node scripts/check-api.mjs"
+  }
 }

@@ -63,6 +63,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives. Until then the seed uses the **SAMPLE** catalog `backend/scripts/data/sample_catalog.json` (placeholder data from what Indian SS traders commonly stock, P0) | BUSINESS_RULES §2, PRODUCT_CATALOG |
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
+| D55 | Precision of millimetre sizes: `docs/DATABASE.md` says integer mm, but the sample catalog has 1.2 mm sheets and 19.05 mm pipes. | The API sends `size_mm` and `thickness_mm` as decimal strings with at most 2 decimals; A3 picks the column type (for example `numeric(6,2)`). | DATABASE §product_variants, API |
 
 ## Deferred to deployment phase
 

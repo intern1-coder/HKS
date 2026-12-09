@@ -1,0 +1,8 @@
+{
+  "note": "Golden totals: total = subtotal - discount + round_off; round off brings the total to the nearest rupee (-50 to +50 paise).",
+  "cases": [
+    {"id": "discount-and-round-off", "line_amounts_paise": [6195125], "discount_paise": 50000, "round_off": true, "expected_subtotal_paise": 6195125, "expected_round_off_paise": -25, "expected_total_paise": 6145100},
+    {"id": "round-off-up", "line_amounts_paise": [10075], "discount_paise": 0, "round_off": true, "expected_subtotal_paise": 10075, "expected_round_off_paise": 25, "expected_total_paise": 10100},
+    {"id": "round-off-off", "line_amounts_paise": [204000, 4416125, 1575000], "discount_paise": 0, "round_off": false, "expected_subtotal_paise": 6195125, "expected_round_off_paise": 0, "expected_total_paise": 6195125}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "note": "Golden line-amount cases from plans/ACCEPTANCE_CASES.md. Synthetic. Money in whole paise, weight in whole grams; each multiplication rounds half up to the paisa once (docs/BUSINESS_RULES.md section 2).",
+  "cases": [
+    {"id": "elbow-24-pcs", "unit": "pcs", "pricing_basis": "per_unit", "quantity": "24", "rate_paise": 8500, "weight_grams": null, "expected_amount_paise": 204000, "expected_is_estimate": false},
+    {"id": "pipe-10-lengths-estimated", "unit": "length", "pricing_basis": "per_kg", "quantity": "10", "rate_paise": 24500, "weight_grams": 182500, "weight_is_actual": false, "expected_amount_paise": 4471250, "expected_is_estimate": true},
+    {"id": "pipe-10-lengths-actual", "unit": "length", "pricing_basis": "per_kg", "quantity": "10", "rate_paise": 24500, "weight_grams": 180250, "weight_is_actual": true, "expected_amount_paise": 4416125, "expected_is_estimate": false},
+    {"id": "sheets-5", "unit": "sheet", "pricing_basis": "per_unit", "quantity": "5", "rate_paise": 315000, "weight_grams": null, "expected_amount_paise": 1575000, "expected_is_estimate": false},
+    {"id": "half-up-on-the-paisa", "unit": "kg", "pricing_basis": "per_kg", "quantity": "0.001", "rate_paise": 50, "weight_grams": 1, "weight_is_actual": true, "expected_amount_paise": 0, "expected_is_estimate": false},
+    {"id": "half-up-exact-half", "unit": "kg", "pricing_basis": "per_kg", "quantity": "0.010", "rate_paise": 50, "weight_grams": 10, "weight_is_actual": true, "expected_amount_paise": 1, "expected_is_estimate": false}
+  ]
+}

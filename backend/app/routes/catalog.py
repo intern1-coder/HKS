@@ -1,0 +1,223 @@
+"""Categories, products and product images."""
+
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, File, Query, Response, UploadFile
+
+from app.errors import ApiError
+from app.mock import data
+from app.routes.deps import endpoint
+from app.schemas.catalog import (
+    Category,
+    CategoryIn,
+    CategoryPatch,
+    Product,
+    ProductImage,
+    ProductIn,
+    ProductPage,
+    ProductPatch,
+    Variant,
+)
+
+router = APIRouter(tags=["catalog"])
+
+
+def _category(category_id: UUID) -> Category:
+    for c in data.CATEGORIES:
+        if c.id == category_id:
+            return c
+    raise ApiError(404, "not_found", "Category not found")
+
+
+def _product(product_id: UUID) -> Product:
+    p = data.PRODUCTS.get(product_id)
+    if p is None:
+        raise ApiError(404, "not_found", "Product not found")
+    return p
+
+
+@endpoint(
+    router,
+    "GET",
+    "/categories",
+    perm="any",
+    response_model=list[Category],
+    operation_id="list_categories",
+)
+async def list_categories() -> list[Category]:
+    """All categories (sample catalog)."""
+    return data.CATEGORIES
+
+
+@endpoint(
+    router,
+    "POST",
+    "/categories",
+    perm="catalog.edit",
+    status_code=201,
+    response_model=Category,
+    operation_id="create_category",
+)
+async def create_category(body: CategoryIn) -> Category:
+    return Category(
+        id=data.uid("category", body.slug),
+        parent_id=body.parent_id,
+        name=body.name,
+        slug=body.slug,
+        description=body.description,
+        image_path=None,
+        sort_order=body.sort_order,
+        is_published=body.is_published,
+    )
+
+
+@endpoint(
+    router,
+    "PATCH",
+    "/categories/{category_id}",
+    perm="catalog.edit",
+    response_model=Category,
+    operation_id="update_category",
+)
+async def update_category(category_id: UUID, body: CategoryPatch) -> Category:
+    return _category(category_id).model_copy(update=body.model_dump(exclude_unset=True))
+
+
+@endpoint(
+    router,
+    "DELETE",
+    "/categories/{category_id}",
+    perm="catalog.edit",
+    status_code=204,
+    operation_id="delete_category",
+)
+async def delete_category(category_id: UUID) -> Response:
+    _category(category_id)
+    return Response(status_code=204)
+
+
+@endpoint(
+    router, "GET", "/products", perm="any", response_model=ProductPage, operation_id="list_products"
+)
+async def list_products(
+    category: Annotated[UUID | None, Query(description="Category id")] = None,
+    q: Annotated[str | None, Query(description="Search in name and grade")] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 25,
+) -> ProductPage:
+    """Search products (sample catalog), with rates."""
+    found = [
+        data.product_summary(p)
+        for p in data.PRODUCTS.values()
+        if (category is None or p.category_id == category)
+        and (not q or q.lower() in f"{p.name} {p.grade or ''}".lower())
+    ]
+    items, total = data.page(found, page, page_size)
+    return ProductPage(items=items, page=page, page_size=page_size, total=total)
+
+
+@endpoint(
+    router,
+    "GET",
+    "/products/{product_id}",
+    perm="any",
+    response_model=Product,
+    operation_id="get_product",
+)
+async def get_product(product_id: UUID) -> Product:
+    """One product with variants, images and rates."""
+    return _product(product_id)
+
+
+@endpoint(
+    router,
+    "POST",
+    "/products",
+    perm="catalog.edit",
+    status_code=201,
+    response_model=Product,
+    operation_id="create_product",
+)
+async def create_product(body: ProductIn) -> Product:
+    pid = data.uid("product", body.slug)
+    variants = [
+        Variant(id=data.uid("variant", f"{body.slug}:{v.label}"), **v.model_dump())
+        for v in body.variants
+    ]
+    return Product(
+        id=pid,
+        category_id=body.category_id,
+        name=body.name,
+        slug=body.slug,
+        grade=body.grade,
+        finish=body.finish,
+        selling_unit=body.selling_unit,
+        pricing_basis=body.pricing_basis,
+        default_rate_paise=body.default_rate_paise,
+        is_published=body.is_published,
+        is_active=True,
+        thumbnail_url=None,
+        variant_count=len(variants),
+        description=body.description,
+        specs=body.specs,
+        variants=variants,
+        images=[],
+    )
+
+
+@endpoint(
+    router,
+    "PATCH",
+    "/products/{product_id}",
+    perm="catalog.edit",
+    response_model=Product,
+    operation_id="update_product",
+)
+async def update_product(product_id: UUID, body: ProductPatch) -> Product:
+    return _product(product_id).model_copy(update=body.model_dump(exclude_unset=True))
+
+
+@endpoint(
+    router,
+    "DELETE",
+    "/products/{product_id}",
+    perm="catalog.edit",
+    status_code=204,
+    operation_id="delete_product",
+)
+async def delete_product(product_id: UUID) -> Response:
+    _product(product_id)
+    return Response(status_code=204)
+
+
+@endpoint(
+    router,
+    "POST",
+    "/products/{product_id}/images",
+    perm="catalog.edit",
+    status_code=201,
+    response_model=ProductImage,
+    operation_id="upload_product_image",
+)
+async def upload_product_image(
+    product_id: UUID, file: Annotated[UploadFile, File()]
+) -> ProductImage:
+    """Multipart upload. The real API resizes to 1600 px and stores it in S3.
+
+    The mock keeps nothing.
+    """
+    _product(product_id)
+    return data.sample_image(product_id)
+
+
+@endpoint(
+    router,
+    "DELETE",
+    "/images/{image_id}",
+    perm="catalog.edit",
+    status_code=204,
+    operation_id="delete_product_image",
+)
+async def delete_product_image(image_id: UUID) -> Response:
+    return Response(status_code=204)

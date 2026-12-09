@@ -12,3 +12,5 @@ export function formatPaise(paise: number): string {
   const rest = String(abs % 100).padStart(2, '0');
   return `${sign}₹${rupees.toLocaleString('en-IN')}.${rest}`;
 }
+
+export * from './api/client';
