@@ -79,13 +79,15 @@ cd backend
 uv sync
 uv run alembic upgrade head && uv run python scripts/seed.py
 uv run ruff check . && uv run ruff format --check . && uv run mypy app
-uv run pytest ../tests/unit ../tests/integration
-uv run python scripts/export_openapi.py --check      # docs/openapi.json up to date
+uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"   # as the CI backend job
+uv run pytest ../tests/integration -m "s3 or live"   # needs the Compose stack (MOCK_API=true is its default)
+uv run python scripts/export_openapi.py --check      # docs/openapi.json up to date (drop --check to regenerate)
 cd ../frontend
 npm ci
 npm run dev -w staff        # http://localhost:5173
 npm run dev -w web          # http://localhost:5174
 npm run lint && npm run typecheck && npm test   # ESLint, tsc, Vitest (incl. golden rule cases)
+npm run generate:api        # typed client from docs/openapi.json; npm run check:api fails if stale
 npx playwright install chromium   # once per machine
 npm run test:e2e            # Playwright (tests/e2e)
 ```
