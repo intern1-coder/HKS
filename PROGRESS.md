@@ -81,7 +81,7 @@ check (needs a proxy limit, recorded as a deployment check); a 50 MP image decod
 31 Pass (A3-01 to A3-31), 0 Fail, 0 Blocked. Not covered here: the staff catalog screens (B3) and the website pages (C3).
 
 ### Lessons learned
-L-010 (IntegrityError at flush escaped the try: 500 for a duplicate slug) and L-011 (MPO photos) added to `LEARNED_LESSONS.md`.
+L-010 (IntegrityError at flush escaped the try: 500 for a duplicate slug), L-011 (MPO photos) and L-012 (MissingGreenlet after a rollback in the category delete race; found by CI, the local run had not reached the race) added to `LEARNED_LESSONS.md`.
 
 ### Blockers / next step
 - **For the owner / B3:** variants can only be set when a product is created; `PATCH /products/{id}` changes product fields only, and the

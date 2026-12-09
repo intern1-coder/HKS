@@ -269,13 +269,14 @@ async def delete_category(
     row = await db.get(CategoryRow, category_id)
     if row is None:
         raise ApiError(404, "not_found", "Category not found")
+    cid = row.id  # a rollback expires `row`; an async session cannot reload it lazily
 
     async def counts() -> dict[str, int]:
         products = await db.scalar(
-            select(func.count()).select_from(ProductRow).where(ProductRow.category_id == row.id)
+            select(func.count()).select_from(ProductRow).where(ProductRow.category_id == cid)
         )
         children = await db.scalar(
-            select(func.count()).select_from(CategoryRow).where(CategoryRow.parent_id == row.id)
+            select(func.count()).select_from(CategoryRow).where(CategoryRow.parent_id == cid)
         )
         return {"products": products or 0, "children": children or 0}
 

@@ -90,6 +90,15 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 
 ## Errors and fixes (L)
 
+### L-012 · MissingGreenlet after a rollback; a race test that sleeps may never reach the race
+- Date: 2026-12-09 · Milestone: A3 · Tags: #sqlalchemy #pytest #ci
+- Error / symptom: `sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_() here` in `DELETE /api/categories/{id}` when a product was inserted at the same moment; CI failed `test_a3_24_delete_waits_for_a_product_inserted_at_the_same_time`, the same test passed locally three times
+- Where: `backend/app/routes/catalog_api.py` `delete_category`, the `except IntegrityError` path that re-counts after `db.rollback()`
+- Root cause: (1) `rollback()` expires every loaded object even with `expire_on_commit=False`, and an async session cannot reload `row.id` lazily, so reading it after the rollback raised. (2) The test waited a fixed 0.5 s before committing the other transaction, so locally the delete often had not reached the database yet and the failing path never ran; on CI it did.
+- Fix: read the id into a local (`cid = row.id`) before anything can roll back; the test now waits until `pg_locks` shows a lock that is not granted (the delete is really blocked) before it commits
+- Prevention: the deterministic wait in `test_a3_24_*` (mutation-checked: it fails without the fix); never read an ORM attribute after `rollback()` in async code; do not use `sleep` to order a race in a test, wait for the condition
+- Seen again:
+
 ### L-011 · Phone photos refused: Pillow reports some JPEGs as MPO
 - Date: 2026-12-09 · Milestone: A3 · Tags: #api #s3 #android #ios
 - Error / symptom: `400 validation_failed` with field `file` "must be a JPEG, PNG or WebP picture" for a normal camera JPEG (found in review; `MpoImageFile.format == "MPO"`)

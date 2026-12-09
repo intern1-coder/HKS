@@ -235,7 +235,13 @@ async def test_a3_24_delete_waits_for_a_product_inserted_at_the_same_time(
             {"c": cat["id"]},
         )
         waiting = asyncio.create_task(c.delete(f"/api/categories/{cat['id']}"))
-        await asyncio.sleep(0.5)
+        # commit only once the delete is really blocked on the other transaction's lock
+        for _ in range(100):
+            if await api.sql("select 1 from pg_locks where not granted"):
+                break
+            await asyncio.sleep(0.1)
+        else:
+            raise AssertionError("the delete never waited for the lock")
         await other.commit()
     resp = await waiting
     assert resp.status_code == 409
