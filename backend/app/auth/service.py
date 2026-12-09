@@ -48,7 +48,12 @@ async def authenticate(
     """Check a login. The caller commits whatever the outcome (failures are counted)."""
     now = utcnow()
     user = (
-        await db.execute(select(User).where(User.email == normalize_email(email)).with_for_update())
+        await db.execute(
+            select(User)
+            .where(User.email == normalize_email(email))
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
     ).scalar_one_or_none()
     if user is None:
         await security.verify_password_async(security.DUMMY_HASH, password)
@@ -113,6 +118,7 @@ async def lock_active_owners(db: AsyncSession) -> list[User]:
                 .where(User.role == "owner", User.is_active.is_(True))
                 .order_by(User.id)
                 .with_for_update()
+                .execution_options(populate_existing=True)
             )
         ).scalars()
     )

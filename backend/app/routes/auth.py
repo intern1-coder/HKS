@@ -141,7 +141,12 @@ async def change_password(
     current password counts towards the sign-in lockout."""
     who = principal(request)
     user = (
-        await db.execute(select(User).where(User.id == who.user_id).with_for_update())
+        await db.execute(
+            select(User)
+            .where(User.id == who.user_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
     ).scalar_one()
     now = service.utcnow()
     if user.locked_until is not None and user.locked_until > now:

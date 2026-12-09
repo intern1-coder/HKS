@@ -1,8 +1,10 @@
 """A2-29 to A2-34 and A2-36: change password and the forced change of a temporary password."""
 
+import asyncio
 from collections.abc import Awaitable, Callable
 
 import httpx
+from sqlalchemy import text
 from support import STRONG, Api
 
 SignedIn = Callable[..., Awaitable[httpx.AsyncClient]]
@@ -177,3 +179,37 @@ async def test_a2_34_flag_in_login_and_me(api: Api) -> None:
             login = await api.login(c, email)
             assert login.json()["user"]["must_change_password"] is expected
             assert (await c.get("/api/me")).json()["must_change_password"] is expected
+
+
+async def test_a2_30_parallel_wrong_attempts_still_lock_the_account(api: Api) -> None:
+    """Six wrong current passwords sent at the same moment from one session: the row lock must
+    make every attempt see the real count (a stale copy would let them all count as the first)."""
+    a, _ = await _two_sessions(api)
+    body = {"current_password": "wrong-password-1", "new_password": NEW}
+    results = await asyncio.gather(
+        *[a.post("/api/auth/change-password", json=body) for _ in range(6)]
+    )
+    assert sorted(r.status_code for r in results) == [400, 400, 400, 400, 400, 423]
+    (row,) = await api.sql("select locked_until is not null, failed_login_count from users")
+    assert row == (True, 0)
+
+
+async def test_a2_33_a_stale_actor_row_is_not_trusted(api: Api) -> None:
+    """The row the guard loaded must be re-read under the lock: an owner demoting themselves
+    while another owner commits a change to the same row must see that change."""
+    await api.make_user("a@example.test", "owner")
+    await api.make_user("b@example.test", "owner")
+    a = api.client()
+    await api.login(a, "a@example.test")
+    ida = (await api.sql("select id from users where email = 'a@example.test'"))[0][0]
+    async with api.maker() as other:
+        await other.execute(text("select id from users where role = 'owner' for update"))
+        await other.execute(
+            text("update users set full_name = 'Changed Meanwhile' where id = :i"), {"i": ida}
+        )
+        waiting = asyncio.create_task(a.patch(f"/api/users/{ida}", json={"phone": "+919876543210"}))
+        await asyncio.sleep(0.5)
+        assert not waiting.done()
+        await other.commit()
+    assert (await waiting).json()["full_name"] == "Changed Meanwhile"
+    await a.aclose()

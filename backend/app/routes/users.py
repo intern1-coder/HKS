@@ -130,7 +130,12 @@ async def update_user(
             403, "forbidden_role", "Your role cannot do this", {"permission": "users.manage"}
         )
     row = (
-        await db.execute(select(UserRow).where(UserRow.id == user_id).with_for_update())
+        await db.execute(
+            select(UserRow)
+            .where(UserRow.id == user_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
     ).scalar_one_or_none()
     if row is None:
         raise ApiError(404, "not_found", "User not found")

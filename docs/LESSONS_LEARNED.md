@@ -32,6 +32,15 @@ Copy this block, newest first. Keep the error text exact so a search finds it.
 
 ## Entries
 
+### L-009 · SELECT ... FOR UPDATE returns stale values for a row already loaded in the session
+- Date: 2026-12-09 · Milestone: A2 · Tags: #sqlalchemy #postgres #auth
+- Error / symptom: six parallel wrong-password attempts on `POST /api/auth/change-password` all read `failed_login_count` 0 and all wrote 1, so the 5-failure lockout never triggered (found in review; reproduced with a SQLAlchemy script: `after locked reselect n = 0 (db is 4)`)
+- Where: `backend/app/routes/auth.py`, `backend/app/routes/users.py`, `backend/app/auth/service.py`; the request guard had already loaded the same `User` row in the session
+- Root cause: SQLAlchemy returns the object already in the session's identity map and does not overwrite its attributes with the freshly locked row unless asked; `expire_on_commit=False` keeps the old values after a commit too
+- Fix: `.execution_options(populate_existing=True)` on every `select(...).with_for_update()` that may hit a row loaded earlier in the request
+- Prevention: `test_a2_30_parallel_wrong_attempts_still_lock_the_account` (fails without the option) and `test_a2_33_a_stale_actor_row_is_not_trusted`; use `populate_existing` for any lock-then-decide code
+- Seen again:
+
 ### L-008 · asyncpg "cache lookup failed for type" after a migration down and up
 - Date: 2026-12-09 · Milestone: A2 · Tags: #alembic #postgres #sqlalchemy #pytest
 - Error / symptom: `asyncpg.exceptions.InternalServerError: cache lookup failed for type 17971` (shown as `sqlalchemy.exc.InternalError`) on an INSERT into a table with an enum column
