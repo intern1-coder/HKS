@@ -73,6 +73,7 @@ services:
       APP_ENV: local
       DATABASE_URL: postgresql+asyncpg://lakshmi:lakshmi@db:5432/lakshmi
       CORS_ORIGINS: http://localhost:5173,http://localhost:5174
+      MOCK_API: "true"              # A0: every endpoint of docs/API.md answers with sample data
       S3_ENDPOINT_URL: http://s3:8333
       S3_ACCESS_KEY_ID: local       # local SeaweedFS accepts any key; real keys come from the host env
       S3_SECRET_ACCESS_KEY: local
