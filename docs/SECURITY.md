@@ -53,3 +53,14 @@ Owner cannot deactivate themselves or remove the last active owner.
   plus the weekly CSV export to a private bucket. Restore rehearsed before go-live.
 - Bills and approved quotations are never auto-deleted.
 - Audit: `quotation_events` is insert-only.
+
+## Deployment checks (D54: done in the deployment phase, before go-live)
+
+- **Sign-in email hint.** Only an account that exists can answer 423 `account_locked`, so a person who
+  tries five wrong passwords on an email learns whether it is a staff account. Accepted for now. Before
+  go-live: the owner confirms this is acceptable, and `POST /api/auth/login` and
+  `POST /api/auth/change-password` get a per-IP rate limit at the reverse proxy. Check on staging that
+  five failures on an unknown email never answer 423 and that the proxy limit answers before the
+  application does.
+- `COOKIE_SECURE=true`, a random `SESSION_SECRET` of 32+ characters and no `MOCK_API` (the application
+  refuses to start otherwise); the first owner made with `scripts/create_owner.py`.

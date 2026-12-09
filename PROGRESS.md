@@ -25,14 +25,16 @@ quotation PDFs, reports and the website as separate numbered phases).
 |---|---|---|---|
 | 1 | `p0/setup` | P0 foundations | `main` |
 | 2 | `p1/mock-api` | A0 contract stubs, `docs/openapi.json`, typed client | `main` (P0 merged as #6) |
-| 3 | `p2/auth-shell` | A1, A2, B1, B2: auth, roles, users, staff app shell, PWA install | `p1/mock-api` |
-| 4 | `p3/catalog` | A3, B3: catalog API, storage, screens | `p2/auth-shell` |
-| 5 | `p4/quotations` | A4, B4: quotation rules, numbering, PDF, screens | `p3/catalog` |
-| 6 | `p5/bills` | A5, B5: bill drafts, issue, cancel, bill PDF | `p4/quotations` |
-| 7 | `p6/dashboard-settings` | A6, B6 (part): purge job, dashboard, settings, go-live pilot | `p5/bills` |
-| 8 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
-| 9 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
-| 10 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+| 3 | `p2/auth-shell` | A1 backend skeleton (merged as #9) | `main` (A0 merged as #8) |
+| 4 | `backend/a2-auth` | A2: auth, roles, users, change password | `main` (A1 merged as #9) |
+| 5 | `p3/catalog` | A3, B3: catalog API, storage, screens | `main` (after A2 is merged) |
+| - | staff app branch (name not chosen yet) | B1, B2: staff app shell, PWA install, login, users screen | `main` (after A2 is merged) |
+| 6 | `p4/quotations` | A4, B4: quotation rules, numbering, PDF, screens | `p3/catalog` |
+| 7 | `p5/bills` | A5, B5: bill drafts, issue, cancel, bill PDF | `p4/quotations` |
+| 8 | `p6/dashboard-settings` | A6, B6 (part): purge job, dashboard, settings, go-live pilot | `p5/bills` |
+| 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
+| 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
+| 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
 
 ## 2026-12-09 — A2 Auth, roles and users (branch `backend/a2-auth`)
 
