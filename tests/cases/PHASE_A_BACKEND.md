@@ -105,6 +105,9 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A3-26 | FR-10 | int | Upload when the S3 put fails (patched to raise); and a database error after the put | no `product_images` row is left after a failed put; no object is left behind after a failed commit (it is deleted) | Not run | |
 | A3-27 | FR-10 | int | Names with surrounding spaces on category, product and variant label | stored trimmed; a blank one is 400 naming the field | Not run | |
 | A3-28 | NFR-11 | unit | `MOCK_API=true` after A3: the catalog and public catalog routes | the A0 mock behaviour is unchanged (the A0 cases still Pass); the real catalog routers are not mounted in mock mode; the real app lists health, A2 and A3 operations only | Not run | |
+| A3-29 | FR-10 | int | POST `/api/products` and `/api/categories` with: sheet width, sheet length 0, -1 and 10000000; `sort_order` 2000000 and -2000000 (category and variant); `size_mm` `"0"` and `"0.00"`; `thickness_mm` `"0"`; `approx_grams_per_unit` 1000000001 | each is 400 `validation_failed` naming the field (never 500); nothing is stored | Not run | |
+| A3-30 | FR-11 | unit | `process_image` with a multi-picture JPEG (the MPO class many phone cameras write) and with a plain JPEG, PNG and WebP | all four are accepted and come out as one JPEG of at most 1600 px; an uploaded MPO through the API is 201 | Not run | |
+| A3-31 | FR-10 | int | Create and PATCH a category and a product with a NUL character (`\u0000`) in a text field | 400 `validation_failed` (the database refuses it); nothing is stored or changed; never a 500 | Not run | |
 
 ## A4 Quotations
 | ID | FR | Type | Steps | Expected | Result | Evidence |
