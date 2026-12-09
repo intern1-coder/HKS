@@ -38,7 +38,7 @@ quotation PDFs, reports and the website as separate numbered phases).
 Owner: agent build. FR IDs: NFR-05 (part). Decisions applied: D54. Cut from `main` (A0 merged as #8).
 Scope note: the prompt called A1 the "auth shell"; `plans/phases/PHASE_A_BACKEND.md` defines A1 as the
 backend skeleton and puts login, CSRF, roles and users in A2 and the frontend shell in B1/B2. The plan
-was followed; A2, B1 and B2 are not started. No pull request.
+was followed; A2, B1 and B2 are not started. Pull request #9 opened by the developer on request.
 
 ### Change
 - `backend/app/config.py`: `Settings.validate_runtime()` run by `get_settings()`; staging and production refuse
