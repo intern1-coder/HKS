@@ -10,7 +10,8 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
 
-Role = Literal["owner", "office", "sales", "accountant"]
+from app.domain.permissions import Role as Role
+
 SellingUnit = Literal["pcs", "sheet", "length", "kg", "sqft", "rft", "job"]
 PricingBasis = Literal["per_unit", "per_kg"]
 LengthOption = Literal["12ft", "20ft"]
@@ -29,6 +30,7 @@ ErrorCode = Literal[
     "weights_missing",
     "quotation_locked",
     "bill_exists",
+    "owner_protected",
     "not_checked",
     "pdf_not_available",
     "rate_limited",

@@ -9,6 +9,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 
 ASYNC_SCHEME = "postgresql+asyncpg://"
+DEV_SESSION_SECRET = "dev-only-session-secret-not-for-staging-or-production"  # noqa: S105 (development placeholder, refused outside local and test)
+MIN_SESSION_SECRET = 32
 LOCAL_DB_DEFAULT = "lakshmi"  # the Docker Compose default; never acceptable outside local/test
 
 
@@ -27,6 +29,9 @@ class Settings(BaseSettings):
     # Session cookie `Secure` flag: on wherever the site is served over HTTPS, off for local HTTP.
     # (D54)
     cookie_secure: bool = False
+    # Key for the HMAC hashes of session and CSRF tokens. Empty means the development default,
+    # which staging and production refuse.
+    session_secret: str = ""
 
     s3_endpoint_url: str = "http://localhost:8333"
     s3_region: str = "us-east-1"
@@ -34,6 +39,10 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_bucket_catalog: str = "lakshmi-catalog"
     s3_bucket_private: str = "lakshmi-private"
+
+    @property
+    def session_key(self) -> bytes:
+        return (self.session_secret or DEV_SESSION_SECRET).encode()
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -50,6 +59,15 @@ class Settings(BaseSettings):
                 found.append("MOCK_API must be false (mock data is for local development)")
             if not self.cookie_secure:
                 found.append("COOKIE_SECURE must be true (the site is served over HTTPS)")
+            secret = self.session_secret
+            if (
+                len(secret) < MIN_SESSION_SECRET
+                or secret == DEV_SESSION_SECRET
+                or any(w in secret.lower() for w in ("change", "example", "placeholder"))
+            ):
+                found.append(
+                    f"SESSION_SECRET must be random and at least {MIN_SESSION_SECRET} characters"
+                )
             if not self.s3_access_key_id:
                 found.append("S3_ACCESS_KEY_ID must be set")
             if not self.s3_secret_access_key:
