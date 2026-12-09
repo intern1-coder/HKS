@@ -28,6 +28,7 @@ def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
         "/api/health",
         "/api/auth/login",
         "/api/auth/logout",
+        "/api/auth/change-password",
         "/api/me",
         "/api/users",
         "/api/users/{user_id}",

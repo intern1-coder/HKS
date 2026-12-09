@@ -3,7 +3,9 @@
 ## Access
 
 - Email + password created by the owner [D17]; no public sign-up. Passwords hashed with Argon2;
-  temporary password must be changed at first login.
+  temporary password must be changed at first login: while `must_change_password` is set every route
+  except `POST /auth/change-password`, `POST /auth/logout` and `GET /me` answers 403
+  `password_change_required`. Changing it ends the user's other sessions.
 - Server-side sessions: random token in an HTTP-only, Secure, SameSite=Lax cookie; only HMAC hashes
   stored. Sessions last 30 days on a device (shared counter phones stay signed in, FR-03) and end on
   logout, deactivation, role change or password reset.

@@ -152,9 +152,12 @@ async def test_a2_27_seed_creates_one_user_per_role_once(api: Api, test_database
     assert all(r[2].startswith("$argon2id$") for r in rows)
     shown = [ln for ln in first.stdout.splitlines() if "password (shown once)" in ln]
     assert len(shown) == 4
+    shown_email = shown_password = ""
     for line in shown:
         email = line.split("User created: ")[1].split()[0]
         password = line.split("password (shown once): ")[1].strip()
+        if email == "owner@example.test":
+            shown_email, shown_password = email, password
         stored = next(r[2] for r in rows if r[0] == email)
         assert password not in stored
         async with api.client() as c:
@@ -163,6 +166,11 @@ async def test_a2_27_seed_creates_one_user_per_role_once(api: Api, test_database
     assert again.returncode == 0
     assert "password (shown once)" not in again.stdout
     assert len(await api.sql("select 1 from users")) == 4
+    # A2-36: the synthetic sample users work at once
+    assert await api.sql("select 1 from users where must_change_password") == []
+    async with api.client() as c:
+        await api.login(c, shown_email, shown_password)
+        assert (await c.get("/api/users")).status_code in (200, 403)
 
 
 @pytest.mark.parametrize("env_name", ["production", "staging"])
@@ -226,3 +234,6 @@ async def test_a2_27_create_owner_with_a_strong_password(api: Api, test_database
         resp = await api.login(c, "ram.kumar@kumar-steel.in", "Teakwood-Lantern-Quartz-882")
         assert resp.status_code == 200
         assert resp.json()["user"]["role"] == "owner"
+        # A2-36: a password typed on a command line must be changed at once
+        assert resp.json()["user"]["must_change_password"] is True
+        assert (await c.get("/api/users")).json()["error"]["code"] == "password_change_required"

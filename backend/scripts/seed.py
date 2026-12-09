@@ -40,7 +40,9 @@ async def seed_users() -> list[tuple[str, str]]:
         async with SessionLocal() as db:
             for role in ROLES:
                 email, password = f"{role}@example.test", generated_password()
-                if await create_user(db, email, role, f"Sample {role.title()}", password):
+                if await create_user(
+                    db, email, role, f"Sample {role.title()}", password, must_change_password=False
+                ):
                     created.append((email, password))
     finally:
         await engine.dispose()

@@ -35,6 +35,7 @@ def me(role: Role) -> Me:
         phone="+919876500100",
         role=role,
         permissions=permissions_for(role),
+        must_change_password=False,
     )
 
 

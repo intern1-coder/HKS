@@ -124,7 +124,15 @@ def test_a2_22_local_default_and_a_long_value_load(monkeypatch: pytest.MonkeyPat
 
 # ---- A2-25 and A2-26 -----------------------------------------------------------------------------
 
-OPERATIONS = ["login", "logout", "get_me", "list_users", "create_user", "update_user"]
+OPERATIONS = [
+    "login",
+    "logout",
+    "change_password",
+    "get_me",
+    "list_users",
+    "create_user",
+    "update_user",
+]
 MOCK_ONLY_PARAMS = {"X-Mock-Error", "x-mock-error"}
 
 
@@ -179,3 +187,16 @@ def test_a2_26_real_app_has_only_the_built_endpoints() -> None:
     for name in OPERATIONS:
         real_params = {p["name"] for p in real[name][2].get("parameters", [])}
         assert "X-Mock-Error" not in real_params
+
+
+def test_a2_35_password_change_is_documented_everywhere() -> None:
+    api = (ROOT / "docs/API.md").read_text(encoding="utf-8")
+    assert "password_change_required" in api
+    assert "/auth/change-password" in api
+    assert "must_change_password" in api
+    assert "password_change_required" in (ROOT / "docs/openapi.json").read_text(encoding="utf-8")
+    types = (ROOT / "frontend/shared/src/api/schema.d.ts").read_text(encoding="utf-8")
+    assert "password_change_required" in types
+    assert "/api/auth/change-password" in types
+    mock = _operations(create_app(mock=True))
+    assert "change_password" in mock

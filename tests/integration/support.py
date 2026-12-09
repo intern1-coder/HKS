@@ -67,6 +67,7 @@ class Api:
         password: str = STRONG,
         *,
         active: bool = True,
+        must_change: bool = False,
         full_name: str = "Sample Person",
     ) -> User:
         async with self.maker() as s:
@@ -76,6 +77,7 @@ class Api:
                 full_name=full_name,
                 role=role,
                 is_active=active,
+                must_change_password=must_change,
             )
             s.add(user)
             await s.commit()

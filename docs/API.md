@@ -33,6 +33,7 @@ same branch as the regenerated `docs/openapi.json`.**
 | 401 | `unauthenticated` | missing/expired session, inactive user, wrong email or password (same message for both) |
 | 403 | `csrf_failed` | missing or wrong CSRF token |
 | 423 | `account_locked` | 5 failed logins, locked 15 minutes; `details.locked_until` |
+| 403 | `password_change_required` | the account still has a temporary password; only `POST /auth/change-password`, `POST /auth/logout` and `GET /me` work until it is changed (checked after the session and CSRF, before the permission) |
 | 403 | `forbidden_role` | role lacks the route's permission; `details.permission` |
 | 404 | `not_found` | |
 | 409 | `version_conflict` | stale `version` on save; `details.server` holds the current quotation |
@@ -80,7 +81,8 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 |---|---|---|
 | GET `/health` | public | `{ ok, time }`, no DB call; used by the connection monitor |
 | POST `/auth/login` · POST `/auth/logout` | public / any staff | start and end a session (sets/clears cookie, returns CSRF token) |
-| GET `/me` | any staff | profile and permission list |
+| POST `/auth/change-password` | any staff | body `{ current_password, new_password }`; same password rules as a new account (12+ characters, no default or common words, not built from the email name, 256 at most); 204; ends the user's other sessions and clears `must_change_password`; a wrong current password is 400 `validation_failed` naming `current_password` and counts towards the lockout (423 when locked) |
+| GET `/me` | any staff | profile, permission list and `must_change_password` (also in the login response) |
 | GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, approved (to bill), bill drafts, new enquiries, expiring soon |
 | GET `/categories` · POST · PATCH `/{id}` · DELETE `/{id}` | view: any staff; write: `catalog.edit` | categories |
 | GET `/products?category&q&page` · GET `/{id}` | any staff | search and detail (with variants, images, rates) |

@@ -27,7 +27,13 @@ def owner_input_problems(email: str, password: str) -> list[str]:
 
 
 async def create_user(
-    db: AsyncSession, email: str, role: str, full_name: str, password: str
+    db: AsyncSession,
+    email: str,
+    role: str,
+    full_name: str,
+    password: str,
+    *,
+    must_change_password: bool = True,
 ) -> bool:
     """Insert the user unless the email exists. Returns True when it was created."""
     normal = service.normalize_email(email)
@@ -39,7 +45,7 @@ async def create_user(
             password_hash=await hash_password_async(password),
             full_name=full_name,
             role=role,
-            must_change_password=True,
+            must_change_password=must_change_password,
         )
     )
     await db.commit()

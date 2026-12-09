@@ -69,6 +69,9 @@ def forced_error(code: str) -> ApiError | None:
             "There must always be one active owner",
             {"reason": "last_owner"},
         ),
+        "password_change_required": ApiError(
+            403, "password_change_required", "Change your temporary password first"
+        ),
         "not_checked": ApiError(409, "not_checked", "Confirm the items were checked"),
         "pdf_not_available": ApiError(
             409, "pdf_not_available", "The PDF is not available for this status"
@@ -93,6 +96,7 @@ ALL_CODES: tuple[ErrorCode, ...] = (
     "quotation_locked",
     "bill_exists",
     "owner_protected",
+    "password_change_required",
     "not_checked",
     "pdf_not_available",
     "rate_limited",

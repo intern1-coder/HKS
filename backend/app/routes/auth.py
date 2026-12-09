@@ -4,18 +4,19 @@ as the mock in `system.py` (a test compares the two)."""
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import service
+from app.auth import security, service
 from app.config import get_settings
 from app.db import get_session
+from app.domain.passwords import password_problems
 from app.domain.permissions import permissions_for
 from app.errors import ApiError
 from app.mock.auth import CSRF_HEADER, SESSION_COOKIE  # noqa: F401  (names shared with the mock)
 from app.models import User, UserSession
 from app.routes.deps import PUBLIC, current_user, endpoint, principal
-from app.schemas.auth import LoginRequest, LoginResponse, Me
+from app.schemas.auth import ChangePasswordRequest, LoginRequest, LoginResponse, Me
 
 router = APIRouter()
 
@@ -28,6 +29,7 @@ def me_of(user: User) -> Me:
         phone=user.phone,
         role=user.role,
         permissions=permissions_for(user.role),
+        must_change_password=user.must_change_password,
     )
 
 
@@ -89,6 +91,7 @@ async def login(
     tags=["auth"],
     operation_id="logout",
     real=True,
+    during_password_change=True,
 )
 async def logout(request: Request, db: Annotated[AsyncSession, Depends(get_session)]) -> Response:
     """End the session and clear the cookie."""
@@ -109,7 +112,73 @@ async def logout(request: Request, db: Annotated[AsyncSession, Depends(get_sessi
     response_model=Me,
     operation_id="get_me",
     real=True,
+    during_password_change=True,
 )
 async def get_me(request: Request) -> Me:
     """Profile and permission list of the signed-in user."""
     return me_of(current_user(request))
+
+
+@endpoint(
+    router,
+    "POST",
+    "/auth/change-password",
+    perm="any",
+    status_code=204,
+    errors=(423,),
+    tags=["auth"],
+    operation_id="change_password",
+    real=True,
+    during_password_change=True,
+)
+async def change_password(
+    body: ChangePasswordRequest,
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_session)],
+) -> Response:
+    """Change your own password. Needs the current password and a new one that follows the same
+    rules as a new account. Ends your other sessions and clears the forced-change flag. A wrong
+    current password counts towards the sign-in lockout."""
+    who = principal(request)
+    user = (
+        await db.execute(select(User).where(User.id == who.user_id).with_for_update())
+    ).scalar_one()
+    now = service.utcnow()
+    if user.locked_until is not None and user.locked_until > now:
+        raise ApiError(
+            423,
+            "account_locked",
+            "Too many failed attempts; try again in 15 minutes",
+            {"locked_until": user.locked_until.isoformat()},
+        )
+    if not await security.verify_password_async(user.password_hash, body.current_password):
+        user.failed_login_count += 1
+        if user.failed_login_count >= service.LOCK_AFTER_FAILURES:
+            user.locked_until = now + service.LOCK_FOR
+            user.failed_login_count = 0
+        await db.commit()
+        raise ApiError(
+            400,
+            "validation_failed",
+            "The request is not valid",
+            {"fields": [{"field": "current_password", "message": "Wrong password"}]},
+        )
+    fields = [
+        {"field": "new_password", "message": m}
+        for m in password_problems(body.new_password, email=user.email)
+    ]
+    if body.new_password == body.current_password:
+        fields.append(
+            {"field": "new_password", "message": "must be different from the current one"}
+        )
+    if fields:
+        raise ApiError(400, "validation_failed", "The request is not valid", {"fields": fields})
+    user.password_hash = await security.hash_password_async(body.new_password)
+    user.must_change_password = False
+    user.failed_login_count = 0
+    user.locked_until = None
+    await db.execute(
+        delete(UserSession).where(UserSession.user_id == user.id, UserSession.id != who.session_id)
+    )
+    await db.commit()
+    return Response(status_code=204)

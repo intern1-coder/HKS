@@ -57,8 +57,11 @@ def _needed(perm: Perm) -> tuple[str, ...]:
     return () if perm is None else ((perm,) if isinstance(perm, str) else perm)
 
 
-def _real_guard(perm: Perm, csrf: bool) -> Callable[..., Awaitable[Principal | None]]:
-    """Session cookie, then CSRF for writes, then the permission (docs/API.md order)."""
+def _real_guard(
+    perm: Perm, csrf: bool, during_password_change: bool
+) -> Callable[..., Awaitable[Principal | None]]:
+    """Session cookie, then CSRF for writes, then the forced password change, then the permission
+    (docs/API.md order)."""
     needed = _needed(perm)
 
     async def dependency(
@@ -76,6 +79,8 @@ def _real_guard(perm: Perm, csrf: bool) -> Callable[..., Awaitable[Principal | N
         key = get_settings().session_key
         if csrf and not (csrf_token and tokens.same(tokens.digest(key, csrf_token), row.csrf_hash)):
             raise ApiError(403, "csrf_failed", "Missing or wrong CSRF token")
+        if user.must_change_password and not during_password_change:
+            raise ApiError(403, "password_change_required", "Change your temporary password first")
         role: Role = user.role
         for p in needed:
             if not has_permission(role, p):
@@ -135,7 +140,7 @@ def _guard(perm: Perm, csrf: bool) -> Callable[..., Principal | None]:
 _ERROR_TEXT = {
     400: "validation_failed",
     401: "unauthenticated",
-    403: "csrf_failed or forbidden_role",
+    403: "csrf_failed, forbidden_role or password_change_required",
     404: "not_found",
     409: "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, "
     "owner_protected, not_checked or pdf_not_available",
@@ -154,12 +159,14 @@ def endpoint(
     errors: Sequence[int] = (),
     csrf: bool | None = None,
     real: bool = False,
+    during_password_change: bool = False,
     conditional: Sequence[str] = (),
     **kwargs: Any,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Register one route. `perm` is a permission name from docs/SECURITY.md, a tuple of names that
     are all required, `"any"` for any signed-in user, or `PUBLIC`. `real=True` checks a database
-    session (A2); otherwise the mock session of A0 is used."""
+    session (A2) and refuses a user who must change the temporary password, unless the route sets
+    `during_password_change`; otherwise the mock session of A0 is used."""
     needs_csrf = (method in WRITES and perm is not None) if csrf is None else csrf
     statuses = {400, 404, *errors} | ({401, 403} if perm is not None else set())
     responses: dict[int | str, dict[str, Any]] = {
@@ -175,10 +182,13 @@ def endpoint(
         extra["x-permission-conditional"] = list(conditional)
     if status_code == 204:
         kwargs["response_class"] = Response
+    guard = (
+        _real_guard(perm, needs_csrf, during_password_change) if real else _guard(perm, needs_csrf)
+    )
     return router.api_route(
         path,
         methods=[method],
-        dependencies=[Depends((_real_guard if real else _guard)(perm, needs_csrf))],
+        dependencies=[Depends(guard)],
         status_code=status_code,
         responses=responses,
         openapi_extra=extra,
