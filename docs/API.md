@@ -33,6 +33,7 @@ same branch as the regenerated `docs/openapi.json`.**
 | 401 | `unauthenticated` | missing/expired session, inactive user, wrong email or password (same message for both) |
 | 403 | `csrf_failed` | missing or wrong CSRF token |
 | 423 | `account_locked` | 5 failed logins, locked 15 minutes; `details.locked_until` |
+| 403 | `password_change_required` | the account still has a temporary password; only `POST /auth/change-password`, `POST /auth/logout` and `GET /me` work until it is changed (checked after the session and CSRF, before the permission) |
 | 403 | `forbidden_role` | role lacks the route's permission; `details.permission` |
 | 404 | `not_found` | |
 | 409 | `version_conflict` | stale `version` on save; `details.server` holds the current quotation |
@@ -40,6 +41,7 @@ same branch as the regenerated `docs/openapi.json`.**
 | 409 | `weights_missing` | issuing a bill with unweighed per-kg lines; `details.item_ids` |
 | 409 | `quotation_locked` | edit/cancel a quotation that has a bill draft or issued bill |
 | 409 | `bill_exists` | Make bill when the quotation already has a bill draft or issued bill; `details.bill_id` |
+| 409 | `owner_protected` | user change refused: the owner deactivating their own account (`details.reason` `self`) or a change that would leave no active owner (`details.reason` `last_owner`) |
 | 409 | `not_checked` | bill request without `checked: true` |
 | 409 | `pdf_not_available` | quotation PDF before `confirmed`, or bill PDF before issue |
 | 429 | `rate_limited` | enquiry form; `details.retry_after_seconds` |
@@ -69,7 +71,9 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
   Natural errors also occur: an unknown id is 404, a stale `version` 409, Make bill on a draft quotation 409.
 - Sample ids are stable: one quotation per status, bills (draft with weights, draft without weights,
   issued, cancelled) and enquiries are listed by the list routes.
-- Without `MOCK_API` only `/api/health` exists until the real endpoints land (A1 onward).
+- Without `MOCK_API` only the real endpoints exist: `/api/health` and, from A2, sign-in, sign-out, `/me` and
+  `/users` (same contract as the mock; the rest follow milestone by milestone). The real ones need a
+  user the owner created (`scripts/create_owner.py` for the first owner, `scripts/seed.py` for local sample users).
 
 ## Endpoints
 
@@ -77,7 +81,8 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 |---|---|---|
 | GET `/health` | public | `{ ok, time }`, no DB call; used by the connection monitor |
 | POST `/auth/login` · POST `/auth/logout` | public / any staff | start and end a session (sets/clears cookie, returns CSRF token) |
-| GET `/me` | any staff | profile and permission list |
+| POST `/auth/change-password` | any staff | body `{ current_password, new_password }`; same password rules as a new account (12+ characters, no default or common words, not built from the email name, 256 at most); 204; ends the user's other sessions and clears `must_change_password`; a wrong current password is 400 `validation_failed` naming `current_password` and counts towards the lockout (423 when locked) |
+| GET `/me` | any staff | profile, permission list and `must_change_password` (also in the login response) |
 | GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, approved (to bill), bill drafts, new enquiries, expiring soon |
 | GET `/categories` · POST · PATCH `/{id}` · DELETE `/{id}` | view: any staff; write: `catalog.edit` | categories |
 | GET `/products?category&q&page` · GET `/{id}` | any staff | search and detail (with variants, images, rates) |
@@ -98,7 +103,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | POST `/bills/{id}/cancel` | `bills.cancel` | issued bill; body `{ reason }`; linked quotation → `approved` |
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
-| GET `/users` · POST · PATCH `/{id}` | `users.manage` | create with a temporary password (changed at first login), role, deactivate, reset password |
+| GET `/users` · POST · PATCH `/{id}` | `users.manage` | create with a temporary password (changed at first login), role, deactivate, reset password. A role change, deactivation or password reset ends that user's sessions; a reset also clears the lockout. Temporary and reset passwords must pass the password policy (12+ characters, no default or common words, not built from the email name): 400 `validation_failed` naming `temporary_password` or `reset_password`. 409 `owner_protected` when it would leave no active owner or an owner deactivates themselves |
 | GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms |
 | POST `/push/subscriptions` · DELETE | any staff | Web Push subscription; DELETE takes `?endpoint=` |
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |

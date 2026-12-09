@@ -57,6 +57,12 @@ CALLS: dict[str, Call] = {
         json={"email": "owner@example.test", "password": "mock-password"},
     ),
     "logout": Call("POST", "/auth/logout", status=204),
+    "change_password": Call(
+        "POST",
+        "/auth/change-password",
+        json={"current_password": "mock-password", "new_password": "Granite-Mango-Harbour-47"},
+        status=204,
+    ),
     "get_me": Call("GET", "/me"),
     "get_dashboard": Call("GET", "/dashboard"),
     "list_categories": Call("GET", "/categories"),

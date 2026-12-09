@@ -8,7 +8,7 @@ You triage one problem. You do not fix anything. A problem is a failing case ID 
 `tests/cases/`, a failing CI job, a bug the developer describes, or an error message.
 
 Given the problem:
-1. Search `docs/LESSONS_LEARNED.md` first for the exact error text and tags. If an entry matches,
+1. Search `LEARNED_LESSONS.md` first for the exact error text and tags. If an entry matches,
    say so and name it; the fix there is applied before any new debugging.
 2. Find the milestone and FR IDs it belongs to (`traceability.csv`, `plans/phases/`) and the
    decisions that touch it (`docs/00-decisions.md`). If the behaviour depends on an open

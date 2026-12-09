@@ -5,7 +5,7 @@ Guidance for Claude Code, Antigravity agents and any human developer in this rep
 ## Read first, every session
 1. `.claude/rules/git-workflow.md`: branches, pull request rule, no AI attribution, lanes, data safety.
 2. `.claude/rules/testing.md`: a milestone is not done until its tests pass and evidence is recorded.
-3. `.claude/rules/lessons-learned.md`: search `docs/LESSONS_LEARNED.md` before debugging any
+3. `.claude/rules/lessons-learned.md`: search `LEARNED_LESSONS.md` before debugging any
    error; add an entry after fixing a new one.
 4. `PROGRESS.md`: where the work stands and what is next.
 5. The phase file for your milestone in `plans/phases/`.
@@ -49,7 +49,7 @@ Build order: backend + staff app first, website last (`plans/IMPLEMENTATION.md`)
 | Local development now; environments, hosting and env var names for the deployment phase | `plans/DEPLOYMENT.md` |
 | Test cases, runbook, UAT | `tests/` |
 | Requirement → test → status | `traceability.csv` |
-| Known errors and their fixes | `docs/LESSONS_LEARNED.md` |
+| Known errors and their fixes | `LEARNED_LESSONS.md` |
 | Optional GitHub watcher (your own Claude Code session) | `plans/GITHUB_WATCHER.md` |
 | Claude Code agents, skills and the git guard hook | `.claude/agents/`, `.claude/skills/`, `.claude/hooks/` |
 

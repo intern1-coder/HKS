@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Password
+         * @description Change your own password (mock: nothing is stored; use `X-Mock-Error` for error states).
+         */
+        post: operations["change_password"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -1251,6 +1271,16 @@ export interface components {
             /** Sort Order */
             sort_order?: number | null;
         };
+        /** ChangePasswordRequest */
+        ChangePasswordRequest: {
+            /** Current Password */
+            current_password: string;
+            /**
+             * New Password
+             * @description Same password rules as a new account
+             */
+            new_password: string;
+        };
         /** ConvertedEnquiry */
         ConvertedEnquiry: {
             /**
@@ -1470,7 +1500,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "validation_failed" | "unauthenticated" | "csrf_failed" | "account_locked" | "forbidden_role" | "not_found" | "version_conflict" | "invalid_transition" | "weights_missing" | "quotation_locked" | "bill_exists" | "not_checked" | "pdf_not_available" | "rate_limited";
+            code: "validation_failed" | "unauthenticated" | "csrf_failed" | "account_locked" | "forbidden_role" | "not_found" | "version_conflict" | "invalid_transition" | "weights_missing" | "quotation_locked" | "bill_exists" | "owner_protected" | "password_change_required" | "not_checked" | "pdf_not_available" | "rate_limited";
             /** Details */
             details?: {
                 [key: string]: unknown;
@@ -1643,6 +1673,11 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Must Change Password
+             * @description While true only /me, logout and change-password work
+             */
+            must_change_password: boolean;
             /** Permissions */
             permissions: string[];
             /** Phone */
@@ -2393,6 +2428,76 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    change_password: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Mock API only: answer with this documented error code (for example `version_conflict`). */
+                "x-mock-error"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description validation_failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description csrf_failed, forbidden_role or password_change_required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description account_locked */
+            423: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     login: {
         parameters: {
             query?: never;
@@ -2493,7 +2598,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2562,7 +2667,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2623,7 +2728,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2697,7 +2802,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2715,7 +2820,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2765,7 +2870,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2783,7 +2888,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2839,7 +2944,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2857,7 +2962,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2913,7 +3018,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2931,7 +3036,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2983,7 +3088,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3001,7 +3106,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3051,7 +3156,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3114,7 +3219,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3173,7 +3278,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3238,7 +3343,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3304,7 +3409,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3365,7 +3470,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3424,7 +3529,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3487,7 +3592,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3552,7 +3657,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3613,7 +3718,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3631,7 +3736,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3684,7 +3789,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3763,7 +3868,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3822,7 +3927,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3888,7 +3993,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3951,7 +4056,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4012,7 +4117,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4071,7 +4176,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4136,7 +4241,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4201,7 +4306,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4402,7 +4507,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4461,7 +4566,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4531,7 +4636,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4592,7 +4697,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4666,7 +4771,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4684,7 +4789,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4736,7 +4841,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4754,7 +4859,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4806,7 +4911,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4824,7 +4929,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4880,7 +4985,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4898,7 +5003,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4950,7 +5055,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4968,7 +5073,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5020,7 +5125,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5081,7 +5186,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5099,7 +5204,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5155,7 +5260,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5219,7 +5324,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5283,7 +5388,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5347,7 +5452,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5411,7 +5516,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5475,7 +5580,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5540,7 +5645,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5604,7 +5709,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5668,7 +5773,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5727,7 +5832,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5790,7 +5895,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5849,7 +5954,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5912,7 +6017,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5977,7 +6082,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description csrf_failed or forbidden_role */
+            /** @description csrf_failed, forbidden_role or password_change_required */
             403: {
                 headers: {
                     [name: string]: unknown;

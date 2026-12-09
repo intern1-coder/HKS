@@ -16,6 +16,7 @@ GOOD_PRODUCTION: dict[str, Any] = {
     "test_database_url": "postgresql+asyncpg://api_user:Zx81-not-a-real-password@db.internal:5432/x_test",
     "mock_api": False,
     "cookie_secure": True,
+    "session_secret": "k3Jd9sLq0Vx7mWz2Pn8RtYb5HcAe1UfG",
     "s3_access_key_id": "key-id-for-tests",
     "s3_secret_access_key": "secret-for-tests",
 }

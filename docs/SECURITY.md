@@ -3,13 +3,21 @@
 ## Access
 
 - Email + password created by the owner [D17]; no public sign-up. Passwords hashed with Argon2;
-  temporary password must be changed at first login.
+  temporary password must be changed at first login: while `must_change_password` is set every route
+  except `POST /auth/change-password`, `POST /auth/logout` and `GET /me` answers 403
+  `password_change_required`. Changing it ends the user's other sessions.
 - Server-side sessions: random token in an HTTP-only, Secure, SameSite=Lax cookie; only HMAC hashes
   stored. Sessions last 30 days on a device (shared counter phones stay signed in, FR-03) and end on
   logout, deactivation, role change or password reset.
 - CSRF token required on every state-changing request.
-- 5 failed logins lock the account for 15 minutes (423 `account_locked`); messages never reveal
-  whether the email exists.
+- 5 failed logins lock the account for 15 minutes (423 `account_locked`; the count restarts after a
+  lock, a good login or a password reset); the sign-in error is the same for an unknown email, a wrong
+  password and a deactivated account. Accepted trade-off: only an existing account can answer 423, so
+  repeated failures can reveal that an email exists; passwords are at most 256 characters.
+- Passwords the owner sets must have 12+ characters, no default or common words (`lakshmi`, `password`,
+  ...) and not contain the person's email name (`backend/app/domain/passwords.py`). Staging and
+  production also refuse to start without a random `SESSION_SECRET` (32+ characters), the HMAC key of
+  the stored token hashes.
 - HTTPS only (TLS 1.2+, HSTS). CORS allows only the staff and website origins.
 - The database and S3 storage admin ports are never exposed publicly; the browser has no database
   access.
@@ -45,3 +53,14 @@ Owner cannot deactivate themselves or remove the last active owner.
   plus the weekly CSV export to a private bucket. Restore rehearsed before go-live.
 - Bills and approved quotations are never auto-deleted.
 - Audit: `quotation_events` is insert-only.
+
+## Deployment checks (D54: done in the deployment phase, before go-live)
+
+- **Sign-in email hint.** Only an account that exists can answer 423 `account_locked`, so a person who
+  tries five wrong passwords on an email learns whether it is a staff account. Accepted for now. Before
+  go-live: the owner confirms this is acceptable, and `POST /api/auth/login` and
+  `POST /api/auth/change-password` get a per-IP rate limit at the reverse proxy. Check on staging that
+  five failures on an unknown email never answer 423 and that the proxy limit answers before the
+  application does.
+- `COOKIE_SECURE=true`, a random `SESSION_SECRET` of 32+ characters and no `MOCK_API` (the application
+  refuses to start otherwise); the first owner made with `scripts/create_owner.py`.

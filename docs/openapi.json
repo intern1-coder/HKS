@@ -908,6 +908,29 @@
         "title": "CategoryPatch",
         "type": "object"
       },
+      "ChangePasswordRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "current_password": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "new_password": {
+            "description": "Same password rules as a new account",
+            "maxLength": 256,
+            "title": "New Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "ChangePasswordRequest",
+        "type": "object"
+      },
       "ConvertedEnquiry": {
         "additionalProperties": false,
         "properties": {
@@ -1604,6 +1627,8 @@
               "weights_missing",
               "quotation_locked",
               "bill_exists",
+              "owner_protected",
+              "password_change_required",
               "not_checked",
               "pdf_not_available",
               "rate_limited"
@@ -2086,6 +2111,7 @@
             "type": "string"
           },
           "password": {
+            "maxLength": 256,
             "title": "Password",
             "type": "string"
           }
@@ -2131,6 +2157,11 @@
             "title": "Id",
             "type": "string"
           },
+          "must_change_password": {
+            "description": "While true only /me, logout and change-password work",
+            "title": "Must Change Password",
+            "type": "boolean"
+          },
           "permissions": {
             "items": {
               "type": "string"
@@ -2166,7 +2197,8 @@
           "full_name",
           "phone",
           "role",
-          "permissions"
+          "permissions",
+          "must_change_password"
         ],
         "title": "Me",
         "type": "object"
@@ -4063,6 +4095,7 @@
           },
           "temporary_password": {
             "description": "Changed at first login",
+            "maxLength": 256,
             "minLength": 12,
             "title": "Temporary Password",
             "type": "string"
@@ -4152,6 +4185,7 @@
           "reset_password": {
             "anyOf": [
               {
+                "maxLength": 256,
                 "minLength": 12,
                 "type": "string"
               },
@@ -4428,6 +4462,110 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/auth/change-password": {
+      "post": {
+        "description": "Change your own password (mock: nothing is stored; use `X-Mock-Error` for error states).",
+        "operationId": "change_password",
+        "parameters": [
+          {
+            "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+            "in": "header",
+            "name": "x-mock-error",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+              "title": "X-Mock-Error"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "csrf_failed, forbidden_role or password_change_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "account_locked"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "CsrfToken": []
+          }
+        ],
+        "summary": "Change Password",
+        "tags": [
+          "auth"
+        ],
+        "x-permission": "any"
+      }
+    },
     "/api/auth/login": {
       "post": {
         "description": "Start a session: sets the HTTP-only session cookie and returns the CSRF token.\n\nMock users: `owner@example.test`, `sales@example.test`, `office@example.test`,\n`accountant@example.test` with any non-empty password. A wrong email gives the same 401 as a\nwrong password.",
@@ -4585,7 +4723,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -4789,7 +4927,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -4883,7 +5021,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -4903,7 +5041,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -4992,7 +5130,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5111,7 +5249,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5131,7 +5269,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5232,7 +5370,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5252,7 +5390,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5353,7 +5491,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5373,7 +5511,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5465,7 +5603,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5485,7 +5623,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5570,7 +5708,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5668,7 +5806,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5761,7 +5899,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -5869,7 +6007,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6019,7 +6157,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6120,7 +6258,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6211,7 +6349,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6347,7 +6485,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6458,7 +6596,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6559,7 +6697,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6579,7 +6717,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -6697,7 +6835,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6813,7 +6951,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -6904,7 +7042,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7055,7 +7193,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7153,7 +7291,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7246,7 +7384,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7345,7 +7483,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7453,7 +7591,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7564,7 +7702,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7900,7 +8038,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -7999,7 +8137,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8216,7 +8354,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8317,7 +8455,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8436,7 +8574,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8456,7 +8594,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8547,7 +8685,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8567,7 +8705,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8658,7 +8796,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8678,7 +8816,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8786,7 +8924,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8806,7 +8944,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8900,7 +9038,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -8920,7 +9058,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -9015,7 +9153,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -9117,7 +9255,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -9137,7 +9275,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -9287,7 +9425,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -9436,7 +9574,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -9585,7 +9723,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -9734,7 +9872,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -9883,7 +10021,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10032,7 +10170,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10195,7 +10333,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10345,7 +10483,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10495,7 +10633,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10586,7 +10724,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10684,7 +10822,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10775,7 +10913,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10874,7 +11012,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {
@@ -10985,7 +11123,7 @@
                 }
               }
             },
-            "description": "csrf_failed or forbidden_role"
+            "description": "csrf_failed, forbidden_role or password_change_required"
           },
           "404": {
             "content": {

@@ -29,3 +29,42 @@ async def test_engine(test_database_url: str) -> AsyncIterator[AsyncEngine]:
     engine = create_async_engine(test_database_url)
     yield engine
     await engine.dispose()
+
+
+# ---- A2: the real API against the _test database ---------------------------------------------
+
+from collections.abc import Awaitable, Callable  # noqa: E402
+
+import httpx  # noqa: E402
+from sqlalchemy import text  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker  # noqa: E402
+from support import STRONG, Api, alembic  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+async def sessions(
+    test_engine: AsyncEngine, test_database_url: str
+) -> AsyncIterator[async_sessionmaker[AsyncSession]]:
+    alembic(test_database_url, "upgrade", "head")
+    yield async_sessionmaker(test_engine, expire_on_commit=False)
+
+
+@pytest.fixture
+async def api(sessions: async_sessionmaker[AsyncSession]) -> AsyncIterator[Api]:
+    for table in ("sessions", "quotation_events", "users"):
+        async with sessions() as s:
+            await s.execute(text(f"delete from {table}"))  # noqa: S608 (fixed names)
+            await s.commit()
+    yield Api(sessions)
+
+
+@pytest.fixture
+def signed_in(api: Api) -> Callable[..., Awaitable[httpx.AsyncClient]]:
+    async def make(email: str, role: str = "sales", password: str = STRONG) -> httpx.AsyncClient:
+        await api.make_user(email, role, password)
+        client = api.client()
+        resp = await api.login(client, email, password)
+        assert resp.status_code == 200, resp.text
+        return client
+
+    return make

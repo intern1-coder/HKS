@@ -1,0 +1,194 @@
+# Learned lessons
+
+Everything this project learned, in one file, so a new session reads one place:
+
+- **LL-nnn: decisions and working rules**, how we work and what we decided.
+- **L-nnn: errors and their fixes**, every error met during development with its fix, so the same
+  error is never debugged twice. Rules: `.claude/rules/lessons-learned.md`.
+
+IDs are never renumbered; new ones continue each sequence (next: LL-004, L-010).
+
+**Before debugging:** search this file for the error text or a keyword, for example
+`grep -n -i "asyncpg" LEARNED_LESSONS.md`, or search for a tag like `#alembic`.
+**After fixing a new error:** add an `L-nnn` entry at the top of "Errors and fixes" before the milestone is
+marked done. If a known fix did not work, update that entry instead of adding a duplicate.
+
+## Status (LL entries)
+
+- **VERIFIED**: the proof listed in the entry was checked (a command, a test or a commit) and still holds.
+- **OPEN**: stated but not proven, or the meaning is not confirmed. Never treat an OPEN entry as settled.
+
+`L` entries are fixed errors: each names the fix and the test or check that prevents it, and has no status line.
+
+## Tags (L entries)
+
+`#setup` `#docker` `#uv` `#npm` `#vite` `#pwa` `#ios` `#android` `#fastapi` `#sqlalchemy` `#alembic`
+`#postgres` `#minio` `#s3` `#procrastinate` `#auth` `#api` `#money` `#pdf` `#offline` `#push` `#ci`
+`#pytest` `#playwright` `#vitest` `#deploy` `#website` `#seaweedfs` `#typescript`
+Add a new tag here when no existing one fits.
+
+## Entry formats
+
+Decisions and working rules (`LL`), newest first:
+
+```
+### LL-<nnn> · <short title>
+- Status: VERIFIED | OPEN · Date: YYYY-MM-DD · Source: <decision id, commit, conversation>
+- Lesson: <one or two sentences>
+- Proof: <exact command, test name or commit that shows it; for OPEN: what is missing>
+- Applies to: <files, rules, milestones>
+```
+
+Errors and fixes (`L`), newest first. Keep the error text exact so a search finds it:
+
+```
+### L-<nnn> · <short title>
+- Date: YYYY-MM-DD · Milestone: <e.g. A4> · Tags: #tag #tag
+- Error / symptom: `<exact error message or what you saw>`
+- Where: <command, file, screen, device>
+- Root cause: <why it happened>
+- Fix: <exact steps, commands or code change; commit link>
+- Prevention: <test case ID added, rule, config, or check>
+- Seen again: <dates this fix was reused, if any>
+```
+
+## Decisions and working rules (LL)
+
+### LL-003 · Merging needs the owner's explicit request
+- Status: OPEN · Date: 2026-12-09 · Source: `.claude/rules/git-workflow.md`, owner instruction in the A1 session
+- Lesson: An agent merges a pull request only when the owner asks for that merge in the same conversation.
+  Opening a pull request and merging one are separate requests; asking for one is not asking for the other.
+- Proof: the rule is written in `.claude/rules/git-workflow.md` and `CLAUDE.md`. The guard hook does **not** enforce
+  it: `node .claude/hooks/guard-git.test.cjs` lists `gh pr merge 6 --squash` as allowed, so only the written rule
+  stands in the way. Missing: a record of the incident that prompted this entry (none is in the repository), and
+  the owner's decision whether a hook should ask before `gh pr merge`.
+- Applies to: every agent session; `.claude/hooks/guard-git.cjs`.
+
+### LL-002 · A guard-hook change counts only once it is on `main` and pulled
+- Status: OPEN · Date: 2026-12-09 · Source: owner instruction after the guard blocked `gh pr create`
+- Lesson: The guard hook (`.claude/hooks/guard-git.cjs`) is read from the checked-out working tree. Changing it on a
+  feature branch does nothing for a terminal on another branch; the change takes effect in a clone after the
+  merge to `main` and a `git pull`. After changing a rule that the hook enforces, check the version on `main` and
+  run the hook's self-test.
+- Proof (facts, checked 2026-12-09): `git show 91bcefd:.claude/hooks/guard-git.cjs | grep -c "return 'gh pr create'"`
+  prints 1 (the old hook blocked it); the same on `main` prints 0; `git log --oneline -1 main --
+  .claude/hooks/guard-git.cjs` shows `edd6737` (PR #9); `node .claude/hooks/guard-git.test.cjs` ends with
+  "all passed". Missing: the owner confirmed this is the meaning of "guard hook not on main"; if it meant
+  something else (for example that the hook is not applied to `main` at all), this entry is wrong.
+- Applies to: `.claude/hooks/`, `.claude/settings.json`, `.claude/rules/git-workflow.md`.
+
+### LL-001 · Millimetre sizes travel as decimal strings (D55)
+- Status: VERIFIED · Date: 2026-12-09 · Source: decision D55 in `docs/00-decisions.md`
+- Lesson: The sample catalog has 1.2 mm sheets and 19.05 mm pipes, so integer millimetres lose data. The API sends
+  `size_mm` and `thickness_mm` as decimal strings with at most 2 decimals; quantities are decimal strings with at
+  most 3. No float is ever sent. The database column type is chosen in A3 (for example `numeric(6,2)`).
+- Proof (checked 2026-12-09): D55 is row 66 of `docs/00-decisions.md`; `backend/app/schemas/common.py` defines
+  `Millimetres` with the pattern `^\d{1,5}(\.\d{1,2})?$` and `Quantity` with `^\d{1,9}(\.\d{1,3})?$`; that
+  pattern appears 10 times in `docs/openapi.json`; `uv run pytest ../tests/unit -k "a0_15 or sample_catalog or
+  a0_03"` gave 46 passed (the A0-15 quantity and size cases, `test_sample_catalog.py`).
+- Applies to: `docs/API.md`, `docs/DATABASE.md` (A3 settles the column), `frontend/shared` client.
+
+## Errors and fixes (L)
+
+### L-009 · SELECT ... FOR UPDATE returns stale values for a row already loaded in the session
+- Date: 2026-12-09 · Milestone: A2 · Tags: #sqlalchemy #postgres #auth
+- Error / symptom: six parallel wrong-password attempts on `POST /api/auth/change-password` all read `failed_login_count` 0 and all wrote 1, so the 5-failure lockout never triggered (found in review; reproduced with a SQLAlchemy script: `after locked reselect n = 0 (db is 4)`)
+- Where: `backend/app/routes/auth.py`, `backend/app/routes/users.py`, `backend/app/auth/service.py`; the request guard had already loaded the same `User` row in the session
+- Root cause: SQLAlchemy returns the object already in the session's identity map and does not overwrite its attributes with the freshly locked row unless asked; `expire_on_commit=False` keeps the old values after a commit too
+- Fix: `.execution_options(populate_existing=True)` on every `select(...).with_for_update()` that may hit a row loaded earlier in the request
+- Prevention: `test_a2_30_parallel_wrong_attempts_still_lock_the_account` (fails without the option) and `test_a2_33_a_stale_actor_row_is_not_trusted`; use `populate_existing` for any lock-then-decide code
+- Seen again:
+
+### L-008 · asyncpg "cache lookup failed for type" after a migration down and up
+- Date: 2026-12-09 · Milestone: A2 · Tags: #alembic #postgres #sqlalchemy #pytest
+- Error / symptom: `asyncpg.exceptions.InternalServerError: cache lookup failed for type 17971` (shown as `sqlalchemy.exc.InternalError`) on an INSERT into a table with an enum column
+- Where: `uv run pytest ../tests/unit ../tests/integration`, a test after `test_a1_02_migrate_up_down_up` or `test_a2_23_schema_up_down_up`; passes when run alone
+- Root cause: those tests run `alembic downgrade base` and `upgrade head`, which drops and recreates the enum types with new OIDs, while the session-wide test engine keeps pooled asyncpg connections that cached the old type OIDs
+- Fix: `await test_engine.dispose()` at the end of every test that runs migrations, so the pool reconnects with fresh type information
+- Prevention: the comment and the dispose call in both tests; any new test that downgrades or upgrades the schema must do the same
+- Seen again:
+
+### L-007 · SeaweedFS buckets missing in CI; list_buckets empty
+- Date: 2026-12-08 · Milestone: P0 · Tags: #docker #seaweedfs #s3 #ci
+- Error / symptom: CI `docker` job failed with `container lakshmi-s3-1 is unhealthy`, then at
+  "Buckets exist" (`s3-init` logs had no bucket names). Locally, `list_buckets()` returned `[]`
+  although `weed shell` had created `lakshmi-catalog` and `lakshmi-private`.
+- Where: `infra/docker-compose.yml` (`s3`, `s3-init`), `.github/workflows/ci.yml`, S3 tests.
+- Root cause: (1) the master answered before the filer and S3 port were up, so the healthcheck
+  and the one-shot `s3-init` ran too early; `weed shell ... || true` hid the failure.
+  (2) SeaweedFS lists only buckets owned by the calling identity; buckets made by `weed shell`
+  have no owner.
+- Fix: `s3` healthcheck requires master, filer (:8888) and S3 (:8333) to answer; `s3-init`
+  retries create+list until both buckets show and exits 1 otherwise (no `|| true`); tests use
+  `head_bucket` instead of `list_buckets`.
+- Prevention: P0-01 and P0-14 (`tests/integration/test_s3_roundtrip.py`, run in the CI docker job).
+- Seen again: —
+
+### L-006 · Scripts cannot import the app package
+- Date: 2026-12-08 · Milestone: P0 · Tags: #setup #uv
+- Error / symptom: `ModuleNotFoundError: No module named 'app'`
+- Where: `uv run python scripts/export_openapi.py` (and `scripts/seed.py`) in `backend/`.
+- Root cause: Python puts the script's own folder (`scripts/`) on the path, not `backend/`, and
+  the project was not installed into the virtual environment (`package = false`).
+- Fix: make the backend an installable package (`[build-system]` hatchling,
+  `[tool.hatch.build.targets.wheel] packages = ["app"]` in `backend/pyproject.toml`), then
+  `uv sync`. The Dockerfile runs `uv sync --locked --no-dev` again after `COPY . .`.
+- Prevention: CI runs `scripts/seed.py` and `scripts/export_openapi.py --check`.
+- Seen again: —
+
+### L-005 · tsc: referenced project may not disable emit
+- Date: 2026-12-08 · Milestone: P0 · Tags: #typescript #npm
+- Error / symptom: `error TS6310: Referenced project '.../frontend/shared' may not disable emit.`
+- Where: `npm run typecheck` with `tsc -b` and project references to `frontend/shared`.
+- Root cause: project references need `composite` projects that emit; the base config sets
+  `noEmit` because Vite does the build.
+- Fix: no project references. Each app imports `@lakshmi/shared` as an npm workspace and
+  `npm run typecheck` runs `tsc -p shared && tsc -p staff && tsc -p web`.
+- Prevention: P0-03 runs `npm run typecheck` in CI.
+- Seen again: —
+
+### L-004 · Playwright cannot find @playwright/test for tests in tests/e2e
+- Date: 2026-12-08 · Milestone: P0 · Tags: #playwright #npm
+- Error / symptom: `Error: Cannot find module '@playwright/test'` at `tests/e2e/web/smoke.spec.ts:1`, then `Error: No tests found`
+- Where: `npm run test:e2e` in `frontend/` with `testDir: '../tests/e2e'`.
+- Root cause: Node resolves imports from the test file's folder upward; `tests/e2e` has no
+  `node_modules` (they live in `frontend/node_modules`).
+- Fix: `tests/e2e/tsconfig.json` maps `@playwright/test` to
+  `../../frontend/node_modules/@playwright/test` through `compilerOptions.paths` (Playwright
+  honours tsconfig paths).
+- Prevention: P0-06 smoke tests in CI.
+- Seen again: —
+
+### L-003 · pytest ignores backend/pyproject.toml settings (async fixtures fail)
+- Date: 2026-12-08 · Milestone: P0 · Tags: #pytest
+- Error / symptom: `requested an async fixture 'test_engine', with no plugin or hook that handled it` and `PytestUnknownMarkWarning: Unknown pytest.mark.smoke`
+- Where: `uv run pytest ../tests/unit ../tests/integration` from `backend/`.
+- Root cause: pytest looks for its config next to the test paths and upward (`tests/`, repo
+  root), never in `backend/`, so `asyncio_mode = auto` and the markers were not loaded.
+- Fix: pytest settings live in `tests/pytest.ini`.
+- Prevention: P0-04 and P0-05 run through the same command in CI.
+- Seen again: —
+
+### L-002 · MinIO image no longer on Docker Hub
+- Date: 2026-12-08 · Milestone: P0 · Tags: #docker #minio #seaweedfs #s3
+- Error / symptom: `Error response from daemon: pull access denied for minio/minio, repository does not exist or may require 'docker login'`
+- Where: `docker compose -f infra/docker-compose.yml up -d` / `docker pull minio/minio:latest`.
+- Root cause: MinIO stopped publishing community images in October 2025 and archived the project
+  in April 2026.
+- Fix: run SeaweedFS's S3 server instead (`chrislusf/seaweedfs`, `server -s3`, port 8333) with a
+  one-shot `s3-init` service that creates the buckets (ADR 0008, D53).
+- Prevention: CI `docker` job starts the Compose stack and checks the buckets on every push.
+- Seen again: —
+
+### L-001 · Integration tests fail: test database does not exist (example)
+- Date: 2026-12-07 · Milestone: example (written before coding, to show the format) · Tags: #pytest #postgres #docker
+- Error / symptom: `asyncpg.exceptions.InvalidCatalogNameError: database "lakshmi_test" does not exist`
+- Where: `uv run pytest ../tests/integration` right after `docker compose up` on a fresh machine.
+- Root cause: the PostgreSQL container only creates the main database; the test database is
+  never created.
+- Fix: add `infra/postgres-init/01-create-test-db.sql` (`CREATE DATABASE lakshmi_test;`), mount it
+  at `/docker-entrypoint-initdb.d/` in `infra/docker-compose.yml`, then
+  `docker compose -f infra/docker-compose.yml down -v && docker compose -f infra/docker-compose.yml up -d`.
+- Prevention: case P0-04 checks both databases exist; integration tests refuse to run unless the
+  database name ends in `_test`.
+- Seen again: —

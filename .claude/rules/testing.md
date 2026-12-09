@@ -13,7 +13,7 @@ the next milestone starts while the current one has a failing or untested case.
 4. `PROGRESS.md` has an entry with the exact commands, results, failures and next step.
 5. `traceability.csv` has the milestone's FR IDs moved to `Done` with the evidence.
 6. The exit gate in `plans/IMPLEMENTATION.md` is met.
-7. Every error fixed during the milestone has an entry in `docs/LESSONS_LEARNED.md`.
+7. Every error fixed during the milestone has an entry in `LEARNED_LESSONS.md`.
 8. The branch passed the test-before-merge gate below.
 
 ## Test before merge

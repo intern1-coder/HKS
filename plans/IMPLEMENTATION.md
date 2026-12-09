@@ -37,7 +37,7 @@ During B milestones the app may still use the mock API (`MOCK_API=true`) for end
    (`tests/AGENT_RUNBOOK.md` §9). No pull request.
 8. Test before merge: the agent checks the branch and reports; you test the branch locally (and on
    both phones over Wi-Fi) and record it; then you merge. Tag `v0.<step>.0` at the end of each step.
-9. Any error fixed along the way goes into `docs/LESSONS_LEARNED.md`; search it first next time.
+9. Any error fixed along the way goes into `LEARNED_LESSONS.md`; search it first next time.
 
 ## Branch workflow
 

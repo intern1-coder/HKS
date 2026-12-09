@@ -1,7 +1,8 @@
 from datetime import date
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, StringConstraints
 
 from app.schemas.bills import BillSummary
 from app.schemas.common import (
@@ -107,20 +108,26 @@ class User(Out):
     must_change_password: bool
 
 
+# Whitespace is stripped before the length check, so a blank name is a 400 naming `full_name`.
+PersonName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
 class UserCreate(Schema):
     email: str
-    full_name: str = Field(min_length=1)
+    full_name: PersonName
     phone: str | None = None
     role: Role
-    temporary_password: str = Field(min_length=12, description="Changed at first login")
+    temporary_password: str = Field(
+        min_length=12, max_length=256, description="Changed at first login"
+    )
 
 
 class UserPatch(Schema):
-    full_name: str | None = Field(default=None, min_length=1)
+    full_name: PersonName | None = None
     phone: str | None = None
     role: Role | None = None
     is_active: bool | None = None
-    reset_password: str | None = Field(default=None, min_length=12)
+    reset_password: str | None = Field(default=None, min_length=12, max_length=256)
 
 
 class Settings(Out):

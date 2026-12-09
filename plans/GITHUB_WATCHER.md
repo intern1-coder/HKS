@@ -9,7 +9,7 @@ It is not required for the project.
 2. For an assigned issue it posts a **plan as an issue comment** (milestone, files, test cases)
    and waits for the developer to approve it in a reply. No work starts without that approval.
 3. After approval it works on a branch `agent/<issue-number>-<short-name>`, follows
-   `tests/AGENT_RUNBOOK.md`, searches and updates `docs/LESSONS_LEARNED.md`, and pushes the
+   `tests/AGENT_RUNBOOK.md`, searches and updates `LEARNED_LESSONS.md`, and pushes the
    branch (no pull request) and comments the branch name and test report on the issue.
 4. It runs the agent check on its own branch and reports. The developer tests the branch locally
    (and on phones over Wi-Fi) and merges (test before merge).

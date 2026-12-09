@@ -12,6 +12,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
 | 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
+| 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 
 ## Branch chain
 
@@ -24,14 +25,97 @@ quotation PDFs, reports and the website as separate numbered phases).
 |---|---|---|---|
 | 1 | `p0/setup` | P0 foundations | `main` |
 | 2 | `p1/mock-api` | A0 contract stubs, `docs/openapi.json`, typed client | `main` (P0 merged as #6) |
-| 3 | `p2/auth-shell` | A1, A2, B1, B2: auth, roles, users, staff app shell, PWA install | `p1/mock-api` |
-| 4 | `p3/catalog` | A3, B3: catalog API, storage, screens | `p2/auth-shell` |
-| 5 | `p4/quotations` | A4, B4: quotation rules, numbering, PDF, screens | `p3/catalog` |
-| 6 | `p5/bills` | A5, B5: bill drafts, issue, cancel, bill PDF | `p4/quotations` |
-| 7 | `p6/dashboard-settings` | A6, B6 (part): purge job, dashboard, settings, go-live pilot | `p5/bills` |
-| 8 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
-| 9 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
-| 10 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+| 3 | `p2/auth-shell` | A1 backend skeleton (merged as #9) | `main` (A0 merged as #8) |
+| 4 | `backend/a2-auth` | A2: auth, roles, users, change password | `main` (A1 merged as #9) |
+| 5 | `p3/catalog` | A3, B3: catalog API, storage, screens | `main` (after A2 is merged) |
+| - | staff app branch (name not chosen yet) | B1, B2: staff app shell, PWA install, login, users screen | `main` (after A2 is merged) |
+| 6 | `p4/quotations` | A4, B4: quotation rules, numbering, PDF, screens | `p3/catalog` |
+| 7 | `p5/bills` | A5, B5: bill drafts, issue, cancel, bill PDF | `p4/quotations` |
+| 8 | `p6/dashboard-settings` | A6, B6 (part): purge job, dashboard, settings, go-live pilot | `p5/bills` |
+| 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
+| 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
+| 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-09 — A2 Auth, roles and users (branch `backend/a2-auth`)
+
+Owner: agent build. FR IDs: FR-01, FR-02, FR-03 (part), NFR-05 (part), NFR-11. Decisions applied: D17, D54.
+Cut from `main` after A1 merged (#9). Branch name: the chain in this file lists `p3/catalog` next, but that is
+A3; this slice uses `backend/a2-auth` (the `<phase>/<slice>` rule). No pull request.
+
+### Change
+- `backend/app/domain/permissions.py`: the permission catalogue (one source; the mock uses it too) and
+  `backend/app/domain/passwords.py`: password policy (12+ characters, no default or common words such as
+  `lakshmi` or `password`, not built from the email name, 256 at most).
+- Migration `0002_users_sessions_events`: enums `user_role` and `quotation_event_type`; tables `users`, `sessions`,
+  `quotation_events`; trigger that refuses UPDATE on `quotation_events`. Downgrade drops all of it.
+  Models in `backend/app/models`.
+- `backend/app/auth/`: Argon2id hashing (run off the event loop), random session and CSRF tokens stored only as
+  HMAC-SHA256 digests (key `SESSION_SECRET`), login with lockout (5 failures, 15 minutes, row locked), 30-day sessions.
+- `backend/app/routes/auth.py` and `users.py`: login, logout, `/me`, `/users` (create, role, deactivate, reset password,
+  last-owner guard with row locks). Mounted when `MOCK_API` is off; the mock keeps working as in A0. Check order:
+  session, CSRF, permission, then validation. Sessions end on role change, deactivation and password reset.
+- Contract: new error `owner_protected` (409, `details.reason` `self` or `last_owner`); `max_length` 256 on password
+  fields; `docs/API.md`, `docs/SECURITY.md`, regenerated `docs/openapi.json` and `frontend/shared` client.
+- Config: `SESSION_SECRET` is required (32+ random characters) in staging and production.
+- Scripts: `scripts/create_owner.py` (first owner, any environment, strict), `scripts/seed.py` creates one sample user
+  per role (local and test only; refuses staging and production). `.env.example`: `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD`.
+- Tests: `tests/integration/test_a2_auth.py`, `test_a2_schema.py`, `support.py`; `tests/unit/test_a2_rules.py`. Three
+  earlier tests changed because A2 changed what they assert: A0-10 (mock off now serves health and the A2 endpoints),
+  A1-02 (the snapshot ignores PostgreSQL's OID-based NOT NULL names), A1-05 (the valid production set has a `SESSION_SECRET`).
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `uv run ruff check . ../tests`, `ruff format --check . ../tests`, `uv run mypy app scripts` | passed; 71 files formatted; mypy 42 files |
+| `uv run python scripts/export_openapi.py --check` | up to date |
+| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` (db on 55432) | 193 passed, 4 deselected |
+| `DB_HOST_PORT=55432 docker compose -f infra/docker-compose.yml up -d --build --wait`, then `uv run pytest ../tests/integration -m "s3 or live"` | healthy; 4 passed |
+| api-smoke against the real API (`uvicorn`, mock off, dev DB, seeded users): `/me` without cookie, bad login, login, `/me`, POST `/users` without CSRF, weak password, list, owner deactivates self, unbuilt route, logout | 401, 401, 200 with HttpOnly SameSite=lax cookie, 200, 403 `csrf_failed`, 400 naming `temporary_password`, 200 (4 users, no secrets), 409 `owner_protected`, 404, 204 then 401 |
+| `npm run lint`, `typecheck`, `check:api`, `npm test` | exit 0; Vitest 7 passed |
+
+Skills used: `run-tests`, `format-lint`, `api-smoke`. Agents: independent `verifier` review (fresh context): approve, no
+blockers. Its findings fixed: Argon2 blocked the event loop and passwords had no length limit (now threadpool and
+256 max), an owner demoted while waiting kept going (now refused 403), duplicate-email message (now checks the
+constraint), `last_seen_at` refresh untested (test added). Accepted and documented in `docs/SECURITY.md`: only an
+existing email can answer 423. Not done: expired session rows are not purged (A6 job).
+
+### Cases
+28 Pass (A2-01 to A2-28), 0 Fail, 0 Blocked. Not covered here: staff-app cases B2-*.
+
+### Lessons learned
+L-008 added (asyncpg `cache lookup failed for type` after a test migrates down and up: dispose the test engine).
+
+### Blockers / next step
+- Branch name: `backend/a2-auth` (the chain now lists it; A3 is `p3/catalog`). Developer: run the branch locally and merge.
+- Next: A3 (catalog) on `p3/catalog`, or B1 and B2 (staff app shell, login, change-password screen) on a staff-app branch.
+
+### Addendum: change password and the forced change (same branch, after the first A2 push)
+- `POST /auth/change-password` (current and new password, same policy as create and reset, 204, ends the user's other
+  sessions, clears `must_change_password`; a wrong current password counts towards the lockout, 423 when locked).
+- While `must_change_password` is set every route except change-password, logout and `/me` answers 403
+  `password_change_required` (after the session and CSRF checks, before the permission). `must_change_password` is in
+  `/me` and the login response. Documented in `docs/API.md` and `docs/SECURITY.md`; `docs/openapi.json` and the client regenerated.
+- First owner made by `scripts/create_owner.py` must change the password (typed on a command line); local sample users do not.
+- Review (verifier, fresh context) rejected the first version: the row re-read under `FOR UPDATE` returned the copy the
+  guard had loaded, so parallel wrong guesses could skip the lockout. Fixed with `populate_existing` on every lock-then-decide
+  select (`service.py`, `auth.py`, `users.py`); tests added that fail without it (L-009). Other findings LOW: no action.
+- Cases A2-29 to A2-36: 8 Pass. All 36 A2 cases Pass.
+- Commands: `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` 203 passed, 4 deselected;
+  `-m "s3 or live"` 4 passed on the rebuilt Docker stack; ruff, format check, mypy, `export_openapi.py --check`,
+  `npm run lint`, `typecheck`, `check:api`, `npm test` (7 passed) all pass. api-smoke on the real API: login shows the flag,
+  `/users` 403 `password_change_required`, wrong current 400, weak new 400, change 204, `/users` 200, old password 401, new 200.
+- Lessons: L-009 (LEARNED_LESSONS.md); `LEARNED_LESSONS.md` created (LL-001 VERIFIED; LL-002 and LL-003 OPEN, meaning unconfirmed).
+- Deployment check recorded (also in `docs/SECURITY.md`): the sign-in email hint (only an existing account answers 423) is accepted for
+  now; before go-live the owner confirms it and a per-IP rate limit is set at the proxy for `/api/auth/login` and `/api/auth/change-password`.
+
+### Addendum: fixes from the PR 10 review comment
+- `docs/DATABASE.md` users line now lists `must_change_password`, `created_at` and `updated_at` (matches migration 0002 and the model).
+  Note: case A2-23 compares the models with the migration, not with `DATABASE.md`; the doc was corrected by hand.
+- `full_name` in `UserCreate` and `UserPatch` is stripped before the length check (`PersonName` in `backend/app/schemas/misc.py`), so a blank
+  name is 400 `validation_failed` naming `full_name` instead of being saved as an empty string. New case A2-37 written first, then the test
+  (it failed 3 of 4 blank values before the fix). `docs/openapi.json` is unchanged (the schema still says minLength 1).
+- Results (2026-12-09): `uv run ruff check . ../tests`, `ruff format --check`, `uv run mypy app scripts` pass; `export_openapi.py --check` up to date;
+  `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` 208 passed, 4 deselected. All 37 A2 cases Pass.
 
 ## 2026-12-09 — A1 Backend skeleton (branch `p2/auth-shell`)
 

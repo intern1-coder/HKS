@@ -9,7 +9,7 @@ from app.errors import ApiError
 from app.mock import data
 from app.mock.auth import CSRF_TOKEN, SESSION_COOKIE, cookie_value, me, role_from_email
 from app.routes.deps import PUBLIC, endpoint, principal
-from app.schemas.auth import LoginRequest, LoginResponse, Me
+from app.schemas.auth import ChangePasswordRequest, LoginRequest, LoginResponse, Me
 from app.schemas.common import Health
 from app.schemas.misc import DashboardCounts
 
@@ -73,6 +73,21 @@ async def logout(response: Response) -> Response:
     out = Response(status_code=204)
     out.delete_cookie(SESSION_COOKIE, path="/")
     return out
+
+
+@endpoint(
+    router,
+    "POST",
+    "/auth/change-password",
+    perm="any",
+    status_code=204,
+    errors=(423,),
+    tags=["auth"],
+    operation_id="change_password",
+)
+async def change_password(body: ChangePasswordRequest) -> Response:
+    """Change your own password (mock: nothing is stored; use `X-Mock-Error` for error states)."""
+    return Response(status_code=204)
 
 
 @endpoint(router, "GET", "/me", perm="any", tags=["auth"], response_model=Me, operation_id="get_me")
