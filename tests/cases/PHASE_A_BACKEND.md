@@ -26,10 +26,12 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 ## A1 Skeleton
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| A1-01 | — | int | GET `/api/health` | 200 `{ok:true,time}`; no DB query | Not run | |
-| A1-02 | — | int | Migrate up, down, up on local DB | all succeed; schema identical | Not run | |
-| A1-03 | NFR-05 | manual | Check `infra/docker-compose.yml` and staging firewall | PostgreSQL and SeaweedFS admin ports not exposed publicly | Not run | |
-| A1-04 | — | int | Tests started with a `DATABASE_URL` not ending in `_test` | refuse to run | Not run | |
+| A1-01 | — | int | GET `/api/health` with the database engine and session factory replaced by objects that raise on any use | 200 `{ok:true,time}` with `time` an ISO-8601 UTC string; no DB query is made | Not run | |
+| A1-02 | — | int | On the `_test` database: `alembic upgrade head`, snapshot the schema (tables, columns, indexes, constraints), `alembic downgrade base`, `alembic upgrade head`, snapshot again | all three commands exit 0; the first and second snapshot are identical; after the downgrade only `alembic_version` is left | Not run | |
+| A1-03 | NFR-05 | int | Read `infra/docker-compose.yml`: every published port of `db` and `s3` | each is bound to `127.0.0.1`, none to all interfaces; the staging firewall check is **Deferred to deployment phase** (D54) | Not run | |
+| A1-04 | — | int | Start pytest in a subprocess with `TEST_DATABASE_URL` set to a database name not ending in `_test` (for example `.../lakshmi`) | the run exits with code 2 and prints "Refusing to run"; no test executes | Not run | |
+| A1-05 | NFR-05 | unit | Build `Settings` for `APP_ENV=staging` and `production` with each of: `MOCK_API=true`, `COOKIE_SECURE=false`, empty S3 keys, the local default database password, a `DATABASE_URL` that is not `postgresql+asyncpg://`; also a valid production set and the local defaults | each bad production or staging value is refused with a message naming the setting (all problems in one error); the valid production set and the local defaults load; no message contains a secret value | Not run | |
+| A1-06 | — | unit | Read `.github/workflows/ci.yml` | the backend job runs ruff check, ruff format --check, mypy, `alembic upgrade head`, a downgrade to base and a second upgrade, the OpenAPI check and pytest | Not run | |
 
 ## A2 Auth, roles, users
 | ID | FR | Type | Steps | Expected | Result | Evidence |

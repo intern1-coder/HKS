@@ -70,7 +70,7 @@ NFR-01,Installs on Android and iPhone without stores,Must,B1/B2,"B1-01,B1-02,B1-
 NFR-02,Usable at 360 px,Must,B1,"B1-03",Not started,
 NFR-03,Quotation screen under 2 s on 4G; PDF under 2 s,Should,A4/B4,"A4-35; manual (UAT)",Not started,
 NFR-04,Totals match to the paisa everywhere,Must,A4/B4,"A4-10,A4-32,B4-20,B4-21",Not started,
-NFR-05,Server-side permissions; no browser DB access; session cookie via Vercel rewrite,Must,A1/A2,"A1-03,A2-06,P0-08,P0-12,P0-10",In progress,P0-10 and P0-08 Pass (2026-12-08); P0-12 deferred to deployment phase (D54)
+NFR-05,Server-side permissions; no browser DB access; session cookie via Vercel rewrite,Must,A1/A2,"A1-03,A1-05,A2-06,P0-08,P0-12,P0-10",In progress,P0-10 and P0-08 Pass (2026-12-08); P0-12 deferred to deployment phase (D54)
 NFR-06,Backups and weekly CSV,Must,A7,"A7-06",Not started,
 NFR-07,Activity log for changes and bills,Must,A4/A5,"A4-17",Not started,
 NFR-08,IST times and Indian number format,Must,A4/B4,"A4-27,B4-10,A5-20",Not started,
