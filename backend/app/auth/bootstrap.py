@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import service
-from app.auth.security import hash_password
+from app.auth.security import hash_password_async
 from app.domain.passwords import password_problems
 from app.models import User
 
@@ -36,7 +36,7 @@ async def create_user(
     db.add(
         User(
             email=normal,
-            password_hash=hash_password(password),
+            password_hash=await hash_password_async(password),
             full_name=full_name,
             role=role,
             must_change_password=True,

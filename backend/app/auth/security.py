@@ -1,5 +1,6 @@
 """Password hashing and token hashing. Tokens are random; only HMAC-SHA256 digests are stored."""
 
+import asyncio
 import hashlib
 import hmac
 import secrets
@@ -19,6 +20,15 @@ def verify_password(password_hash: str, password: str) -> bool:
         return _hasher.verify(password_hash, password)
     except (VerifyMismatchError, InvalidHashError, VerificationError):
         return False
+
+
+async def hash_password_async(password: str) -> str:
+    """Argon2 is slow on purpose: run it off the event loop so other requests keep flowing."""
+    return await asyncio.to_thread(hash_password, password)
+
+
+async def verify_password_async(password_hash: str, password: str) -> bool:
+    return await asyncio.to_thread(verify_password, password_hash, password)
 
 
 # Verified against when the email is unknown, so an unknown email costs the same time as a

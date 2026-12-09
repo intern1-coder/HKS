@@ -2087,6 +2087,7 @@
             "type": "string"
           },
           "password": {
+            "maxLength": 256,
             "title": "Password",
             "type": "string"
           }
@@ -4064,6 +4065,7 @@
           },
           "temporary_password": {
             "description": "Changed at first login",
+            "maxLength": 256,
             "minLength": 12,
             "title": "Temporary Password",
             "type": "string"
@@ -4153,6 +4155,7 @@
           "reset_password": {
             "anyOf": [
               {
+                "maxLength": 256,
                 "minLength": 12,
                 "type": "string"
               },

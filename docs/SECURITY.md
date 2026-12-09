@@ -10,7 +10,8 @@
 - CSRF token required on every state-changing request.
 - 5 failed logins lock the account for 15 minutes (423 `account_locked`; the count restarts after a
   lock, a good login or a password reset); the sign-in error is the same for an unknown email, a wrong
-  password and a deactivated account.
+  password and a deactivated account. Accepted trade-off: only an existing account can answer 423, so
+  repeated failures can reveal that an email exists; passwords are at most 256 characters.
 - Passwords the owner sets must have 12+ characters, no default or common words (`lakshmi`, `password`,
   ...) and not contain the person's email name (`backend/app/domain/passwords.py`). Staging and
   production also refuse to start without a random `SESSION_SECRET` (32+ characters), the HMAC key of

@@ -1,11 +1,13 @@
 from uuid import UUID
 
+from pydantic import Field
+
 from app.schemas.common import Out, Role, Schema
 
 
 class LoginRequest(Schema):
     email: str
-    password: str
+    password: str = Field(max_length=256)
 
 
 class Me(Out):

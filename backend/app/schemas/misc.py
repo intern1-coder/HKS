@@ -112,7 +112,9 @@ class UserCreate(Schema):
     full_name: str = Field(min_length=1)
     phone: str | None = None
     role: Role
-    temporary_password: str = Field(min_length=12, description="Changed at first login")
+    temporary_password: str = Field(
+        min_length=12, max_length=256, description="Changed at first login"
+    )
 
 
 class UserPatch(Schema):
@@ -120,7 +122,7 @@ class UserPatch(Schema):
     phone: str | None = None
     role: Role | None = None
     is_active: bool | None = None
-    reset_password: str | None = Field(default=None, min_length=12)
+    reset_password: str | None = Field(default=None, min_length=12, max_length=256)
 
 
 class Settings(Out):

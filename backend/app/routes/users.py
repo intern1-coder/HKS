@@ -11,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import service
-from app.auth.security import hash_password
+from app.auth.security import hash_password_async
 from app.db import get_session
 from app.domain.passwords import password_problems
 from app.errors import ApiError
@@ -85,7 +85,7 @@ async def create_user(body: UserCreate, db: Annotated[AsyncSession, Depends(get_
         raise _invalid(fields)
     row = UserRow(
         email=email,
-        password_hash=hash_password(body.temporary_password),
+        password_hash=await hash_password_async(body.temporary_password),
         full_name=body.full_name.strip(),
         phone=body.phone,
         role=body.role,
@@ -94,9 +94,11 @@ async def create_user(body: UserCreate, db: Annotated[AsyncSession, Depends(get_
     db.add(row)
     try:
         await db.commit()
-    except IntegrityError:
+    except IntegrityError as err:
         await db.rollback()
-        raise _invalid([{"field": "email", "message": "Already in use"}]) from None
+        taken = "uq_users_email" in str(err.orig)
+        message = "Already in use" if taken else "Not a valid email address"
+        raise _invalid([{"field": "email", "message": message}]) from None
     return user_out(row)
 
 
@@ -122,6 +124,11 @@ async def update_user(
     # Lock the active owners first (fixed order), then the target: two owners changing each
     # other at the same moment cannot both succeed.
     owners = await service.lock_active_owners(db)
+    if actor.id not in {o.id for o in owners}:
+        # the acting owner was demoted or deactivated while this request waited for the lock
+        raise ApiError(
+            403, "forbidden_role", "Your role cannot do this", {"permission": "users.manage"}
+        )
     row = (
         await db.execute(select(UserRow).where(UserRow.id == user_id).with_for_update())
     ).scalar_one_or_none()
@@ -156,7 +163,7 @@ async def update_user(
         row.is_active = new_active
         end_sessions = True
     if body.reset_password is not None:
-        row.password_hash = hash_password(body.reset_password)
+        row.password_hash = await hash_password_async(body.reset_password)
         row.must_change_password = True
         row.failed_login_count = 0
         row.locked_until = None

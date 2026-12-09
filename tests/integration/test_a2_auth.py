@@ -480,3 +480,46 @@ async def test_a2_28_waiting_demotion_sees_the_committed_change(api: Api) -> Non
     assert resp.json()["error"]["details"]["reason"] == "last_owner"
     assert (await api.sql("select role from users where email = 'a@example.test'"))[0][0] == "owner"
     await a.aclose()
+
+
+async def test_a2_14_last_seen_is_refreshed_when_stale(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    await api.sql("update sessions set last_seen_at = now() - interval '1 hour'")
+    assert (await c.get("/api/me")).status_code == 200
+    (row,) = await api.sql("select now() - last_seen_at from sessions")
+    assert row[0] < timedelta(minutes=1)
+
+
+async def test_a2_12_overlong_passwords_are_refused_before_hashing(
+    api: Api, signed_in: SignedIn
+) -> None:
+    async with api.client() as c:
+        resp = await c.post(
+            "/api/auth/login", json={"email": "a@example.test", "password": "x" * 300}
+        )
+    assert resp.status_code == 400
+    owner = await signed_in("owner@example.test", "owner")
+    resp = await owner.post("/api/users", json={**NEW_USER, "temporary_password": "Aa1-" * 80})
+    assert resp.status_code == 400
+    assert len(await api.sql("select 1 from users")) == 1
+
+
+async def test_a2_20_an_owner_demoted_while_waiting_is_refused(api: Api) -> None:
+    """Actor staleness: the acting owner loses the role while the request waits for the lock."""
+    await api.make_user("a@example.test", "owner")
+    await api.make_user("b@example.test", "owner")
+    a = api.client()
+    await api.login(a, "a@example.test")
+    idb = await _id(api, "b@example.test")
+    async with api.maker() as other:
+        await other.execute(text("select id from users where role = 'owner' for update"))
+        await other.execute(text("update users set role = 'sales' where email = 'a@example.test'"))
+        waiting = asyncio.create_task(a.patch(f"/api/users/{idb}", json={"full_name": "Renamed"}))
+        await asyncio.sleep(0.5)
+        await other.commit()
+    resp = await waiting
+    assert resp.status_code in (401, 403)
+    assert (await api.sql("select full_name from users where email = 'b@example.test'"))[0][
+        0
+    ] == "Sample Person"
+    await a.aclose()

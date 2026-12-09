@@ -51,14 +51,14 @@ async def authenticate(
         await db.execute(select(User).where(User.email == normalize_email(email)).with_for_update())
     ).scalar_one_or_none()
     if user is None:
-        security.verify_password(security.DUMMY_HASH, password)
+        await security.verify_password_async(security.DUMMY_HASH, password)
         return LoginOutcome("bad_credentials")
     if user.locked_until is not None and user.locked_until > now:
         return LoginOutcome("locked", locked_until=user.locked_until)
     if not user.is_active:
-        security.verify_password(security.DUMMY_HASH, password)
+        await security.verify_password_async(security.DUMMY_HASH, password)
         return LoginOutcome("bad_credentials")
-    if not security.verify_password(user.password_hash, password):
+    if not await security.verify_password_async(user.password_hash, password):
         user.failed_login_count += 1
         if user.failed_login_count >= LOCK_AFTER_FAILURES:
             user.locked_until = now + LOCK_FOR
