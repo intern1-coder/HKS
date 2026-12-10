@@ -1,0 +1,294 @@
+"""A4-26 to A4-35, A4-39 and A4-58: the quotation PDF.
+
+Rendering needs Pango (the API image and CI have it). Where it is missing, as on a bare Windows
+machine, the rendering tests are skipped; set REQUIRE_PDF=1 to make that a failure instead.
+"""
+
+import io
+import json
+import os
+import re
+import time
+import uuid
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+from pypdf import PdfReader
+from support import Api
+from test_a4_quotations import act, again, body, error, line, make, pipe, put, reach
+
+from app.config import get_settings
+from app.pdf.render import inr, kg_text, quotation_html, render_quotation
+from app.schemas.quotations import Quotation
+
+SignedIn = Callable[..., Awaitable[httpx.AsyncClient]]
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "pdf"
+NOTE = (
+    "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. "
+    "Rates are valid for 15 days."
+)
+
+
+def _can_render() -> bool:
+    try:
+        import weasyprint  # noqa: F401
+    except (ImportError, OSError):
+        return False
+    return True
+
+
+renders = pytest.mark.skipif(
+    not _can_render() and not os.environ.get("REQUIRE_PDF"),
+    reason="WeasyPrint's system libraries (Pango) are not installed here",
+)
+
+
+def fixture(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((FIXTURES / f"{name}.json").read_text("utf-8"))
+    return data
+
+
+def with_lines(count: int, at: int = 1, **one: Any) -> Quotation:
+    data = fixture("quotation-6-lines")
+    base = data["items"][3]
+    data["items"] = [
+        {**base, "id": str(uuid.uuid4()), "position": n, **(one if n == at else {})}
+        for n in range(1, count + 1)
+    ]
+    return Quotation.model_validate(data)
+
+
+def pages(pdf: bytes) -> list[str]:
+    """The text of each page in reading order, with runs of spaces collapsed."""
+    reader = PdfReader(io.BytesIO(pdf))
+    return [
+        re.sub(r"[ \t]+", " ", page.extract_text(extraction_mode="layout")) for page in reader.pages
+    ]
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def in_order(text: str, parts: list[str]) -> None:
+    at = 0
+    for part in parts:
+        found = text.find(part, at)
+        assert found >= 0, f"{part!r} missing or out of order"
+        at = found + len(part)
+
+
+def no_images(pdf: bytes) -> None:
+    assert [i for page in PdfReader(io.BytesIO(pdf)).pages for i in page.images] == []
+
+
+def test_a4_money_and_weight_text() -> None:
+    assert [inr(v) for v in (0, 5, 100000, 6376500, 11869500, 123456789000)] == [
+        "0.00",
+        "0.05",
+        "1,000.00",
+        "63,765.00",
+        "1,18,695.00",
+        "1,23,45,67,890.00",
+    ]
+    assert inr(-25) == "-0.25"
+    assert [kg_text(g) for g in (25000, 180250, 5)] == ["25", "180.250", "0.005"]
+
+
+def test_a4_31_html_escapes_text_and_names_no_tax() -> None:
+    data = fixture("quotation-6-lines")
+    data["customer"]["name"] = "<img src=x>"
+    data["notes"] = "<script>"
+    html = quotation_html(Quotation.model_validate(data))
+    assert "<img" not in html and "<script" not in html
+    assert "INTERNAL-ONLY-MARKER" not in html
+    for word in ("GST", "HSN", "delivery", "Stainless Steel and HPL Sheets"):
+        assert word not in html
+
+
+@renders
+def test_a4_26_one_page_a4_with_bundled_fonts() -> None:
+    pdf = render_quotation(Quotation.model_validate(fixture("quotation-6-lines")))
+    assert pdf.startswith(b"%PDF")
+    reader = PdfReader(io.BytesIO(pdf))
+    assert len(reader.pages) == 1
+    box = reader.pages[0].mediabox
+    assert (round(float(box.width)), round(float(box.height))) == (595, 842)
+    fonts = {
+        str(font.get_object()["/BaseFont"])
+        for font in reader.pages[0]["/Resources"]["/Font"].values()
+    }
+    assert any("Carlito" in f for f in fonts) and any("Tinos" in f for f in fonts)
+    assert all("Carlito" in f or "Tinos" in f for f in fonts), fonts
+
+
+@renders
+def test_a4_27_31_39_text_of_the_one_page_template() -> None:
+    pdf = render_quotation(Quotation.model_validate(fixture("quotation-6-lines")))
+    text = flat(pages(pdf)[0])
+    in_order(
+        text,
+        [
+            "Lakshmi Enterprises",
+            "QUOTATION",
+            "QUOTATION TO",
+            "Quotation No",
+            "LE/QTN/2026/001",
+            "07 December 2026",
+            "Quoted by: Salesperson Name",
+            "Office Contact:",
+            "01 SS Pipe - 304 Grade",
+            "285.00 7,125.00",
+            "02 SS Rod - 304 Grade",
+            "310.00 4,650.00",
+            "6,250.00 25,000.00",
+            "95.00 1,140.00",
+            "1,450.00 11,600.00",
+            "06 HPL Sheet - Exterior",
+            "2,850.00 14,250.00",
+            "Sub Total",
+            "₹ 63,765.00",
+            "TOTAL",
+            "₹ 63,765.00",
+            "Terms & Conditions",
+            "Phone",
+            "Address",
+            "Email",
+            "office@example.test",
+        ],
+    )
+    for part in NOTE.split():
+        assert part in text
+    assert "Stainless Steel and HPL Sheets" not in text
+    assert "delivery" not in text.lower()
+    assert "Page" not in text
+    for banned in ("GST", "GSTIN", "HSN", "CGST", "SGST", "IGST", "%", "INTERNAL-ONLY-MARKER"):
+        assert banned not in text, banned
+    no_images(pdf)
+
+
+@renders
+def test_a4_28_two_pages() -> None:
+    pdf = render_quotation(Quotation.model_validate(fixture("quotation-18-lines")))
+    first, second = (flat(p) for p in pages(pdf))
+    in_order(first, [f"{n:02d} SS" for n in (1, 2, 3, 4)] + ["12 SS Hardware"])
+    assert "13 SS" not in first
+    in_order(second, [f"{n} SS" for n in range(13, 19)])
+    assert "12 SS Hardware" not in second
+    for page in (first, second):
+        for part in (
+            "Lakshmi Enterprises",
+            "QUOTATION TO",
+            "Quoted by:",
+            "ITEM DESCRIPTION",
+            "office@example.test",
+            "+91 90000 00000",
+        ):
+            assert part in page, part
+    for part in ("Sub Total", "TOTAL", "NOTE", "Terms & Conditions"):
+        assert part not in first and part in second, part
+    assert "₹ 1,18,695.00" in second
+    assert "Page 1 of 2" in first and "Page 2 of 2" in second
+    no_images(pdf)
+
+
+@renders
+@pytest.mark.parametrize(
+    ("count", "expected_pages"), [(1, 1), (7, 1), (8, 2), (13, 2), (18, 2), (24, 3)]
+)
+def test_a4_29_flow(count: int, expected_pages: int) -> None:
+    found = [flat(p) for p in pages(render_quotation(with_lines(count)))]
+    assert len(found) == expected_pages
+    for part in ("Sub Total", "TOTAL", "NOTE", "Terms & Conditions"):
+        assert part in found[-1] and all(part not in p for p in found[:-1]), part
+    assert ("Page 1 of" in found[0]) is (expected_pages > 1)
+
+
+@renders
+def test_a4_29_a_tall_row_is_not_split() -> None:
+    words = " ".join(["Decorative railing pillar with a long description"] * 6)
+    q = with_lines(16, at=12, description=f"BEGINMARK {words} THEEND")
+    found = [flat(p) for p in pages(render_quotation(q))]
+    both = [n for n, page in enumerate(found) if "BEGINMARK" in page or "THEEND" in page]
+    assert len(both) == 1, both
+    assert "BEGINMARK" in found[both[0]] and "THEEND" in found[both[0]]
+
+
+@renders
+def test_a4_35_forty_lines_under_two_seconds() -> None:
+    q = with_lines(40)
+    render_quotation(q)  # the first call loads the fonts and the template
+    start = time.perf_counter()
+    pdf = render_quotation(q)
+    assert time.perf_counter() - start < 2
+    no_images(pdf)
+
+
+@renders
+async def test_a4_32_34_the_pdf_matches_the_stored_quotation(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    items = [pipe(), line(quantity="1", rate_paise=6195125)]
+    q, sent = await reach(c, "confirmed", items=items, discount_paise=50000, round_off=True)
+    resp = await c.get(f"/api/quotations/{q['id']}/pdf")
+    assert resp.status_code == 200, resp.text
+    assert resp.headers["content-type"] == "application/pdf"
+    name = q["number"].replace("/", "-")
+    assert resp.headers["content-disposition"] == f'attachment; filename="Quotation-{name}.pdf"'
+    text = flat(pages(resp.content)[0])
+    in_order(
+        text,
+        [
+            "kg 182.500 245.00 44,712.50",
+            "61,951.25",
+            "Sub Total",
+            f"₹ {inr(q['subtotal_paise'])}",
+            "Discount",
+            "₹ 500.00",
+            "Round off",
+            f"₹ {inr(q['round_off_paise'])}",
+            "TOTAL",
+            f"₹ {inr(q['total_paise'])}",
+            "Estimate",
+        ],
+    )
+    assert "lengths" not in text and " 10 245.00" not in text
+    events = (await c.get(f"/api/quotations/{q['id']}/events")).json()
+    assert events[-1]["type"] == "pdf_generated"
+
+    plain, _ = await reach(c, "confirmed", items=[pipe(estimated_grams=180250)])
+    text = flat(pages((await c.get(f"/api/quotations/{plain['id']}/pdf")).content)[0])
+    assert "kg 180.250 245.00 44,161.25" in text
+    assert "Discount" not in text and "Round off" not in text
+
+
+async def test_a4_33_draft_has_no_pdf(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    q, _ = await make(c)
+    error(await c.get(f"/api/quotations/{q['id']}/pdf"), 409, "pdf_not_available")
+
+
+@renders
+async def test_a4_33_the_accountant_may_download(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    q, _ = await reach(c, "confirmed")
+    reader = await signed_in("accountant@example.test", "accountant")
+    resp = await reader.get(f"/api/quotations/{q['id']}/pdf")
+    assert resp.status_code == 200, resp.text
+    no_images(resp.content)
+
+
+async def test_a4_58_no_pdf_when_not_confirmed(
+    api: Api, signed_in: SignedIn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "quotation_edit_lock", False)
+    c = await signed_in("sales@example.test")
+    error(await c.get(f"/api/quotations/{uuid.uuid4()}/pdf"), 404, "not_found")
+    cancelled, _ = await reach(c, "confirmed")
+    assert (await act(c, cancelled, "cancel")).status_code == 200
+    error(await c.get(f"/api/quotations/{cancelled['id']}/pdf"), 409, "pdf_not_available")
+    q, sent = await reach(c, "confirmed", **{"items": body()["items"]})
+    assert (await put(c, again(q, sent, notes="x"), q["id"])).status_code == 200
+    error(await c.get(f"/api/quotations/{q['id']}/pdf"), 409, "pdf_not_available")

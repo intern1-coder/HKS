@@ -57,7 +57,16 @@ def test_a3_20_in_use_is_documented_everywhere() -> None:
 
 def test_a3_28_real_app_lists_health_a2_and_a3_operations_only() -> None:
     real = _operations(create_app(mock=False))
-    assert set(real) == {"health", *OPERATIONS, *CATALOG_OPERATIONS, *PUBLIC_CATALOG_OPERATIONS}
+    a4 = {k for k in real if k.endswith(("_quotation", "_quotations", "_customer", "_customers"))}
+    a4 |= {"list_quotation_events", "get_quotation_pdf"} & set(real)
+    assert len(a4) == 10
+    assert set(real) == {
+        "health",
+        *OPERATIONS,
+        *CATALOG_OPERATIONS,
+        *PUBLIC_CATALOG_OPERATIONS,
+        *a4,
+    }
     mock = _operations(create_app(mock=True))
     assert len(mock) > len(real)
 

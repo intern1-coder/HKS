@@ -1,5 +1,6 @@
 """A0-10: without MOCK_API only the built endpoints are served (health; from A2 sign-in, /me and
-users); the schema export still has everything."""
+users, A3 the catalog, A4 quotations); the schema export
+still has everything."""
 
 import importlib.util
 import json
@@ -20,7 +21,7 @@ def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
     assert health.status_code == 200
     body = health.json()
     assert body["ok"] is True and "time" in body
-    for url in ("/api/dashboard", "/api/quotations", "/api/bills", "/api/enquiries"):
+    for url in ("/api/dashboard", "/api/bills", "/api/enquiries"):
         resp = client.get(url)
         assert resp.status_code == 404, url
         assert resp.json()["error"]["code"] == "not_found"
@@ -39,6 +40,15 @@ def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
         "/api/products/{product_id}/variants/{variant_id}",
         "/api/public/catalog",
         "/api/public/products/{slug}",
+        "/api/customers",
+        "/api/customers/{customer_id}",
+        "/api/quotations",
+        "/api/quotations/{quotation_id}",
+        "/api/quotations/{quotation_id}/events",
+        "/api/quotations/{quotation_id}/confirm",
+        "/api/quotations/{quotation_id}/approve",
+        "/api/quotations/{quotation_id}/cancel",
+        "/api/quotations/{quotation_id}/pdf",
     }
 
 
