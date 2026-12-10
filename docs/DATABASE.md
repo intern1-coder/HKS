@@ -126,5 +126,4 @@ Alembic). Tasks are idempotent: running one twice gives the same result.
 ## Seed (local and preview only)
 
 `backend/scripts/seed.py`: one user per role (synthetic emails, development password from env),
-settings row, categories from `PRODUCT_CATALOG.md`, about 30 synthetic products with placeholder
-images in SeaweedFS, quotations in every status including one 16 days old (for the purge test), one bill.
+settings row, categories from `PRODUCT_CATALOG.md`, the dummy catalog, quotations in every status including one 16 days old (for the purge test), one bill.

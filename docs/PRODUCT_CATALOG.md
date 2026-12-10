@@ -45,7 +45,7 @@ content task in milestone C5.
 > names, sizes, weights and rates are examples, not Lakshmi Enterprises' items or prices.
 > Every product carries `specs.sample = true`, `specs.dummy = true` and the file has `"is_sample": true`.
 
-What it holds: the 14 categories above, 85 products and 1028 sizes: SS 304, 202 and 316 pipes in
+What it holds: the 14 categories above, 85 products and 1025 sizes: SS 304, 202 and 316 pipes in
 12 ft and 20 ft, rods and bars, sheets by thickness (2B, hairline, mirror, PVD, chequered, plate),
 coils, structural sections, fittings, railing fittings and pillars, glass railing parts, gates and
 grills (per sq ft), HPL sheets, SS furniture, buffing and other services, and consumables. It is

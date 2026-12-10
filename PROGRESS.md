@@ -13,7 +13,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
 | 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
-| 4 | A3 Catalog API and images | Built on `p3/catalog` (2026-12-09): 31 of 31 cases Pass; verifier review, findings fixed | Developer: run locally, decide the open points in the entry, merge. Next A4 or B3 |
+| 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
 
 ## Branch chain
 
@@ -36,6 +36,44 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-10 — A3 follow-up: edit catalog, product images removed, dummy catalog (branch `p3/catalog`)
+
+Owner request of 2026-12-09. FR IDs: FR-10, FR-11, FR-13, FR-14 (server side), NFR-11. Decisions: **D56** (every
+signed-in user edits the catalog; create and delete stay `catalog.edit`), **D57** (no product images). The entry of
+2026-12-09 below describes the earlier build; its image parts, counts and "writes need `catalog.edit`" no longer hold.
+
+### Change
+- Product images removed: both routes, `app/images.py`, the catalog S3 helpers, the image table, `categories.image_path`,
+  `S3_PUBLIC_BASE_URL`, Pillow and python-multipart. The S3 containers and the P0 round-trip test stay.
+- `PATCH /categories/{id}`, `/products/{id}` and `/products/{id}/variants/{variant_id}` (new): a real change sets
+  `edited`, `edited_at`, `edited_by` (migration 0003, edited in place because it is not merged). The mock applies the same rules.
+- **Dummy data:** `backend/scripts/data/sample_catalog.json` is now a **DUMMY** steel-shop list (14 categories, 85 products,
+  1025 sizes), written by `backend/scripts/build_dummy_catalog.py`. Not the shop's items, weights or prices.
+
+### Commands and results
+| Command | Result |
+|---|---|
+| `uv run ruff check . ../tests`, `ruff format --check . ../tests`, `uv run mypy app scripts`, `uv lock --check` | passed; 81 files formatted; mypy 47 files |
+| `uv run python scripts/export_openapi.py --check` | up to date |
+| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` (db on 55432) | 284 passed, 4 deselected |
+| `DB_HOST_PORT=55432 docker compose -f infra/docker-compose.yml up -d --build --wait`, then `uv run pytest ../tests/integration -m "s3 or live"` | 4 passed |
+| `npm run lint`, `typecheck`, `check:api`, `npm test` | exit 0; Vitest 7 passed |
+
+Review: independent `verifier` (fresh context) rejected the first commit: line too long (CI would fail), cases not yet
+run, downgrade of a database migrated with the old 0003, mock edits unlike the real routes, weak assertions, stale
+documents, dummy PVD prices and reducers. All fixed, and the commands above were run after the fixes.
+
+### Cases
+A3: 39 Pass, 6 Removed (A3-03, 16, 17, 18, 26, 30: images), 0 Fail.
+
+### For the developer and owner
+- **A database migrated before this change** (old 0003) does not get the new columns from `upgrade head`. Run
+  `uv run alembic downgrade 0002_users_sessions_events && uv run alembic upgrade head && uv run python scripts/seed.py`
+  on it (this deletes its catalog rows).
+- Sales and accountant can now change rates, publish and deactivate products. Only the last editor and time are kept, not earlier values.
+- Sizes still cannot be added or removed after a product is created.
+- B3-01, B3-02, B3-04 and C3-01 no longer mention images or a gallery.
 
 ## 2026-12-09 — A3 Catalog API and image storage (branch `p3/catalog`)
 

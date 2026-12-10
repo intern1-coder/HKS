@@ -7,7 +7,7 @@ Format and rules: `tests/README.md`. E2E at 390×844 and 1440×900. All start as
 | C1-01 | FR-106 | manual | Figma frames W1–W8 mobile + desktop | marked Ready for dev; owner approval noted in PROGRESS.md | Not run | |
 | C2-01 | FR-100 | e2e | Home | hero, categories, why us, request-a-quote button, map | Not run | |
 | C2-02 | FR-104 | e2e | WhatsApp button | opens `https://wa.me/91…` | Not run | |
-| C3-01 | FR-101 | e2e | Products → category → product | images, grades, sizes, uses | Not run | |
+| C3-01 | FR-101 | e2e | Products → category → product | grades, sizes, uses | Not run | |
 | C3-02 | FR-14 | e2e | Search page HTML for "₹" and rate fields on all product pages | none found | Not run | |
 | C3-03 | FR-14 | e2e | Unpublished product URL | 404 | Not run | |
 | C3-04 | FR-101 | e2e | Publish a product in staff app (staging) | `rebuild_website` hook fires; product appears after the rebuild | Not run | |

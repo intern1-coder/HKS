@@ -90,6 +90,15 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 
 ## Errors and fixes (L)
 
+### L-013 · The app does not start after the seed catalog changes: KeyError on a product slug
+- Date: 2026-12-10 · Milestone: A3 · Tags: #api #pytest
+- Error / symptom: `KeyError: 'ss-304-pvd-gold-mirror-sheet'` on import of `app.main` (and so in `export_openapi.py` and every test)
+- Where: `backend/app/mock/data.py`, the sample quotation lines
+- Root cause: the mock builds its data from `backend/scripts/data/sample_catalog.json` and names some products by slug
+- Fix: point the mock at a slug that exists in the new file
+- Prevention: `test_a3_45_the_dummy_catalog_content` keeps the pinned slugs; before renaming a slug, search for it in `backend/app/mock` and `tests`
+- Seen again:
+
 ### L-012 · MissingGreenlet after a rollback; a race test that sleeps may never reach the race
 - Date: 2026-12-09 · Milestone: A3 · Tags: #sqlalchemy #pytest #ci
 - Error / symptom: `sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_() here` in `DELETE /api/categories/{id}` when a product was inserted at the same moment; CI failed `test_a3_24_delete_waits_for_a_product_inserted_at_the_same_time`, the same test passed locally three times

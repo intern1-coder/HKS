@@ -54,7 +54,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 |---|---|---|---|
 | D10 | How are pipes and rods priced: rate per kg × weighed kg, or rate per length? Is the quotation total an estimate until weighed? | Rate per kg; optional estimated weight at quotation; actual kg.gm entered in the bill sets the final amount | BUSINESS_RULES §2 |
 | D15 | After approval, who may edit? Does a changed approved quotation need re-approval? | Sales/office/owner may edit; it becomes a new revision, stays approved, change logged | BUSINESS_RULES §4 |
-| D16 | Which roles exist and what each may do. May accountants edit anything? (Approval is open to sales, office and owner, D35.) | Roles owner, sales, office, accountant; accountants read-only | SECURITY §roles |
+| D16 | Which roles exist and what each may do. May accountants edit anything? (Approval is open to sales, office and owner, D35.) | Roles owner, sales, office, accountant; accountants read-only, except editing the catalog (D56) | SECURITY §roles |
 | D19 | 15-day deletion counted from creation or from last edit? Do cancelled ones go too? Keep a trash bin? | From creation; draft, confirmed and cancelled deleted; no trash | BUSINESS_RULES §6 |
 | D20 | Which customer fields beyond name, phone, town? | Optional address (no GSTIN, D11) | DATABASE §customers |
 | D21 | Website languages | English first; Kannada/Hindi later | Phase C |

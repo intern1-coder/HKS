@@ -34,5 +34,6 @@ hosted provider is chosen in the deployment phase (D33).
 - Locally SeaweedFS runs without identities and accepts any key pair (`local`/`local`). Staging
   and production use real keys from the host environment, never from git.
 - Public-read on the catalog bucket and image resizing are checked in A3 against SeaweedFS.
+  (2026-12-09: product images were removed, D57; the catalog bucket is unused for now.)
 - Docs that said "MinIO" now say "SeaweedFS". If another server is ever needed, only the Compose
   file and these docs change.
