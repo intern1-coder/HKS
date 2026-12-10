@@ -68,6 +68,7 @@ FORCED = {
     "quotation_locked": (409, None),
     "bill_exists": (409, None),
     "owner_protected": (409, "reason"),
+    "in_use": (409, "products"),
     "password_change_required": (403, None),
     "not_checked": (409, None),
     "pdf_not_available": (409, None),

@@ -18,6 +18,7 @@ from app.mock.auth import CSRF_HEADER, CSRF_TOKEN, SESSION_COOKIE
 
 CAT = str(data.CATEGORIES[0].id)
 PROD = str(data.PRODUCT_BY_SLUG["ss-304-elbow-90"].id)
+VARIANT = str(data.PRODUCT_BY_SLUG["ss-304-elbow-90"].variants[0].id)
 Q = {
     s: str(q.id)
     for s, q in zip(
@@ -79,16 +80,8 @@ CALLS: dict[str, Call] = {
     "create_product": Call("POST", "/products", status=201, json=factory.product_body(CAT)),
     "update_product": Call("PATCH", f"/products/{PROD}", json={"is_published": True}),
     "delete_product": Call("DELETE", f"/products/{PROD}", status=204),
-    "upload_product_image": Call(
-        "POST",
-        f"/products/{PROD}/images",
-        status=201,
-        files={"file": ("sample.jpg", b"\xff\xd8\xff\xe0SAMPLE", "image/jpeg")},
-    ),
-    "delete_product_image": Call(
-        "DELETE",
-        f"/images/{data.sample_image(data.PRODUCT_BY_SLUG['ss-304-elbow-90'].id).id}",
-        status=204,
+    "update_variant": Call(
+        "PATCH", f"/products/{PROD}/variants/{VARIANT}", json={"default_rate_paise": 31000}
     ),
     "list_customers": Call("GET", "/customers", query={"phone": data.CUSTOMERS[0].phone}),
     "get_customer": Call("GET", f"/customers/{data.CUSTOMERS[0].id}"),

@@ -18,7 +18,8 @@ TAXONOMY = {
 def test_sample_catalog_is_valid_and_labelled() -> None:
     cat = load_catalog()
     assert cat.is_sample is True
-    assert "SAMPLE" in cat.notice and "D38" in cat.notice
+    assert "DUMMY" in cat.notice and "SAMPLE" in cat.notice and "D38" in cat.notice
+    assert all(p.specs["dummy"] is True for p in cat.products)
     assert {c.slug for c in cat.categories} == TAXONOMY
     assert len(cat.products) >= 30
 

@@ -90,6 +90,42 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 
 ## Errors and fixes (L)
 
+### L-013 · The app does not start after the seed catalog changes: KeyError on a product slug
+- Date: 2026-12-10 · Milestone: A3 · Tags: #api #pytest
+- Error / symptom: `KeyError: 'ss-304-pvd-gold-mirror-sheet'` on import of `app.main` (and so in `export_openapi.py` and every test)
+- Where: `backend/app/mock/data.py`, the sample quotation lines
+- Root cause: the mock builds its data from `backend/scripts/data/sample_catalog.json` and names some products by slug
+- Fix: point the mock at a slug that exists in the new file
+- Prevention: `test_a3_45_the_dummy_catalog_content` keeps the pinned slugs; before renaming a slug, search for it in `backend/app/mock` and `tests`
+- Seen again:
+
+### L-012 · MissingGreenlet after a rollback; a race test that sleeps may never reach the race
+- Date: 2026-12-09 · Milestone: A3 · Tags: #sqlalchemy #pytest #ci
+- Error / symptom: `sqlalchemy.exc.MissingGreenlet: greenlet_spawn has not been called; can't call await_() here` in `DELETE /api/categories/{id}` when a product was inserted at the same moment; CI failed `test_a3_24_delete_waits_for_a_product_inserted_at_the_same_time`, the same test passed locally three times
+- Where: `backend/app/routes/catalog_api.py` `delete_category`, the `except IntegrityError` path that re-counts after `db.rollback()`
+- Root cause: (1) `rollback()` expires every loaded object even with `expire_on_commit=False`, and an async session cannot reload `row.id` lazily, so reading it after the rollback raised. (2) The test waited a fixed 0.5 s before committing the other transaction, so locally the delete often had not reached the database yet and the failing path never ran; on CI it did.
+- Fix: read the id into a local (`cid = row.id`) before anything can roll back; the test now waits until `pg_locks` shows a lock that is not granted (the delete is really blocked) before it commits
+- Prevention: the deterministic wait in `test_a3_24_*` (mutation-checked: it fails without the fix); never read an ORM attribute after `rollback()` in async code; do not use `sleep` to order a race in a test, wait for the condition
+- Seen again:
+
+### L-011 · Phone photos refused: Pillow reports some JPEGs as MPO
+- Date: 2026-12-09 · Milestone: A3 · Tags: #api #s3 #android #ios
+- Error / symptom: `400 validation_failed` with field `file` "must be a JPEG, PNG or WebP picture" for a normal camera JPEG (found in review; `MpoImageFile.format == "MPO"`)
+- Where: `backend/app/images.py`, the allowed-format check on `img.format`
+- Root cause: a JPEG with extra pictures attached (the multi-picture format many phone cameras write) is identified as `MPO`, not `JPEG`
+- Fix: allow `MPO` and re-encode; the output keeps only the first picture
+- Prevention: `test_a3_30_multi_picture_jpeg_is_accepted` and `test_a3_30_multi_picture_jpeg_upload` (case A3-30)
+- Seen again:
+
+### L-010 · IntegrityError escapes a try around commit: 500 instead of 400 for a duplicate slug
+- Date: 2026-12-09 · Milestone: A3 · Tags: #sqlalchemy #api #postgres
+- Error / symptom: `sqlalchemy.exc.IntegrityError: duplicate key value violates unique constraint "uq_products_slug"` raised out of `POST /api/products` (500)
+- Where: `backend/app/routes/catalog_api.py` `create_product`; `test_a3_11_product_validation`
+- Root cause: `db.flush()` (needed for the product id before the variants) ran outside the `try` that mapped the constraint error; the unique check happens at flush, not at commit
+- Fix: put the flush inside the `try` and map `uq_products_slug` (and database data errors) to 400 `validation_failed`
+- Prevention: the duplicate-slug case in `test_a3_11_product_validation`; map database errors wherever a statement can reach the database (flush, commit)
+- Seen again:
+
 ### L-009 · SELECT ... FOR UPDATE returns stale values for a row already loaded in the session
 - Date: 2026-12-09 · Milestone: A2 · Tags: #sqlalchemy #postgres #auth
 - Error / symptom: six parallel wrong-password attempts on `POST /api/auth/change-password` all read `failed_login_count` 0 and all wrote 1, so the 5-failure lockout never triggered (found in review; reproduced with a SQLAlchemy script: `after locked reselect n = 0 (db is 4)`)

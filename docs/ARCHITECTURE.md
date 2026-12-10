@@ -27,7 +27,7 @@ Stack decision: ADR 0005 (team stack). PWA: ADR 0001. Money: ADR 0003. Offline: 
  └───────────────┬───────────────────────────────┬───────────────────────────────┘
                  ▼                               ▼
         PostgreSQL 16 (data + job queue)   S3-compatible storage (SeaweedFS locally):
-                                           product images, export files
+                                           export files
 ```
 
 - The browser never talks to the database; only to `/api/*`.
@@ -113,7 +113,7 @@ too weak. The server cannot see a phone's signal, so the device measures it:
 
 | Action | Offline? |
 |---|---|
-| Browse catalog with images | Yes (service-worker cache) |
+| Browse catalog | Yes (service-worker cache) |
 | View recent quotations (last 50 opened + last 7 days) | Yes (IndexedDB) |
 | Create a quotation / edit a draft | Yes, provisional number, synced later |
 | Confirmation screen, marked "Provisional"; no new PDF offline (earlier PDFs re-shareable) | Yes |

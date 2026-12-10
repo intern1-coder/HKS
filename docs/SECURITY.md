@@ -40,6 +40,10 @@
 | `reports.view` (reports, D50/D51) | ✓ | | | ✓ |
 | `settings.edit`, `users.manage` | ✓ | | | |
 
+`catalog.edit` covers creating and deleting catalog entries. **Editing** them (categories, products, sizes and
+rates) is open to every signed-in user, accountant and sales included (D56); each change is marked with
+`edited_at` and `edited_by`, but earlier values are not kept.
+
 The list lives in `backend/app/domain/permissions.py` and is returned by `/api/me`; the UI hides
 what the API would refuse.
 Owner cannot deactivate themselves or remove the last active owner.

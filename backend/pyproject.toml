@@ -13,7 +13,6 @@ dependencies = [
     "alembic>=1.13",
     "procrastinate>=2.0",
     "boto3>=1.35",
-    "python-multipart>=0.0.9",
     "argon2-cffi>=25.1.0",
 ]
 
@@ -58,3 +57,5 @@ ignore_missing_imports = true
 [tool.ruff.lint.per-file-ignores]
 # Long XML and CSV literals for the sample files of the mock API.
 "app/mock/files.py" = ["E501"]
+# The dummy catalog tables are long literal rows.
+"scripts/build_dummy_catalog.py" = ["E501"]

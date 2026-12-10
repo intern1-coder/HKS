@@ -1,26 +1,58 @@
-"""Categories, products and product images."""
+"""Categories, products and variants (mock: nothing is stored)."""
 
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, File, Query, Response, UploadFile
+from fastapi import APIRouter, Query, Request, Response
+from pydantic import BaseModel
 
+from app.domain.catalog import variant_problems
 from app.errors import ApiError
 from app.mock import data
-from app.routes.deps import endpoint
+from app.mock.auth import user_id
+from app.routes.catalog_api import (
+    PRODUCT_CLEARABLE,
+    VARIANT_CLEARABLE,
+    _clean,
+    _invalid,
+    _require_something,
+    _variant_fields,
+)
+from app.routes.deps import endpoint, principal
 from app.schemas.catalog import (
     Category,
     CategoryIn,
     CategoryPatch,
     Product,
-    ProductImage,
     ProductIn,
     ProductPage,
     ProductPatch,
     Variant,
+    VariantPatch,
 )
 
 router = APIRouter(tags=["catalog"])
+
+
+def _edited(request: Request) -> dict[str, object]:
+    return {
+        "edited": True,
+        "edited_at": data.ts(8, 15),
+        "edited_by": user_id(principal(request).role),
+    }
+
+
+def _apply[M: BaseModel](
+    current: M, body: BaseModel, request: Request, clearable: set[str] | None = None
+) -> M:
+    _require_something(body.model_fields_set)
+    sent = {f: getattr(body, f) for f in body.model_fields_set}
+    changes = {
+        k: v for k, v in _clean(sent, clearable or set()).items() if getattr(current, k, None) != v
+    }
+    if not changes:
+        return current
+    return current.model_copy(update={**changes, **_edited(request)})
 
 
 def _category(category_id: UUID) -> Category:
@@ -66,9 +98,11 @@ async def create_category(body: CategoryIn) -> Category:
         name=body.name,
         slug=body.slug,
         description=body.description,
-        image_path=None,
         sort_order=body.sort_order,
         is_published=body.is_published,
+        edited=False,
+        edited_at=None,
+        edited_by=None,
     )
 
 
@@ -76,12 +110,13 @@ async def create_category(body: CategoryIn) -> Category:
     router,
     "PATCH",
     "/categories/{category_id}",
-    perm="catalog.edit",
+    perm="any",
     response_model=Category,
     operation_id="update_category",
 )
-async def update_category(category_id: UUID, body: CategoryPatch) -> Category:
-    return _category(category_id).model_copy(update=body.model_dump(exclude_unset=True))
+async def update_category(category_id: UUID, body: CategoryPatch, request: Request) -> Category:
+    """Every signed-in user may edit (D56). The mock flags the row edited and stores nothing."""
+    return _apply(_category(category_id), body, request)
 
 
 @endpoint(
@@ -90,6 +125,7 @@ async def update_category(category_id: UUID, body: CategoryPatch) -> Category:
     "/categories/{category_id}",
     perm="catalog.edit",
     status_code=204,
+    errors=(409,),
     operation_id="delete_category",
 )
 async def delete_category(category_id: UUID) -> Response:
@@ -102,7 +138,13 @@ async def delete_category(category_id: UUID) -> Response:
 )
 async def list_products(
     category: Annotated[UUID | None, Query(description="Category id")] = None,
-    q: Annotated[str | None, Query(description="Search in name and grade")] = None,
+    q: Annotated[
+        str | None,
+        Query(
+            max_length=100,
+            description="Search in name, grade, finish, variant label and sizes",
+        ),
+    ] = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 25,
 ) -> ProductPage:
@@ -126,7 +168,7 @@ async def list_products(
     operation_id="get_product",
 )
 async def get_product(product_id: UUID) -> Product:
-    """One product with variants, images and rates."""
+    """One product with variants and rates."""
     return _product(product_id)
 
 
@@ -142,7 +184,13 @@ async def get_product(product_id: UUID) -> Product:
 async def create_product(body: ProductIn) -> Product:
     pid = data.uid("product", body.slug)
     variants = [
-        Variant(id=data.uid("variant", f"{body.slug}:{v.label}"), **v.model_dump())
+        Variant(
+            id=data.uid("variant", f"{body.slug}:{v.label}"),
+            **v.model_dump(),
+            edited=False,
+            edited_at=None,
+            edited_by=None,
+        )
         for v in body.variants
     ]
     return Product(
@@ -157,12 +205,13 @@ async def create_product(body: ProductIn) -> Product:
         default_rate_paise=body.default_rate_paise,
         is_published=body.is_published,
         is_active=True,
-        thumbnail_url=None,
+        edited=False,
+        edited_at=None,
+        edited_by=None,
         variant_count=len(variants),
         description=body.description,
         specs=body.specs,
         variants=variants,
-        images=[],
     )
 
 
@@ -170,12 +219,24 @@ async def create_product(body: ProductIn) -> Product:
     router,
     "PATCH",
     "/products/{product_id}",
-    perm="catalog.edit",
+    perm="any",
     response_model=Product,
     operation_id="update_product",
 )
-async def update_product(product_id: UUID, body: ProductPatch) -> Product:
-    return _product(product_id).model_copy(update=body.model_dump(exclude_unset=True))
+async def update_product(product_id: UUID, body: ProductPatch, request: Request) -> Product:
+    """Every signed-in user may edit (D56). The mock flags the row edited and stores nothing."""
+    product = _product(product_id)
+    new_category = body.category_id
+    if new_category is not None and all(c.id != new_category for c in data.CATEGORIES):
+        raise _invalid([{"field": "category_id", "message": "Category not found"}])
+    unit = body.selling_unit or product.selling_unit
+    basis = body.pricing_basis or product.pricing_basis
+    if (unit, basis) != (product.selling_unit, product.pricing_basis) and any(
+        variant_problems(unit, basis, _variant_fields(v)) for v in product.variants
+    ):
+        field = "selling_unit" if unit != product.selling_unit else "pricing_basis"
+        raise _invalid([{"field": field, "message": "Some sizes would no longer fit"}])
+    return _apply(product, body, request, PRODUCT_CLEARABLE)
 
 
 @endpoint(
@@ -193,31 +254,18 @@ async def delete_product(product_id: UUID) -> Response:
 
 @endpoint(
     router,
-    "POST",
-    "/products/{product_id}/images",
-    perm="catalog.edit",
-    status_code=201,
-    response_model=ProductImage,
-    operation_id="upload_product_image",
+    "PATCH",
+    "/products/{product_id}/variants/{variant_id}",
+    perm="any",
+    response_model=Variant,
+    operation_id="update_variant",
 )
-async def upload_product_image(
-    product_id: UUID, file: Annotated[UploadFile, File()]
-) -> ProductImage:
-    """Multipart upload. The real API resizes to 1600 px and stores it in S3.
-
-    The mock keeps nothing.
-    """
-    _product(product_id)
-    return data.sample_image(product_id)
-
-
-@endpoint(
-    router,
-    "DELETE",
-    "/images/{image_id}",
-    perm="catalog.edit",
-    status_code=204,
-    operation_id="delete_product_image",
-)
-async def delete_product_image(image_id: UUID) -> Response:
-    return Response(status_code=204)
+async def update_variant(
+    product_id: UUID, variant_id: UUID, body: VariantPatch, request: Request
+) -> Variant:
+    """Change one size or its rate. Every signed-in user may edit (D56)."""
+    product = _product(product_id)
+    variant = next((v for v in product.variants if v.id == variant_id), None)
+    if variant is None:
+        raise ApiError(404, "not_found", "Variant not found")
+    return _apply(variant, body, request, VARIANT_CLEARABLE)

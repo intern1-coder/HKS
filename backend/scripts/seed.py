@@ -1,8 +1,8 @@
 """Seed local and preview data (never production).
 
-P0: checks the database connection and validates the SAMPLE catalog file.
-A2 adds one synthetic user per role (local and test only), A3 inserts the catalog,
-A4/A5 add quotations and a bill
+P0: checks the database connection and validates the DUMMY (SAMPLE) catalog file.
+A2 adds one synthetic user per role (local and test only), A3 inserts the catalog (sample
+dummy data, local and test only), A4/A5 add quotations and a bill
 (docs/DATABASE.md "Seed").
 
 Usage: uv run python scripts/seed.py [--catalog path/to/catalog.json]
@@ -19,7 +19,7 @@ from app.auth.bootstrap import create_user, generated_password
 from app.config import get_settings
 from app.db import SessionLocal, engine, make_engine
 from app.domain.permissions import ROLES
-from app.seed_catalog import SAMPLE_CATALOG_PATH, load_catalog
+from app.seed_catalog import SAMPLE_CATALOG_PATH, insert_catalog, load_catalog
 
 
 async def check_database() -> str:
@@ -30,6 +30,14 @@ async def check_database() -> str:
     finally:
         await engine.dispose()
     return str(name)
+
+
+async def seed_catalog(path: Path) -> dict[str, int]:
+    try:
+        async with SessionLocal() as db:
+            return await insert_catalog(db, load_catalog(path))
+    finally:
+        await engine.dispose()
 
 
 async def seed_users() -> list[tuple[str, str]]:
@@ -67,7 +75,9 @@ def main() -> int:
         f"{variants} variants ({args.catalog.name})"
     )
     if catalog.is_sample:
-        print("NOTE: this is the SAMPLE placeholder catalog (D38), not the owner's item list.")
+        print(
+            "NOTE: this is the DUMMY (SAMPLE) catalog (D38), not the owner's item list or prices."
+        )
 
     if not args.skip_db:
         print(f"Database OK: connected to {asyncio.run(check_database())}")
@@ -76,7 +86,12 @@ def main() -> int:
             print(f"User created: {email}  password (shown once): {password}")
         if not created:
             print("Sample users already exist; nothing changed.")
-    print("Catalog and quotations are not seeded yet (A3 onward).")
+        made = asyncio.run(seed_catalog(args.catalog))
+        print(
+            f"Catalog inserted: {made['categories']} categories, {made['products']} products, "
+            f"{made['variants']} variants (existing slugs are left alone)."
+        )
+    print("Quotations and bills are not seeded yet (A4 onward).")
     return 0
 
 

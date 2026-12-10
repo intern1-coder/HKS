@@ -31,6 +31,7 @@ ErrorCode = Literal[
     "quotation_locked",
     "bill_exists",
     "owner_protected",
+    "in_use",
     "password_change_required",
     "not_checked",
     "pdf_not_available",

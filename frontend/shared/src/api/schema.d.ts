@@ -214,7 +214,10 @@ export interface paths {
         delete: operations["delete_category"];
         options?: never;
         head?: never;
-        /** Update Category */
+        /**
+         * Update Category
+         * @description Every signed-in user may edit (D56). The mock flags the row edited and stores nothing.
+         */
         patch: operations["update_category"];
         trace?: never;
     };
@@ -378,23 +381,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/images/{image_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Product Image */
-        delete: operations["delete_product_image"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -445,7 +431,7 @@ export interface paths {
         };
         /**
          * Get Product
-         * @description One product with variants, images and rates.
+         * @description One product with variants and rates.
          */
         get: operations["get_product"];
         put?: never;
@@ -454,11 +440,14 @@ export interface paths {
         delete: operations["delete_product"];
         options?: never;
         head?: never;
-        /** Update Product */
+        /**
+         * Update Product
+         * @description Every signed-in user may edit (D56). The mock flags the row edited and stores nothing.
+         */
         patch: operations["update_product"];
         trace?: never;
     };
-    "/api/products/{product_id}/images": {
+    "/api/products/{product_id}/variants/{variant_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -467,17 +456,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Upload Product Image
-         * @description Multipart upload. The real API resizes to 1600 px and stores it in S3.
-         *
-         *     The mock keeps nothing.
-         */
-        post: operations["upload_product_image"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Variant
+         * @description Change one size or its rate. Every signed-in user may edit (D56).
+         */
+        patch: operations["update_variant"];
         trace?: never;
     };
     "/api/public/catalog": {
@@ -1196,14 +1183,6 @@ export interface components {
              */
             total_paise: number;
         };
-        /** Body_upload_product_image */
-        Body_upload_product_image: {
-            /**
-             * File
-             * Format: binary
-             */
-            file: string;
-        };
         /** CancelBillRequest */
         CancelBillRequest: {
             /** Reason */
@@ -1219,12 +1198,25 @@ export interface components {
             /** Description */
             description: string;
             /**
+             * Edited
+             * @description True once the row was changed after creation
+             */
+            edited: boolean;
+            /**
+             * Edited At
+             * @description When it was last changed (UTC)
+             */
+            edited_at: string | null;
+            /**
+             * Edited By
+             * @description Who last changed it
+             */
+            edited_by: string | null;
+            /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Image Path */
-            image_path: string | null;
             /** Is Published */
             is_published: boolean;
             /** Name */
@@ -1500,7 +1492,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "validation_failed" | "unauthenticated" | "csrf_failed" | "account_locked" | "forbidden_role" | "not_found" | "version_conflict" | "invalid_transition" | "weights_missing" | "quotation_locked" | "bill_exists" | "owner_protected" | "password_change_required" | "not_checked" | "pdf_not_available" | "rate_limited";
+            code: "validation_failed" | "unauthenticated" | "csrf_failed" | "account_locked" | "forbidden_role" | "not_found" | "version_conflict" | "invalid_transition" | "weights_missing" | "quotation_locked" | "bill_exists" | "owner_protected" | "in_use" | "password_change_required" | "not_checked" | "pdf_not_available" | "rate_limited";
             /** Details */
             details?: {
                 [key: string]: unknown;
@@ -1699,6 +1691,21 @@ export interface components {
             default_rate_paise: number | null;
             /** Description */
             description: string;
+            /**
+             * Edited
+             * @description True once the row was changed after creation
+             */
+            edited: boolean;
+            /**
+             * Edited At
+             * @description When it was last changed (UTC)
+             */
+            edited_at: string | null;
+            /**
+             * Edited By
+             * @description Who last changed it
+             */
+            edited_by: string | null;
             /** Finish */
             finish: string | null;
             /** Grade */
@@ -1708,8 +1715,6 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /** Images */
-            images: components["schemas"]["ProductImage"][];
             /** Is Active */
             is_active: boolean;
             /** Is Published */
@@ -1732,26 +1737,10 @@ export interface components {
             specs: {
                 [key: string]: unknown;
             };
-            /** Thumbnail Url */
-            thumbnail_url: string | null;
             /** Variant Count */
             variant_count: number;
             /** Variants */
             variants: components["schemas"]["Variant"][];
-        };
-        /** ProductImage */
-        ProductImage: {
-            /** Alt Text */
-            alt_text: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Sort Order */
-            sort_order: number;
-            /** Url */
-            url: string;
         };
         /** ProductIn */
         ProductIn: {
@@ -1808,8 +1797,14 @@ export interface components {
             /** Total */
             total: number;
         };
-        /** ProductPatch */
+        /**
+         * ProductPatch
+         * @description Send only what changes. `grade`, `finish` and `default_rate_paise` can be cleared with null;
+         *     null for any other field changes nothing.
+         */
         ProductPatch: {
+            /** Category Id */
+            category_id?: string | null;
             /** Default Rate Paise */
             default_rate_paise?: number | null;
             /** Description */
@@ -1824,6 +1819,14 @@ export interface components {
             is_published?: boolean | null;
             /** Name */
             name?: string | null;
+            /** Pricing Basis */
+            pricing_basis?: ("per_unit" | "per_kg") | null;
+            /** Selling Unit */
+            selling_unit?: ("pcs" | "sheet" | "length" | "kg" | "sqft" | "rft" | "job") | null;
+            /** Specs */
+            specs?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** ProductSummary */
         ProductSummary: {
@@ -1834,6 +1837,21 @@ export interface components {
             category_id: string;
             /** Default Rate Paise */
             default_rate_paise: number | null;
+            /**
+             * Edited
+             * @description True once the row was changed after creation
+             */
+            edited: boolean;
+            /**
+             * Edited At
+             * @description When it was last changed (UTC)
+             */
+            edited_at: string | null;
+            /**
+             * Edited By
+             * @description Who last changed it
+             */
+            edited_by: string | null;
             /** Finish */
             finish: string | null;
             /** Grade */
@@ -1861,8 +1879,6 @@ export interface components {
             selling_unit: "pcs" | "sheet" | "length" | "kg" | "sqft" | "rft" | "job";
             /** Slug */
             slug: string;
-            /** Thumbnail Url */
-            thumbnail_url: string | null;
             /** Variant Count */
             variant_count: number;
         };
@@ -1875,8 +1891,6 @@ export interface components {
         PublicCategory: {
             /** Description */
             description: string;
-            /** Image Path */
-            image_path: string | null;
             /** Name */
             name: string;
             /** Products */
@@ -1896,8 +1910,6 @@ export interface components {
             finish: string | null;
             /** Grade */
             grade: string | null;
-            /** Images */
-            images: components["schemas"]["ProductImage"][];
             /** Name */
             name: string;
             /**
@@ -2376,6 +2388,21 @@ export interface components {
             /** Default Rate Paise */
             default_rate_paise: number | null;
             /**
+             * Edited
+             * @description True once the row was changed after creation
+             */
+            edited: boolean;
+            /**
+             * Edited At
+             * @description When it was last changed (UTC)
+             */
+            edited_at: string | null;
+            /**
+             * Edited By
+             * @description Who last changed it
+             */
+            edited_by: string | null;
+            /**
              * Id
              * Format: uuid
              */
@@ -2416,6 +2443,31 @@ export interface components {
              * @default 0
              */
             sort_order?: number;
+            /** Thickness Mm */
+            thickness_mm?: string | null;
+        };
+        /**
+         * VariantPatch
+         * @description Send only what changes. Every size, rate and weight field can be cleared with null (as far
+         *     as the product's unit allows); null for `label` or `sort_order` changes nothing.
+         */
+        VariantPatch: {
+            /** Approx Grams Per Unit */
+            approx_grams_per_unit?: number | null;
+            /** Default Rate Paise */
+            default_rate_paise?: number | null;
+            /** Label */
+            label?: string | null;
+            /** Length Option */
+            length_option?: ("12ft" | "20ft") | null;
+            /** Sheet Length Mm */
+            sheet_length_mm?: number | null;
+            /** Sheet Width Mm */
+            sheet_width_mm?: number | null;
+            /** Size Mm */
+            size_mm?: string | null;
+            /** Sort Order */
+            sort_order?: number | null;
             /** Thickness Mm */
             thickness_mm?: string | null;
         };
@@ -2820,7 +2872,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2888,7 +2940,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -2962,7 +3014,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3036,7 +3088,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3106,7 +3158,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3289,6 +3341,15 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3736,7 +3797,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3829,65 +3890,6 @@ export interface operations {
             };
         };
     };
-    delete_product_image: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description Mock API only: answer with this documented error code (for example `version_conflict`). */
-                "x-mock-error"?: string | null;
-            };
-            path: {
-                image_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description validation_failed */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description unauthenticated */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description csrf_failed, forbidden_role or password_change_required */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description not_found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     get_me: {
         parameters: {
             query?: never;
@@ -3952,7 +3954,7 @@ export interface operations {
             query?: {
                 /** @description Category id */
                 category?: string | null;
-                /** @description Search in name and grade */
+                /** @description Search in name, grade, finish, variant label and sizes */
                 q?: string | null;
                 page?: number;
                 page_size?: number;
@@ -4261,7 +4263,7 @@ export interface operations {
             };
         };
     };
-    upload_product_image: {
+    update_variant: {
         parameters: {
             query?: never;
             header?: {
@@ -4270,22 +4272,23 @@ export interface operations {
             };
             path: {
                 product_id: string;
+                variant_id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "multipart/form-data": components["schemas"]["Body_upload_product_image"];
+                "application/json": components["schemas"]["VariantPatch"];
             };
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ProductImage"];
+                    "application/json": components["schemas"]["Variant"];
                 };
             };
             /** @description validation_failed */
@@ -4789,7 +4792,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4859,7 +4862,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -4929,7 +4932,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5003,7 +5006,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5073,7 +5076,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5204,7 +5207,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available */
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
             409: {
                 headers: {
                     [name: string]: unknown;

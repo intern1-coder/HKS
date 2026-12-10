@@ -25,10 +25,10 @@ then against the local Docker Compose stack. All start as `Not run`.
 ## B3 Catalog
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| B3-01 | FR-13 | e2e | Catalog → category → product | images, specs, sizes shown | Not run | |
-| B3-02 | FR-13 | e2e | Tap image | full-screen gallery; swipe to next; close | Not run | |
+| B3-01 | FR-13 | e2e | Catalog → category → product | specs and sizes shown | Not run | |
+| B3-02 | FR-13 | e2e | Edit a rate on a product | saved; the item shows "edited" | Not run | |
 | B3-03 | FR-13 | e2e | Search "elbow" | matching products only | Not run | |
-| B3-04 | FR-10 | e2e | Office adds product with 2 images and publish on | visible in catalog list | Not run | |
+| B3-04 | FR-10 | e2e | Office adds product with publish on | visible in catalog list | Not run | |
 | B3-05 | FR-10 | e2e | Sales opens `/admin/catalog` | not allowed screen | Not run | |
 
 ## B4 Quotations

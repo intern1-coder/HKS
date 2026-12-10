@@ -5,7 +5,7 @@ steel trader (SS pipes, rods, sheets, fittings, railing pillars, glass railing, 
 buffing, SS furniture).
 
 ## What we build
-1. **Staff app**: installable PWA for Android, iPhone and desktop. Catalog with images to show
+1. **Staff app**: installable PWA for Android, iPhone and desktop. Catalog to show
    customers; quotations with unit-aware quantities; review and confirm; PDF; edit; approve with
    server timestamps; bills from approved quotations (editable drafts with kg.gm weights) or
    direct bills for walk-ins; 15-day auto-delete of unapproved quotations; website enquiries inbox; works online
@@ -14,7 +14,7 @@ buffing, SS furniture).
    story, Indian steel industry guide, light Marwadi touch, request-a-quote form into the app.
 
 ## Inputs and outputs
-- Inputs: catalog data and photos (owner/office), quotations (staff), weights at billing,
+- Inputs: catalog data (owner/office), quotations (staff), weights at billing,
   enquiries (website visitors).
 - Outputs: quotation PDF, bill PDF, accountant CSV, push notifications.
 

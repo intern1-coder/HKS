@@ -695,21 +695,6 @@
         "title": "BillSummary",
         "type": "object"
       },
-      "Body_upload_product_image": {
-        "properties": {
-          "file": {
-            "contentMediaType": "application/octet-stream",
-            "format": "binary",
-            "title": "File",
-            "type": "string"
-          }
-        },
-        "required": [
-          "file"
-        ],
-        "title": "Body_upload_product_image",
-        "type": "object"
-      },
       "CancelBillRequest": {
         "additionalProperties": false,
         "properties": {
@@ -750,21 +735,41 @@
             "title": "Description",
             "type": "string"
           },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
+          "edited": {
+            "description": "True once the row was changed after creation",
+            "title": "Edited",
+            "type": "boolean"
           },
-          "image_path": {
+          "edited_at": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Image Path"
+            "description": "When it was last changed (UTC)",
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who last changed it",
+            "title": "Edited By"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
           },
           "is_published": {
             "title": "Is Published",
@@ -796,12 +801,14 @@
           }
         },
         "required": [
+          "edited",
+          "edited_at",
+          "edited_by",
           "id",
           "parent_id",
           "name",
           "slug",
           "description",
-          "image_path",
           "sort_order",
           "is_published"
         ],
@@ -845,6 +852,8 @@
           },
           "sort_order": {
             "default": 0,
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
             "title": "Sort Order",
             "type": "integer"
           }
@@ -896,6 +905,8 @@
           "sort_order": {
             "anyOf": [
               {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
                 "type": "integer"
               },
               {
@@ -1628,6 +1639,7 @@
               "quotation_locked",
               "bill_exists",
               "owner_protected",
+              "in_use",
               "password_change_required",
               "not_checked",
               "pdf_not_available",
@@ -2229,6 +2241,37 @@
             "title": "Description",
             "type": "string"
           },
+          "edited": {
+            "description": "True once the row was changed after creation",
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last changed (UTC)",
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who last changed it",
+            "title": "Edited By"
+          },
           "finish": {
             "anyOf": [
               {
@@ -2255,13 +2298,6 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
-          },
-          "images": {
-            "items": {
-              "$ref": "#/components/schemas/ProductImage"
-            },
-            "title": "Images",
-            "type": "array"
           },
           "is_active": {
             "title": "Is Active",
@@ -2305,17 +2341,6 @@
             "title": "Specs",
             "type": "object"
           },
-          "thumbnail_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Thumbnail Url"
-          },
           "variant_count": {
             "title": "Variant Count",
             "type": "integer"
@@ -2329,6 +2354,9 @@
           }
         },
         "required": [
+          "edited",
+          "edited_at",
+          "edited_by",
           "id",
           "category_id",
           "name",
@@ -2340,44 +2368,12 @@
           "default_rate_paise",
           "is_published",
           "is_active",
-          "thumbnail_url",
           "variant_count",
           "description",
           "specs",
-          "variants",
-          "images"
+          "variants"
         ],
         "title": "Product",
-        "type": "object"
-      },
-      "ProductImage": {
-        "additionalProperties": false,
-        "properties": {
-          "alt_text": {
-            "title": "Alt Text",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "sort_order": {
-            "title": "Sort Order",
-            "type": "integer"
-          },
-          "url": {
-            "title": "Url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "url",
-          "alt_text",
-          "sort_order"
-        ],
-        "title": "ProductImage",
         "type": "object"
       },
       "ProductIn": {
@@ -2527,7 +2523,20 @@
       },
       "ProductPatch": {
         "additionalProperties": false,
+        "description": "Send only what changes. `grade`, `finish` and `default_rate_paise` can be cleared with null;\nnull for any other field changes nothing.",
         "properties": {
+          "category_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Id"
+          },
           "default_rate_paise": {
             "anyOf": [
               {
@@ -2608,6 +2617,53 @@
               }
             ],
             "title": "Name"
+          },
+          "pricing_basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "per_unit",
+                  "per_kg"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricing Basis"
+          },
+          "selling_unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "pcs",
+                  "sheet",
+                  "length",
+                  "kg",
+                  "sqft",
+                  "rft",
+                  "job"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selling Unit"
+          },
+          "specs": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Specs"
           }
         },
         "title": "ProductPatch",
@@ -2634,6 +2690,37 @@
               }
             ],
             "title": "Default Rate Paise"
+          },
+          "edited": {
+            "description": "True once the row was changed after creation",
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last changed (UTC)",
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who last changed it",
+            "title": "Edited By"
           },
           "finish": {
             "anyOf": [
@@ -2699,23 +2786,15 @@
             "title": "Slug",
             "type": "string"
           },
-          "thumbnail_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Thumbnail Url"
-          },
           "variant_count": {
             "title": "Variant Count",
             "type": "integer"
           }
         },
         "required": [
+          "edited",
+          "edited_at",
+          "edited_by",
           "id",
           "category_id",
           "name",
@@ -2727,7 +2806,6 @@
           "default_rate_paise",
           "is_published",
           "is_active",
-          "thumbnail_url",
           "variant_count"
         ],
         "title": "ProductSummary",
@@ -2757,17 +2835,6 @@
             "title": "Description",
             "type": "string"
           },
-          "image_path": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Path"
-          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2792,7 +2859,6 @@
           "slug",
           "name",
           "description",
-          "image_path",
           "sort_order",
           "products"
         ],
@@ -2832,13 +2898,6 @@
             ],
             "title": "Grade"
           },
-          "images": {
-            "items": {
-              "$ref": "#/components/schemas/ProductImage"
-            },
-            "title": "Images",
-            "type": "array"
-          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -2876,8 +2935,7 @@
           "grade",
           "finish",
           "selling_unit",
-          "variants",
-          "images"
+          "variants"
         ],
         "title": "PublicProduct",
         "type": "object"
@@ -4244,6 +4302,37 @@
             ],
             "title": "Default Rate Paise"
           },
+          "edited": {
+            "description": "True once the row was changed after creation",
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last changed (UTC)",
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who last changed it",
+            "title": "Edited By"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -4320,6 +4409,9 @@
           }
         },
         "required": [
+          "edited",
+          "edited_at",
+          "edited_by",
           "id",
           "label",
           "size_mm",
@@ -4340,7 +4432,9 @@
           "approx_grams_per_unit": {
             "anyOf": [
               {
+                "description": "Whole grams",
                 "exclusiveMinimum": 0.0,
+                "maximum": 1000000000.0,
                 "type": "integer"
               },
               {
@@ -4386,6 +4480,9 @@
           "sheet_length_mm": {
             "anyOf": [
               {
+                "description": "Whole millimetres",
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
                 "type": "integer"
               },
               {
@@ -4397,6 +4494,9 @@
           "sheet_width_mm": {
             "anyOf": [
               {
+                "description": "Whole millimetres",
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
                 "type": "integer"
               },
               {
@@ -4419,6 +4519,8 @@
           },
           "sort_order": {
             "default": 0,
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
             "title": "Sort Order",
             "type": "integer"
           },
@@ -4439,6 +4541,134 @@
           "label"
         ],
         "title": "VariantIn",
+        "type": "object"
+      },
+      "VariantPatch": {
+        "additionalProperties": false,
+        "description": "Send only what changes. Every size, rate and weight field can be cleared with null (as far\nas the product's unit allows); null for `label` or `sort_order` changes nothing.",
+        "properties": {
+          "approx_grams_per_unit": {
+            "anyOf": [
+              {
+                "description": "Whole grams",
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approx Grams Per Unit"
+          },
+          "default_rate_paise": {
+            "anyOf": [
+              {
+                "description": "Whole paise (100 paise = 1 rupee)",
+                "maximum": 1000000000000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Rate Paise"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "length_option": {
+            "anyOf": [
+              {
+                "enum": [
+                  "12ft",
+                  "20ft"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Length Option"
+          },
+          "sheet_length_mm": {
+            "anyOf": [
+              {
+                "description": "Whole millimetres",
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Length Mm"
+          },
+          "sheet_width_mm": {
+            "anyOf": [
+              {
+                "description": "Whole millimetres",
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sheet Width Mm"
+          },
+          "size_mm": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,5}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Mm"
+          },
+          "sort_order": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": -1000000.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sort Order"
+          },
+          "thickness_mm": {
+            "anyOf": [
+              {
+                "pattern": "^\\d{1,5}(\\.\\d{1,2})?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thickness Mm"
+          }
+        },
+        "title": "VariantPatch",
         "type": "object"
       }
     },
@@ -5041,7 +5271,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5269,7 +5499,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5390,7 +5620,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5511,7 +5741,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5623,7 +5853,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5910,6 +6140,16 @@
               }
             },
             "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -5927,6 +6167,7 @@
         "x-permission": "catalog.edit"
       },
       "patch": {
+        "description": "Every signed-in user may edit (D56). The mock flags the row edited and stores nothing.",
         "operationId": "update_category",
         "parameters": [
           {
@@ -6032,7 +6273,7 @@
         "tags": [
           "catalog"
         ],
-        "x-permission": "catalog.edit"
+        "x-permission": "any"
       }
     },
     "/api/customers": {
@@ -6717,7 +6958,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -6886,99 +7127,6 @@
         "x-permission": "public"
       }
     },
-    "/api/images/{image_id}": {
-      "delete": {
-        "operationId": "delete_product_image",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "image_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Image Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
-            "in": "header",
-            "name": "x-mock-error",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
-              "title": "X-Mock-Error"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "validation_failed"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "unauthenticated"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "csrf_failed, forbidden_role or password_change_required"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            },
-            "description": "not_found"
-          }
-        },
-        "security": [
-          {
-            "SessionCookie": []
-          },
-          {
-            "CsrfToken": []
-          }
-        ],
-        "summary": "Delete Product Image",
-        "tags": [
-          "catalog"
-        ],
-        "x-permission": "catalog.edit"
-      }
-    },
     "/api/me": {
       "get": {
         "description": "Profile and permission list of the signed-in user.",
@@ -7095,20 +7243,21 @@
             }
           },
           {
-            "description": "Search in name and grade",
+            "description": "Search in name, grade, finish, variant label and sizes",
             "in": "query",
             "name": "q",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Search in name and grade",
+              "description": "Search in name, grade, finish, variant label and sizes",
               "title": "Q"
             }
           },
@@ -7412,7 +7561,7 @@
         "x-permission": "catalog.edit"
       },
       "get": {
-        "description": "One product with variants, images and rates.",
+        "description": "One product with variants and rates.",
         "operationId": "get_product",
         "parameters": [
           {
@@ -7511,6 +7660,7 @@
         "x-permission": "any"
       },
       "patch": {
+        "description": "Every signed-in user may edit (D56). The mock flags the row edited and stores nothing.",
         "operationId": "update_product",
         "parameters": [
           {
@@ -7616,13 +7766,13 @@
         "tags": [
           "catalog"
         ],
-        "x-permission": "catalog.edit"
+        "x-permission": "any"
       }
     },
-    "/api/products/{product_id}/images": {
-      "post": {
-        "description": "Multipart upload. The real API resizes to 1600 px and stores it in S3.\n\nThe mock keeps nothing.",
-        "operationId": "upload_product_image",
+    "/api/products/{product_id}/variants/{variant_id}": {
+      "patch": {
+        "description": "Change one size or its rate. Every signed-in user may edit (D56).",
+        "operationId": "update_variant",
         "parameters": [
           {
             "in": "path",
@@ -7631,6 +7781,16 @@
             "schema": {
               "format": "uuid",
               "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "variant_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Variant Id",
               "type": "string"
             }
           },
@@ -7655,20 +7815,20 @@
         ],
         "requestBody": {
           "content": {
-            "multipart/form-data": {
+            "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Body_upload_product_image"
+                "$ref": "#/components/schemas/VariantPatch"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductImage"
+                  "$ref": "#/components/schemas/Variant"
                 }
               }
             },
@@ -7723,11 +7883,11 @@
             "CsrfToken": []
           }
         ],
-        "summary": "Upload Product Image",
+        "summary": "Update Variant",
         "tags": [
           "catalog"
         ],
-        "x-permission": "catalog.edit"
+        "x-permission": "any"
       }
     },
     "/api/public/catalog": {
@@ -8594,7 +8754,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8705,7 +8865,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8816,7 +8976,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -8944,7 +9104,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -9058,7 +9218,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [
@@ -9275,7 +9435,7 @@
                 }
               }
             },
-            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, not_checked or pdf_not_available"
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
           }
         },
         "security": [

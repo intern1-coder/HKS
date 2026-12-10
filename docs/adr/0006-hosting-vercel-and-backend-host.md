@@ -13,7 +13,7 @@ serverless functions well. Our backend (ADR 0005) is different:
 - FastAPI API that keeps database connections open;
 - a **Procrastinate worker** that runs all the time (15-day purge, weekly export, enquiry
   notifications, website rebuild);
-- **PostgreSQL 16** and **S3-compatible storage** for product images and stored files.
+- **PostgreSQL 16** and **S3-compatible storage** for stored files.
 
 A long-running worker and a database do not run on Vercel. So Vercel covers part of the system,
 and the rest needs a second host.

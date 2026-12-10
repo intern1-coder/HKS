@@ -1,6 +1,6 @@
 """Load and validate the catalog seed file (local and preview data only).
 
-The file in scripts/data/sample_catalog.json is SAMPLE placeholder data until the owner's item
+The file in scripts/data/sample_catalog.json is DUMMY (SAMPLE) data until the owner's item
 list arrives (decision D38). Milestone A3 inserts it into the categories, products and
 product_variants tables; this module only checks that it follows the rules in docs/DATABASE.md
 and docs/BUSINESS_RULES.md (integer paise, integer grams, allowed units).
@@ -8,9 +8,12 @@ and docs/BUSINESS_RULES.md (integer paise, integer grams, allowed units).
 
 import json
 from pathlib import Path
-from typing import Any, Literal, Self
+from typing import TYPE_CHECKING, Any, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
 
 SAMPLE_CATALOG_PATH = (
     Path(__file__).resolve().parent.parent / "scripts" / "data" / "sample_catalog.json"
@@ -112,3 +115,73 @@ class SeedCatalog(_Strict):
 def load_catalog(path: Path = SAMPLE_CATALOG_PATH) -> SeedCatalog:
     with path.open(encoding="utf-8") as f:
         return SeedCatalog.model_validate(json.load(f))
+
+
+async def insert_catalog(db: "AsyncSession", catalog: SeedCatalog) -> dict[str, int]:
+    """Insert what is missing (matched by slug) and leave existing rows alone. Local and test only.
+
+    Returns how many categories, products and variants were created. Rates stay integer paise and
+    sizes become decimals via their text form, so 19.05 is stored as 19.05.
+    """
+    from decimal import Decimal
+
+    from sqlalchemy import select
+
+    from app.models import Category, Product, ProductVariant
+
+    made = {"categories": 0, "products": 0, "variants": 0}
+    ids: dict[str, Any] = {
+        slug: cid for slug, cid in (await db.execute(select(Category.slug, Category.id))).all()
+    }
+    for c in catalog.categories:
+        if c.slug in ids:
+            continue
+        row = Category(
+            name=c.name,
+            slug=c.slug,
+            description=c.description,
+            sort_order=c.sort_order,
+            is_published=c.is_published,
+        )
+        db.add(row)
+        await db.flush()
+        ids[c.slug] = row.id
+        made["categories"] += 1
+    existing = set((await db.execute(select(Product.slug))).scalars())
+    for p in catalog.products:
+        if p.slug in existing:
+            continue
+        product = Product(
+            category_id=ids[p.category],
+            name=p.name,
+            slug=p.slug,
+            description=p.description,
+            grade=p.grade,
+            finish=p.finish,
+            selling_unit=p.selling_unit,
+            pricing_basis=p.pricing_basis,
+            default_rate_paise=p.default_rate_paise,
+            specs=p.specs,
+            is_published=p.is_published,
+        )
+        db.add(product)
+        await db.flush()
+        made["products"] += 1
+        for v in p.variants:
+            db.add(
+                ProductVariant(
+                    product_id=product.id,
+                    label=v.label,
+                    size_mm=None if v.size_mm is None else Decimal(str(v.size_mm)),
+                    thickness_mm=None if v.thickness_mm is None else Decimal(str(v.thickness_mm)),
+                    length_option=v.length_option,
+                    sheet_width_mm=v.sheet_width_mm,
+                    sheet_length_mm=v.sheet_length_mm,
+                    default_rate_paise=v.default_rate_paise,
+                    approx_grams_per_unit=v.approx_grams_per_unit,
+                    sort_order=v.sort_order,
+                )
+            )
+            made["variants"] += 1
+    await db.commit()
+    return made

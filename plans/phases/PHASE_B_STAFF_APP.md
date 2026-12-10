@@ -28,7 +28,7 @@ golden cases in `tests/fixtures/rules/`.
 |---|---|---|---|
 | B1 | Vite app skeleton in `frontend/staff`, routing, layout, bottom tabs/sidebar, tokens from Figma, `vite-plugin-pwa` manifest, icons, service worker, "new version" toast | — | installs on Android + iPhone (UAT); checks green |
 | B2 | Login, session guard, install help card, users admin | S1, S2, S18 | keyboard and a11y checks; role-based menu |
-| B3 | Catalog browsing, search, full-screen gallery, admin catalog with image upload | S4–S6, S17 | e2e: add product with image → visible in catalog |
+| B3 | Catalog browsing, search, admin catalog with editing | S4–S6, S17 | e2e: add product → visible in catalog; edit shows "edited" |
 | B4 | Quotation editor with unit-aware quantity input, add-item sheet, review/confirm, quotation PDF download + share (server PDF, kept on device for offline re-share), list with filters and expiry badge, detail with timeline and activity log, edit and approve | S7–S11 | e2e: create → review → confirm → PDF → edit → approve; amounts equal server values |
 | B5 | Bills tab and list, Make bill on approved quotations, New bill (direct, D47), bill editor (add, remove, change lines; kg.gm weights; D49), bill confirmation, issue, bill PDF download + share, bill cancel (owner) | S12–S14 | e2e: approve → make bill → change lines → weigh → issue → PDF; Make bill absent when not approved |
 | B6 | Home dashboard, settings, enquiries inbox with convert, customers, push opt-in | S3, S15, S16, S19 | e2e: enquiry → convert → draft quotation |

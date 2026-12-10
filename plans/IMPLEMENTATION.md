@@ -7,11 +7,11 @@ branch. **Do not start the next step until the exit gate of the current one is m
 
 | Step | Milestones | Deliverables | Exit gate |
 |---|---|---|---|
-| 0 | — (lead) | Owner answers blocking decisions (D10, D16, D17); product list and photos started; quotation/bill PDF samples requested | Decisions recorded in `docs/00-decisions.md` (answered or safe default accepted) |
+| 0 | — (lead) | Owner answers blocking decisions (D10, D16, D17); product list started; quotation/bill PDF samples requested | Decisions recorded in `docs/00-decisions.md` (answered or safe default accepted) |
 | 1 | P0 | `infra/docker-compose.yml` (PostgreSQL 16, SeaweedFS), `backend/` FastAPI skeleton with `uv`, `frontend/` npm workspaces with Vite apps, Ruff/mypy/ESLint, pytest/Vitest/Playwright, CI, `.env.example`. Front-end hosts, branch previews, the `/api` rewrite and a staging server are deferred to the deployment phase (D54) | `tests/cases/PHASE_0_FOUNDATIONS.md` all Pass except the cases marked "Deferred to deployment phase"; empty staff app and website run locally |
 | 2 | A0 | Every endpoint in `docs/API.md` stubbed in FastAPI behind `MOCK_API=true`; `docs/openapi.json` exported; typed client generated in `frontend/shared` | Contract cases Pass; staff app can run fully on the mock API |
 | 3 | A1, A2 → B1, B2 | Backend skeleton, auth, roles, users; staff app shell, PWA install, login, users screen | Cases A1–A2, B1–B2 Pass; app installed on Android + iPhone (UAT) |
-| 4 | A3 → B3 | Catalog API + storage; catalog screens, gallery, admin catalog | Cases A3, B3 Pass; owner adds a product with photos on a phone |
+| 4 | A3 → B3 | Catalog API + storage; catalog screens, admin catalog | Cases A3, B3 Pass; owner adds a product on a phone |
 | 5 | A4 → B4 | Quotation rules, numbering, save/confirm/approve/cancel, events; editor, review, PDF, list, detail | Cases A4, B4 Pass; independent review of A4 recorded |
 | 6 | A5 → B5 | Bill drafts (Make bill, direct New bill, edit lines, weights), issue, cancel, bill PDF; bills list, bill editor, bill confirmation | Cases A5, B5 Pass; independent review of A5 recorded |
 | 7 | A6 → B6 (part) | Purge job, dashboard, settings; Home and Settings screens; **go-live pilot** (`plans/GO_LIVE.md`) | Cases A6 Pass; 2-week pilot run alongside the paper book |
