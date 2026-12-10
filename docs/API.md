@@ -72,6 +72,43 @@ Every signed-in user may edit. Send only the fields to change.
   `selling_unit` or `pricing_basis` is refused (400 naming the field) while a variant would no longer fit.
 - A variant of another product is 404 `not_found`. Slugs are not editable. Variants cannot yet be added or removed on their own.
 
+## Quotations (A4)
+
+`PUT /quotations/{id}` creates (201) or updates (200). The client chooses the id and the line ids.
+
+- **Inputs only.** The server computes line amounts (half up to the paisa, once per line), `subtotal_paise`,
+  `round_off_paise`, `total_paise` and `has_estimates`. If a client sends them, they are ignored. Money and
+  `estimated_grams` are whole JSON numbers.
+- **Customer.** Name (1 to 120), town (1 to 80) and phone are required. The phone may carry spaces, hyphens, `0`,
+  `91` or `+91`; it is stored as `+91XXXXXXXXXX`. Saving upserts the customer by phone (an omitted address keeps the
+  customer's old one); the quotation keeps its own snapshot.
+- **Lines** (at most 200). With `variant_id`, send `product_id` too: `unit` and `pricing_basis` must match the
+  product, and sizes may be left out (they are filled from the catalog) or must match it; `size_label` is the size's
+  label. A line already stored with the same product and size stays as quoted when the catalog changes later. An
+  inactive product cannot be added. Without `product_id` the line is free text.
+- A `length` line needs `length_option`; no other unit takes it. `sqft`, `rft` and `job` take at most 2 decimals.
+- **Weight.** Only per-kg lines take `estimated_grams`. For unit `kg` it is the quantity (leave it out). A per-kg
+  line is always an estimate on a quotation (actual weights are on the bill, D49); with no weight its amount is 0.
+- A rate of 0 means "not priced yet": the draft saves, confirm refuses it.
+- `discount_paise` cannot exceed the subtotal. `round_off: true` rounds the total to the nearest rupee.
+- **Idempotent.** Sending what is already stored returns the quotation unchanged (200), whatever its status or the
+  `version` sent. Any other save needs the current `version`, else 409 `version_conflict` with `details.server`.
+  A `version` for an id that does not exist is 404.
+- **Edit lock (default on, awaiting the owner's confirmation).** A `confirmed` or `approved` quotation refuses a
+  change with 409 `quotation_locked` (`details.status`). With `QUOTATION_EDIT_LOCK=false`, editing a `confirmed`
+  one returns it to `draft` and editing an `approved` one keeps it approved with `revision` + 1 (FR-51, FR-52).
+  `billed` and `cancelled` quotations are locked either way.
+- **Edited mark (D56).** A change made by saving sets `edited`, `edited_at` and `edited_by`. Confirm, approve and
+  cancel are not edits. Saving and the status changes still need the permissions below (accountants read only).
+- **Status.** `confirm` (draft only) needs at least one line and a rate above 0 on every line, else 409
+  `invalid_transition` with `details.reason` `no_lines` or `unpriced_lines`. `approve` (confirmed only) takes no
+  body and stamps `approved_at` and `approved_by`. `cancel` takes an optional `reason`. Each change adds 1 to
+  `version` and writes one event; downloading the PDF writes `pdf_generated`. The PDF is available for
+  `confirmed`, `approved` and `billed` quotations.
+- **List.** Newest first; `from` and `to` are IST dates, both included; `town` matches the whole name, any case;
+  `q` searches number, name and phone, with `%` and `_` literal. Rows carry `approved_at`, `bill_number` (null
+  until A5) and the edited mark.
+
 ## Mock mode (A0)
 
 With `MOCK_API=true` (the Docker Compose default) every endpoint below is served from **fixed
@@ -87,7 +124,8 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 - Sample ids are stable: one quotation per status, bills (draft with weights, draft without weights,
   issued, cancelled) and enquiries are listed by the list routes.
 - Without `MOCK_API` only the real endpoints exist: `/api/health` and, from A2, sign-in, sign-out, `/me` and
-  `/users` (same contract as the mock; the rest follow milestone by milestone). The real ones need a
+  `/users` (same contract as the mock), the catalog (A3), customers and quotations (A4); the rest follow
+  milestone by milestone. The real ones need a
   user the owner created (`scripts/create_owner.py` for the first owner, `scripts/seed.py` for local sample users).
 
 ## Endpoints

@@ -58,22 +58,25 @@ On these three tables `edited` is true exactly when `edited_at` is set (check co
 | number | unique; `LE/QTN/2026/001` (D36); null only while never synced |
 | revision | int, +1 per edit after approval |
 | version | int, +1 per save; optimistic concurrency |
-| customer_id, customer_name, customer_phone, customer_town | snapshot |
+| customer_id, customer_name, customer_phone, customer_town, customer_address | snapshot |
 | status | `draft`,`confirmed`,`approved`,`billed`,`cancelled` |
 | salesperson_id | → users |
-| subtotal_paise, discount_paise, round_off_paise, total_paise | written by the API from `backend/app/domain` |
+| subtotal_paise, discount_paise, round_off, round_off_paise, total_paise | written by the API from `backend/app/domain`; `round_off` is the switch |
 | has_estimates | bool |
 | notes, internal_notes | notes printed; internal never printed |
 | enquiry_id | → enquiries |
 | quoted_at, confirmed_at, approved_at, billed_at, cancelled_at | server time |
 | approved_by | → users |
 | client_created_at | device time for offline-created drafts (display only) |
+| edited, edited_at, edited_by | set when a save changes the content (D56) |
 
 Check constraints: `total_paise = subtotal_paise - discount_paise + round_off_paise`;
-`approved_at is not null` when status in (`approved`,`billed`).
+`approved_at is not null` when status in (`approved`,`billed`); `edited` agrees with `edited_at`.
+`number` is allocated at the first save, so it is never null on the server. `enquiry_id` arrives in A7.
 
-**quotation_items**: `id, quotation_id, position, product_id null, variant_id null, description,
-unit, quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
+**quotation_items**: `id, quotation_id, position, product_id null, variant_id null` (both set null if the catalog
+row is deleted), `description, size_label` (the size's label as quoted),
+`unit, quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
 pricing_basis, rate_paise, estimated_grams, amount_paise, is_estimate, note` (actual weights live
 on bill lines, D49).
 

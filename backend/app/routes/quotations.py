@@ -1,4 +1,5 @@
-"""Customers, quotations and the quotation PDF (mock data; the real rules arrive in A4)."""
+"""Customers, quotations and the quotation PDF (mock data). The real routes are in
+`quotation_api.py`."""
 
 from datetime import date
 from typing import Annotated
@@ -11,6 +12,7 @@ from app.mock import data
 from app.mock.auth import has_permission
 from app.mock.files import sample_pdf
 from app.routes.deps import endpoint, principal
+from app.schemas.common import QuotationStatus
 from app.schemas.misc import CustomerDetail, CustomerPage
 from app.schemas.quotations import (
     CancelRequest,
@@ -23,7 +25,7 @@ from app.schemas.quotations import (
 )
 
 router = APIRouter(tags=["quotations"])
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=1_000_000)]
 PageSize = Annotated[int, Query(ge=1, le=100)]
 
 
@@ -53,7 +55,7 @@ def _conflict(server: Quotation) -> ApiError:
 )
 async def list_customers(
     phone: Annotated[str | None, Query(description="Phone, +91XXXXXXXXXX")] = None,
-    q: Annotated[str | None, Query(description="Search in name and town")] = None,
+    q: Annotated[str | None, Query(description="Search in name and town", max_length=100)] = None,
     page: Page = 1,
     page_size: PageSize = 25,
 ) -> CustomerPage:
@@ -102,13 +104,15 @@ async def get_customer(customer_id: UUID) -> CustomerDetail:
 )
 async def list_quotations(
     status: Annotated[
-        str | None, Query(description="draft, confirmed, approved, billed, cancelled")
+        QuotationStatus | None, Query(description="draft, confirmed, approved, billed, cancelled")
     ] = None,
     from_: Annotated[date | None, Query(alias="from")] = None,
     to: date | None = None,
     salesperson: UUID | None = None,
-    town: str | None = None,
-    q: Annotated[str | None, Query(description="Search number, customer name, phone")] = None,
+    town: Annotated[str | None, Query(max_length=100)] = None,
+    q: Annotated[
+        str | None, Query(description="Search number, customer name, phone", max_length=100)
+    ] = None,
     page: Page = 1,
     page_size: PageSize = 25,
 ) -> QuotationPage:

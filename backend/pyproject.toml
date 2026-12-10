@@ -14,6 +14,8 @@ dependencies = [
     "procrastinate>=2.0",
     "boto3>=1.35",
     "argon2-cffi>=25.1.0",
+    "weasyprint>=63",
+    "jinja2>=3.1",
 ]
 
 [dependency-groups]
@@ -25,6 +27,7 @@ dev = [
     "mypy>=1.11",
     "boto3-stubs[s3]>=1.35",
     "jsonschema>=4.23",
+    "pypdf>=5",
 ]
 
 [build-system]
@@ -49,7 +52,7 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["procrastinate.*"]
+module = ["procrastinate.*", "weasyprint.*"]
 ignore_missing_imports = true
 
 # pytest settings live in tests/pytest.ini (pytest finds config next to the test paths).

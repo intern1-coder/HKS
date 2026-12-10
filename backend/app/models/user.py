@@ -94,7 +94,7 @@ class UserSession(Base):
 
 
 class QuotationEvent(Base):
-    """Insert-only (a trigger refuses UPDATE). `quotation_id` gets its foreign key in A4."""
+    """Insert-only (a trigger refuses UPDATE); rows go only with their quotation."""
 
     __tablename__ = "quotation_events"
     __table_args__ = (Index("ix_quotation_events_quotation_id", "quotation_id", "created_at"),)
@@ -105,7 +105,7 @@ class QuotationEvent(Base):
         default=uuid.uuid4,
         server_default=text("gen_random_uuid()"),
     )
-    quotation_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True))
+    quotation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("quotations.id", ondelete="CASCADE"))
     actor_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
     type: Mapped[str] = mapped_column(quotation_event_type)
     payload: Mapped[dict[str, Any]] = mapped_column(

@@ -716,6 +716,7 @@
           "reason": {
             "anyOf": [
               {
+                "maxLength": 500,
                 "type": "string"
               },
               {
@@ -1087,6 +1088,7 @@
           "address": {
             "anyOf": [
               {
+                "maxLength": 500,
                 "type": "string"
               },
               {
@@ -1897,6 +1899,17 @@
             ],
             "title": "Sheet Width Mm"
           },
+          "size_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Label"
+          },
           "thickness_mm": {
             "anyOf": [
               {
@@ -1941,6 +1954,7 @@
           "product_id",
           "variant_id",
           "description",
+          "size_label",
           "unit",
           "quantity",
           "length_option",
@@ -1959,9 +1973,10 @@
       },
       "LineIn": {
         "additionalProperties": false,
-        "description": "One quotation line as typed by staff: inputs only. Amounts are computed by the server.",
+        "description": "One quotation line as typed by staff: inputs only. Amounts are computed by the server.\n\nWith `variant_id` the sizes may be left out: they are filled from the catalog, and a value that\ndiffers from the catalog is refused.",
         "properties": {
           "description": {
+            "maxLength": 500,
             "minLength": 1,
             "title": "Description",
             "type": "string"
@@ -2004,6 +2019,7 @@
           "note": {
             "anyOf": [
               {
+                "maxLength": 500,
                 "type": "string"
               },
               {
@@ -2038,7 +2054,7 @@
             "type": "string"
           },
           "rate_paise": {
-            "description": "Whole paise (100 paise = 1 rupee)",
+            "description": "0 means not priced yet; such a line cannot be confirmed",
             "maximum": 1000000000000.0,
             "minimum": 0.0,
             "title": "Rate Paise",
@@ -2047,6 +2063,8 @@
           "sheet_length_mm": {
             "anyOf": [
               {
+                "maximum": 100000.0,
+                "minimum": 1.0,
                 "type": "integer"
               },
               {
@@ -2058,6 +2076,8 @@
           "sheet_width_mm": {
             "anyOf": [
               {
+                "maximum": 100000.0,
+                "minimum": 1.0,
                 "type": "integer"
               },
               {
@@ -3153,6 +3173,37 @@
             "title": "Discount Paise",
             "type": "integer"
           },
+          "edited": {
+            "description": "True once the row was changed after creation",
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last changed (UTC)",
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who last changed it",
+            "title": "Edited By"
+          },
           "enquiry_id": {
             "anyOf": [
               {
@@ -3276,6 +3327,9 @@
           }
         },
         "required": [
+          "edited",
+          "edited_at",
+          "edited_by",
           "id",
           "number",
           "revision",
@@ -3389,6 +3443,7 @@
           "internal_notes": {
             "anyOf": [
               {
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -3401,12 +3456,14 @@
             "items": {
               "$ref": "#/components/schemas/LineIn"
             },
+            "maxItems": 200,
             "title": "Items",
             "type": "array"
           },
           "notes": {
             "anyOf": [
               {
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -3479,6 +3536,29 @@
       "QuotationSummary": {
         "additionalProperties": false,
         "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "bill_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Number"
+          },
           "customer_name": {
             "title": "Customer Name",
             "type": "string"
@@ -3490,6 +3570,37 @@
           "customer_town": {
             "title": "Customer Town",
             "type": "string"
+          },
+          "edited": {
+            "description": "True once the row was changed after creation",
+            "title": "Edited",
+            "type": "boolean"
+          },
+          "edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was last changed (UTC)",
+            "title": "Edited At"
+          },
+          "edited_by": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who last changed it",
+            "title": "Edited By"
           },
           "expires_in_days": {
             "anyOf": [
@@ -3551,6 +3662,9 @@
           }
         },
         "required": [
+          "edited",
+          "edited_at",
+          "edited_by",
           "id",
           "number",
           "status",
@@ -3561,6 +3675,8 @@
           "has_estimates",
           "salesperson_name",
           "quoted_at",
+          "approved_at",
+          "bill_number",
           "expires_in_days"
         ],
         "title": "QuotationSummary",
@@ -6307,6 +6423,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -6323,6 +6440,7 @@
             "required": false,
             "schema": {
               "default": 1,
+              "maximum": 1000000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"
@@ -8338,6 +8456,13 @@
             "schema": {
               "anyOf": [
                 {
+                  "enum": [
+                    "draft",
+                    "confirmed",
+                    "approved",
+                    "billed",
+                    "cancelled"
+                  ],
                   "type": "string"
                 },
                 {
@@ -8406,6 +8531,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -8423,6 +8549,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -8439,6 +8566,7 @@
             "required": false,
             "schema": {
               "default": 1,
+              "maximum": 1000000,
               "minimum": 1,
               "title": "Page",
               "type": "integer"
