@@ -14,7 +14,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
 | 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
-| 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 70 cases Pass; verifier rejected the first version, findings fixed (not re-reviewed) | Developer: answer the questions below, run locally, merge. Next A5 or B4 |
+| 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 73 cases Pass; final review of the whole branch approved it, with open findings | Developer: answer the questions in the A4 entries, run locally, merge. Next A5 or B4 |
 
 ## Branch chain
 
@@ -38,12 +38,27 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
 
+## 2026-12-10 — A4: final review of the whole branch (`p4/quotations` at `660c5f9`)
+
+Independent `verifier` (fresh context): **approved**, no blockers. Its runs: API image with `REQUIRE_PDF=1`
+467 passed, 4 deselected; `s3`/`live` 4 passed; ruff, mypy, OpenAPI, client, lint, typecheck passed; Vitest 7.
+One earlier run, with the CPU also busy rendering, showed one failure at the position of the 40-line timing
+test (A4-35); the clean rerun passed. Not run by the reviewer: the Windows run and e2e (no screens changed).
+
+Open findings, none fixed, for the developer and owner:
+1. An unlocked approved quotation can be saved with no lines or a rate of 0 and stays approved.
+2. Kannada text prints as empty boxes on the PDF (no font has the glyphs).
+3. A 500-character note made of very wide letters, with 16 lines, pushes the terms over the footer.
+4. One line with a 500-character description and a 500-character note, all wide letters, is taller than a page.
+5. A 120-character name and 80-character town, all wide letters, overflow the customer block.
+6. Approve takes no `version`, so it can approve content changed since the user read it.
+7. The PDF route holds the share lock while it renders (3.7 s for 200 lines), so saves wait.
+8. Line breaks typed in notes are not kept on the PDF.
+
 ## 2026-12-10 — A4: PDF laid out as the two reference PDFs (branch `p4/quotations`, not pushed)
 
 Two templates, chosen by fit; differences from the references are listed in `docs/pdf/quotation/README.md`.
-The PDF cases are **Not run** on the final code: `test_a4_pdf.py` passed 61 of 61 in the API image before the last
-style change (faint lines between rows), and the full check run after it was stopped because the machine was low on
-memory.
+Superseded the same day by D59 (`660c5f9`): the final code and its results are in the A4 entry below.
 
 ## 2026-12-10 — A4: PDF rows per page and a lock on each quotation (branch `p4/quotations`, not pushed)
 
@@ -97,7 +112,7 @@ ignoring the size column, empty `QUOTATION_EDIT_LOCK` stopping startup, free-tex
 A4: 73 Pass, 0 Fail. The lock toggle (D58) and the D59 PDF changes were **not** reviewed by an independent verifier.
 
 ### For the developer and owner (open)
-- **Is the edit lock right?** With it on, a wrong item on a confirmed quotation means cancel and make a new one.
+- **Is the edit lock right?** With it on, a wrong item on a confirmed quotation needs an unlock first.
 - Confirm takes no `version`: a second device can save between the screen the customer saw and Done.
 - Editing an old draft writes its customer name and town over newer ones in the customer record.
 - The PDF prints no discount or round-off row (D59): with either one, TOTAL differs from Sub Total with nothing

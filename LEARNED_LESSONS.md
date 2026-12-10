@@ -90,6 +90,14 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 
 ## Errors and fixes (L)
 
+### L-018 · PDF table runs over the footer when every row has a rule
+- Tags: `#pdf`
+- Error: `assert (330.70866141732284 + 607.7480314960629) <= 933.5433070866143`
+- Where: A4-29, quotation PDF pages with 16 rows
+- Root cause: with collapsed borders the 0.1 mm rule under each row adds to its height, 1.6 mm over 16 rows.
+- Fix: take the rules (and cell padding) off the room before dividing it by the rows (`_shrunk_mm`).
+- Prevent: A4-29 (nothing crosses the footer)
+
 ### L-017 · A text-extraction test passes although the PDF cuts the text off
 - Tags: `#pdf` `#pytest`
 - Error: none; a long customer name was visibly cut at `SRI VENKATESHWARA ENGINEERING AND F` while tests could pass
