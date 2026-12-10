@@ -141,11 +141,11 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-10 | FR-24 | int | PUT with client-sent `amount_paise` / `total_paise` wrong | ignored; server values returned | Not run | |
 | A4-11 | FR-31 | int | Confirm draft with 0 lines | 409 `invalid_transition` | Not run | |
 | A4-12 | FR-31 | int | Confirm valid draft | status confirmed, `confirmed_at` set, event logged | Not run | |
-| A4-13 | FR-51 | int | Edit confirmed | status draft, version +1 | Not run | |
+| A4-13 | FR-51 | int | `QUOTATION_EDIT_LOCK=false`: edit confirmed | status draft, version +1 | Not run | |
 | A4-14 | FR-60 | int | Approve as sales | `approved_at` = server now (±2 s), `approved_by` set; client-sent time ignored | Not run | |
 | A4-15 | FR-60 | int | Approve as accountant | 403 `forbidden_role` | Not run | |
 | A4-25 | FR-60 | int | Approve as office; approve a draft | office: 200, approved (D35); draft: 409 `invalid_transition` | Not run | |
-| A4-16 | FR-52 | int | Edit approved | stays approved, revision 1, event `revised` with before/after | Not run | |
+| A4-16 | FR-52 | int | `QUOTATION_EDIT_LOCK=false`: edit approved | stays approved, revision 1, event `revised` with before/after | Not run | |
 | A4-17 | FR-53 | int | GET events after A4-12…16 | one event per action in order | Not run | |
 | A4-18 | FR-113 | int | PUT with stale version | 409 `version_conflict`, `details.server` present | Not run | |
 | A4-19 | FR-112 | int | Same PUT (same id, same version) sent 3 times | one quotation, one number | Not run | |
@@ -165,6 +165,25 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-34 | FR-41 | int | Per-kg line not weighed, then weighed `180.250 kg` | Qty shows estimated kg, then `180.250`; unit `kg`; no count of lengths (D37) | Not run | |
 | A4-39 | FR-41 | int | Text of a rendered quotation PDF | note reads "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days."; the word "delivery" does not appear (D52) | Not run | |
 | A4-35 | NFR-03 | int | Render a 40-line quotation | under 2 s in the API image on the local stack (repeat on the staging server in the deployment phase, D54) | Not run | |
+| A4-40 | FR-50 | int | Default settings (edit lock on): PUT a changed body to a confirmed quotation | 409 `quotation_locked`; quotation, version and events unchanged | Not run | |
+| A4-41 | FR-50 | int | Default settings: PUT a changed body to an approved quotation | 409 `quotation_locked`; unchanged, no `revised` event | Not run | |
+| A4-42 | FR-50 | int | With the lock on and off: PUT a changed body to a billed and to a cancelled quotation | 409 `quotation_locked` in all four | Not run | |
+| A4-43 | FR-112 | int | PUT the stored content again to a confirmed and an approved quotation (lock on) | 200, same status, version and events; not an edit | Not run | |
+| A4-44 | FR-03 | int | D56 mark: create; change a line; save the same content; confirm | new: `edited` false; after the change `edited` true, `edited_at` server time, `edited_by` the caller; identical save and confirm leave the three as they were | Not run | |
+| A4-45 | FR-20 | int | PUT with phone `12345`, `+9158765432`, letters; empty or blank name; missing or blank town; name over 120 | 400 `validation_failed` naming the field; nothing stored, no number used | Not run | |
+| A4-46 | FR-23 | int | Lines: `pcs` `0` and `2.5`; `sqft` `1.234`; `kg` `1.2345`; length unit without `length_option`; the same line id twice; a line id of another quotation; negative or float rate; `estimated_grams` on a per-unit line; `kg` per-kg line whose `estimated_grams` differs from its quantity | 400 `validation_failed` naming the line field; nothing stored | Not run | |
+| A4-47 | FR-25 | int | Discount above the subtotal; line amount or subtotal above 10^12 paise | 400 `validation_failed`; nothing stored | Not run | |
+| A4-48 | FR-23 | int | Catalog lines: send `product_id` and `variant_id` without sizes; then wrong unit, pricing basis, length option, sheet size or thickness; unknown product; variant of another product; variant without product; inactive product on a new line; re-save an unchanged line after the catalog variant was edited or the product deactivated | sizes filled from the catalog; each mismatch 400 naming the field; the unchanged line is accepted as stored | Not run | |
+| A4-49 | FR-31 | int | Confirm a draft with a line at rate 0; confirm a confirmed, approved and cancelled quotation | 409 `invalid_transition` with `details.from` and `details.to`; unchanged | Not run | |
+| A4-50 | FR-60 | int | Approve a draft, an approved and a cancelled quotation | 409 `invalid_transition`; `approved_at` unchanged | Not run | |
+| A4-51 | FR-82 | int | Cancel: draft and confirmed as sales (with a reason); approved as sales, then owner; billed; cancelled; any as accountant | 200 `cancelled` with `cancelled_at`, reason in the event; approved by sales 403 `quotations.cancel_approved`; billed 409 `quotation_locked`; cancelled 409 `invalid_transition`; accountant 403 | Not run | |
+| A4-52 | NFR-05 | int | Every quotation and customer route: no session; write without CSRF; temporary password; accountant write with an invalid body; unknown id | 401; 403 `csrf_failed`; 403 `password_change_required`; 403 `forbidden_role` (before validation); 404 `not_found` | Not run | |
+| A4-53 | FR-112 | int | PUT with `version` for an id that does not exist | 404 `not_found`; nothing created | Not run | |
+| A4-54 | FR-80 | int | List with an unknown status, `page` 0, `page_size` 101; `q` `%` and `_` | 400 `validation_failed`; `%` and `_` match literally | Not run | |
+| A4-55 | FR-20 | int | Two quotations for one phone with different names; customer lookup by phone and by name; customer detail; unknown customer | one customer holding the latest details, each quotation keeps its own snapshot; history lists both; unknown 404 | Not run | |
+| A4-56 | NFR-04 | int | Migration 0004: upgrade, downgrade, upgrade; write a wrong total, and an approved row without `approved_at`, with SQL | same schema both times; both writes refused by the database | Not run | |
+| A4-57 | FR-24 | int | NUL character in a name, description or note | 400 `validation_failed`, not 500 | Not run | |
+| A4-58 | FR-32 | int | PDF of an unknown id, a cancelled quotation, and a confirmed one edited back to draft (lock off) | 404; 409 `pdf_not_available`; 409 `pdf_not_available` | Not run | |
 
 ## A5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |
