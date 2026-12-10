@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from app.config import Settings
 from app.domain import quotation as rules
 from app.main import create_app
 
@@ -124,3 +125,15 @@ def test_a4_real_routes_have_the_contract_of_the_mock() -> None:
         assert names == {p["name"] for p in other.get("parameters", []) if p["in"] != "header"} | (
             {"X-CSRF-Token"} & names
         ), key
+
+
+@pytest.mark.parametrize(("value", "locked"), [(None, True), ("", True), ("false", False)])
+def test_a4_64_the_lock_setting(
+    monkeypatch: pytest.MonkeyPatch, value: str | None, locked: bool
+) -> None:
+    monkeypatch.delenv("QUOTATION_EDIT_LOCK", raising=False)
+    if value is not None:
+        monkeypatch.setenv("QUOTATION_EDIT_LOCK", value)
+    assert Settings(_env_file=None).quotation_edit_lock is locked
+    compose = (RULES.parents[2] / "infra" / "docker-compose.yml").read_text("utf-8")
+    assert "QUOTATION_EDIT_LOCK: ${QUOTATION_EDIT_LOCK:-true}" in compose

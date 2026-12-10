@@ -22,6 +22,7 @@ from test_a4_quotations import act, again, body, error, line, make, pipe, put, r
 
 from app.config import get_settings
 from app.pdf.render import (
+    PDF_DIR,
     closing_rows,
     inr,
     kg_text,
@@ -57,6 +58,19 @@ renders = pytest.mark.skipif(
 def fixture(name: str) -> dict[str, Any]:
     data: dict[str, Any] = json.loads((FIXTURES / f"{name}.json").read_text("utf-8"))
     return data
+
+
+def _walk(box: Any) -> Any:
+    """The box and everything in it; WeasyPrint wraps a fixed box in a placeholder."""
+    box = getattr(box, "_box", box)
+    yield box
+    for child in getattr(box, "children", ()):
+        yield from _walk(child)
+
+
+def _has_class(box: Any, name: str) -> bool:
+    element = getattr(box, "element", None)
+    return element is not None and element.get("class") == name
 
 
 def with_lines(count: int, at: int = 1, **one: Any) -> Quotation:
@@ -263,6 +277,75 @@ def test_a4_29_a_tall_row_is_not_split() -> None:
     both = [n for n, page in enumerate(found) if "BEGINMARK" in page or "THEEND" in page]
     assert len(both) == 1, both
     assert "BEGINMARK" in found[both[0]] and "THEEND" in found[both[0]]
+
+
+@renders
+def test_a4_59_large_numbers_are_not_broken() -> None:
+    data = fixture("quotation-6-lines")
+    big = [(10_000_000, 100_000_000), (99_999_999_900, 10**12), (10**12, 10**12)]
+    for item, (rate, amount) in zip(data["items"][3:], big, strict=True):
+        item["rate_paise"], item["amount_paise"] = rate, amount
+    data["items"][0]["estimated_grams"] = 1_250_500
+    data["items"][1]["estimated_grams"] = 999_999_999
+    data["items"][2].update(unit="length", pricing_basis="per_unit", quantity="123456789")
+    words = pages(render_quotation(Quotation.model_validate(data)))[0].split()
+    for text in (
+        "1,00,000.00",
+        "10,00,000.00",
+        "99,99,99,999.00",
+        "10,00,00,00,000.00",
+        "1250.500",
+        "999999.999",
+        "lengths",
+        "123456789",
+    ):
+        assert text in words, text
+
+
+@renders
+def test_a4_60_a_long_name_and_town_are_printed_in_full() -> None:
+    q = with_lines(13)
+    name = ("SRI VENKATESHWARA ENGINEERING AND FABRICATION WORKS " * 3)[:112] + " MYSURU"
+    town = "CHAMARAJANAGARA TALUK HEADQUARTERS " * 2 + "NANJANGUD"
+    assert (len(name), len(town)) == (119, 79)
+    q.customer.name, q.customer.town = name, town
+    pdf = render_quotation(q)
+    for page in (flat(p) for p in pages(pdf)):
+        for word in (name + " " + town).split():
+            assert word in page, word
+    # clipped text is still in the PDF, so also check that every line stays inside its block
+    from weasyprint import HTML
+
+    document = HTML(string=quotation_html(q), base_url=str(PDF_DIR / "templates") + "/").render()
+    for sheet in document.pages:
+        boxes = list(_walk(sheet._page_box))
+        block = next(b for b in boxes if _has_class(b, "customer"))
+        assert any(type(b).__name__ == "TextBox" for b in _walk(block))
+        right, bottom = block.position_x + block.width, block.position_y + block.height
+        for box in _walk(block):
+            if type(box).__name__ == "TextBox":
+                assert box.position_x + box.width <= right + 0.5, box.text
+                assert box.position_y + box.height <= bottom + 0.5, box.text
+
+
+@renders
+@pytest.mark.parametrize(
+    "change",
+    [{"size_label": "1 in OD x 1.2 mm round, polished " * 5}, {"description": "WMWM " * 30}],
+)
+def test_a4_61_tall_rows_follow_the_plan(change: dict[str, str]) -> None:
+    data = with_lines(19).model_dump(mode="json")
+    for item in data["items"]:
+        item.update(change)
+    q = Quotation.model_validate(data)
+    slots = [row_slots(item) for item in q.items]
+    assert min(slots) > 1
+    plan = paginate(slots, closing_rows(q))
+    found = [flat(p) for p in pages(render_quotation(q))]
+    assert len(found) == len(plan)
+    assert [len(re.findall(r"(?<![\d.,])\d\d (?:SS|WMWM)", page)) for page in found] == [
+        len(rows) for rows in plan
+    ]
 
 
 @renders

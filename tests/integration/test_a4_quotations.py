@@ -159,7 +159,12 @@ async def test_a4_08_number_time_and_salesperson(api: Api, signed_in: SignedIn) 
 
 async def test_a4_09_twenty_parallel_creates(api: Api, signed_in: SignedIn) -> None:
     c = await signed_in("sales@example.test")
-    answers = await asyncio.gather(*(put(c, body()) for _ in range(20)))
+    # one phone each: a shared customer row would queue the saves before the counter is reached
+    sent = [
+        body(customer={"name": f"Sample {n}", "phone": f"+9198765{n:05d}", "town": "Mysuru"})
+        for n in range(20)
+    ]
+    answers = await asyncio.gather(*(put(c, one) for one in sent))
     assert [r.status_code for r in answers] == [201] * 20
     numbers = sorted(int(r.json()["number"].rsplit("/", 1)[1]) for r in answers)
     assert numbers == list(range(1, 21))
@@ -419,6 +424,42 @@ async def test_a4_48_a_stored_line_survives_catalog_changes(api: Api, signed_in:
     assert (await c.delete(url)).status_code == 204
     kept = (await get(c, q))["items"][0]
     assert (kept["product_id"], kept["variant_id"], kept["size_label"]) == (None, None, "8x4 1.2")
+
+
+@pytest.mark.parametrize("status", ["draft", "confirmed"])
+async def test_a4_62_a_deleted_product_keeps_the_quoted_line(
+    api: Api, signed_in: SignedIn, status: str
+) -> None:
+    c, _, prod = await catalog_setup(signed_in)
+    q, sent = await reach(c, status, items=[sheet_line(prod)])
+    assert (await c.delete(f"/api/products/{prod['id']}")).status_code == 204
+    stored = await get(c, q)
+    kept = stored["items"][0]
+    keys = set(sent["items"][0]) | {"sheet_width_mm", "sheet_length_mm", "thickness_mm"}
+    echoed = {**sent, "version": q["version"], "items": [{k: kept[k] for k in keys}]}
+    for same in (sent, echoed):
+        resp = await put(c, same, q["id"])
+        assert resp.status_code == 200, resp.text
+        assert resp.json() == stored
+    resp = await put(c, {**echoed, "notes": "changed"}, q["id"])
+    if status == "confirmed":
+        error(resp, 409, "quotation_locked")
+    else:
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["items"][0]["size_label"] == "8x4 1.2"
+    # a new line still cannot name a product that does not exist
+    assert fields(await put(c, body(items=[sheet_line(prod)]))) == ["items.0.product_id"]
+
+
+@pytest.mark.parametrize("missing", ["sheet_width_mm", "sheet_length_mm", "thickness_mm"])
+async def test_a4_63_a_free_text_sheet_needs_its_sizes(
+    api: Api, signed_in: SignedIn, missing: str
+) -> None:
+    c = await signed_in("sales@example.test")
+    sizes: dict[str, Any] = {"sheet_width_mm": 1219, "sheet_length_mm": 2438, "thickness_mm": "1.2"}
+    del sizes[missing]
+    item = line(unit="sheet", quantity="1", **sizes)
+    assert fields(await put(c, body(items=[item]))) == [f"items.0.{missing}"]
 
 
 # ---- editing and the lock ------------------------------------------------------------------------

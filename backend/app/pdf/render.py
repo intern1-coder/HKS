@@ -10,6 +10,7 @@ from functools import lru_cache
 from math import ceil
 from pathlib import Path
 
+from fontTools.ttLib import TTFont
 from jinja2 import Environment, FileSystemLoader, Template
 
 from app.domain.quotation import IST
@@ -24,8 +25,11 @@ UNIT_LABELS = {"sheet": "sheets", "length": "lengths", "sqft": "sq ft"}
 ROWS_PER_PAGE = 12
 # Heights in mm of the table area, one row, the table header and the closing block.
 TABLE_AREA_MM, ROW_MM, HEAD_MM, CLOSING_MM, NOTE_LINE_MM = 159, 12, 10, 63, 4.3
-# Characters that fit on one line of the description column, the note column.
-DESCRIPTION_CHARS, NOTE_CHARS = 28, 55
+# Characters that fit on one line of the quotation's own note.
+NOTE_CHARS = 55
+# Width of the two text columns, and the line heights of their 9.5 pt and 8 pt text.
+DESCRIPTION_MM, SIZE_MM = 44, 35
+BIG_PT, SMALL_PT, LINE_HEIGHT, MM_PER_PT = 9.5, 8, 1.35, 25.4 / 72
 
 
 def inr(paise: int) -> str:
@@ -92,12 +96,43 @@ def row(line: Line) -> dict[str, str]:
     }
 
 
+@lru_cache
+def _advances() -> dict[int, float]:
+    """Width of every character of the bundled body font, in em."""
+    font = TTFont(PDF_DIR / "fonts" / "Carlito-Regular.ttf")
+    units, metrics = font["head"].unitsPerEm, font["hmtx"]
+    return {code: metrics[glyph][0] / units for code, glyph in font.getBestCmap().items()}
+
+
+def line_count(text: str, size_pt: float, width_mm: float) -> int:
+    """Lines the text takes in a column: whole words, and a word wider than a line is broken."""
+    widths = _advances()
+    room = (width_mm - 1) / (size_pt * MM_PER_PT)  # 1 mm to spare, in em
+    lines, used = 1, 0.0
+    for word in text.split():
+        width = sum(widths.get(ord(c), 1.0) for c in word)
+        space = widths[ord(" ")] if used else 0.0
+        if used + space + width <= room:
+            used += space + width
+            continue
+        if used:
+            lines, used = lines + 1, 0.0
+        for c in word:
+            step = widths.get(ord(c), 1.0)
+            if used + step > room and used:
+                lines, used = lines + 1, 0.0
+            used += step
+    return lines
+
+
 def row_slots(line: Line) -> int:
-    """How many of the page's rows a line takes: 1, or more when its text needs over 2 lines."""
-    lines = ceil(len(line.description) / DESCRIPTION_CHARS)
+    """How many of the page's rows a line takes: 1, or more when its text is taller than a row."""
+    description = line_count(line.description, BIG_PT, DESCRIPTION_MM) * BIG_PT
     if line.note:
-        lines += ceil(len(line.note) / DESCRIPTION_CHARS)
-    return max(1, ceil(lines / 2))
+        description += line_count(line.note, SMALL_PT, DESCRIPTION_MM) * SMALL_PT
+    size = line_count(size_text(line), SMALL_PT, SIZE_MM) * SMALL_PT
+    height = max(description, size) * LINE_HEIGHT * MM_PER_PT
+    return max(1, ceil(height / ROW_MM))
 
 
 def closing_rows(quotation: Quotation) -> int:

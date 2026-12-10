@@ -86,6 +86,7 @@ Every signed-in user may edit. Send only the fields to change.
   product, and sizes may be left out (they are filled from the catalog) or must match it; `size_label` is the size's
   label. A line already stored with the same product and size stays as quoted when the catalog changes later. An
   inactive product cannot be added. Without `product_id` the line is free text.
+- A free-text `sheet` line needs `sheet_width_mm`, `sheet_length_mm` and `thickness_mm`.
 - A `length` line needs `length_option`; no other unit takes it. `sqft`, `rft` and `job` take at most 2 decimals.
 - **Weight.** Only per-kg lines take `estimated_grams`. For unit `kg` it is the quantity (leave it out). A per-kg
   line is always an estimate on a quotation (actual weights are on the bill, D49); with no weight its amount is 0.

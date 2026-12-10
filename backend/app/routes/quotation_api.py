@@ -361,6 +361,17 @@ async def _get(db: AsyncSession, quotation_id: UUID) -> QuotationRow:
     return row
 
 
+async def _shared(db: AsyncSession, quotation_id: UUID) -> QuotationRow:
+    """The row, share-locked until the request ends, so its lines are read from the same save."""
+    found = await db.execute(
+        select(QuotationRow).where(QuotationRow.id == quotation_id).with_for_update(read=True)
+    )
+    row = found.scalar_one_or_none()
+    if row is None:
+        raise _not_found()
+    return row
+
+
 async def _locked(db: AsyncSession, quotation_id: UUID) -> QuotationRow | None:
     found = await db.execute(
         select(QuotationRow)
@@ -382,7 +393,7 @@ async def _locked(db: AsyncSession, quotation_id: UUID) -> QuotationRow | None:
 )
 async def get_quotation(quotation_id: UUID, db: Db) -> schemas.Quotation:
     """One quotation with its lines and server totals."""
-    return await quotation_out(db, await _get(db, quotation_id))
+    return await quotation_out(db, await _shared(db, quotation_id))
 
 
 @endpoint(
@@ -451,6 +462,18 @@ def _unchanged_reference(line: schemas.LineIn, old: QuotationItem | None) -> boo
     return all(_catalog_value(line, name) in (None, getattr(old, name)) for name in CATALOG_FIELDS)
 
 
+def _same_sizes(line: schemas.LineIn, old: QuotationItem) -> bool:
+    """The unit, basis and any sizes sent are those of the stored line."""
+    return (old.unit, old.pricing_basis) == (line.unit, line.pricing_basis) and all(
+        _catalog_value(line, name) in (None, getattr(old, name)) for name in CATALOG_FIELDS
+    )
+
+
+def _lost_its_product(line: schemas.LineIn, old: QuotationItem) -> bool:
+    """A line quoted from a product that has since been deleted, sent back as it now reads."""
+    return line.product_id is None and old.product_id is None and _same_sizes(line, old)
+
+
 async def _line_values(
     db: AsyncSession, index: int, line: schemas.LineIn, old: QuotationItem | None
 ) -> dict[str, Any]:
@@ -461,33 +484,43 @@ async def _line_values(
 
     sizes: dict[str, Any] = {name: _catalog_value(line, name) for name in CATALOG_FIELDS}
     size_label: str | None = None
+    product_id, variant_id = line.product_id, line.variant_id
     if line.variant_id is not None and line.product_id is None:
         raise bad("product_id", "is required with variant_id")
     if old is not None and _unchanged_reference(line, old):
         if line.variant_id is not None:
             sizes = {name: getattr(old, name) for name in CATALOG_FIELDS}
             size_label = old.size_label
+    elif old is not None and _lost_its_product(line, old):
+        sizes = {name: getattr(old, name) for name in CATALOG_FIELDS}
+        size_label = old.size_label
     elif line.product_id is not None:
         product = await db.get(Product, line.product_id)
         if product is None:
-            raise bad("product_id", "Product not found")
-        same_product = old is not None and old.product_id == line.product_id
-        if not product.is_active and not same_product:
-            raise bad("product_id", "Product is not active")
-        if line.unit != product.selling_unit:
-            raise bad("unit", "differs from the catalog")
-        if line.pricing_basis != product.pricing_basis:
-            raise bad("pricing_basis", "differs from the catalog")
-        if line.variant_id is not None:
-            variant = await db.get(ProductVariant, line.variant_id)
-            if variant is None or variant.product_id != product.id:
-                raise bad("variant_id", "Size not found on this product")
-            for name in CATALOG_FIELDS:
-                listed = getattr(variant, name)
-                if sizes[name] is not None and sizes[name] != listed:
-                    raise bad(name, "differs from the catalog")
-                sizes[name] = listed
-            size_label = variant.label
+            if old is not None and old.product_id is None and _same_sizes(line, old):
+                # The product was deleted after this line was quoted: keep the line as it is.
+                sizes = {name: getattr(old, name) for name in CATALOG_FIELDS}
+                size_label, product_id, variant_id = old.size_label, None, None
+            else:
+                raise bad("product_id", "Product not found")
+        else:
+            same_product = old is not None and old.product_id == line.product_id
+            if not product.is_active and not same_product:
+                raise bad("product_id", "Product is not active")
+            if line.unit != product.selling_unit:
+                raise bad("unit", "differs from the catalog")
+            if line.pricing_basis != product.pricing_basis:
+                raise bad("pricing_basis", "differs from the catalog")
+            if line.variant_id is not None:
+                variant = await db.get(ProductVariant, line.variant_id)
+                if variant is None or variant.product_id != product.id:
+                    raise bad("variant_id", "Size not found on this product")
+                for name in CATALOG_FIELDS:
+                    listed = getattr(variant, name)
+                    if sizes[name] is not None and sizes[name] != listed:
+                        raise bad(name, "differs from the catalog")
+                    sizes[name] = listed
+                size_label = variant.label
 
     if problem := rules.quantity_problem(line.unit, line.quantity):
         raise bad("quantity", problem)
@@ -495,6 +528,10 @@ async def _line_values(
         raise bad("length_option", "is required for pipes, rods and sections (12ft or 20ft)")
     if line.unit != "length" and sizes["length_option"] is not None:
         raise bad("length_option", "is only for products sold by length")
+    if line.unit == "sheet" and product_id is None and size_label is None:
+        for name in ("sheet_width_mm", "sheet_length_mm", "thickness_mm"):
+            if sizes[name] is None:
+                raise bad(name, "is required for sheets")
     if sizes["thickness_mm"] is not None and sizes["thickness_mm"] <= 0:
         raise bad("thickness_mm", "must be above zero")
 
@@ -516,8 +553,8 @@ async def _line_values(
     return {
         "id": line.id,
         "position": index + 1,
-        "product_id": line.product_id,
-        "variant_id": line.variant_id,
+        "product_id": product_id,
+        "variant_id": variant_id,
         "description": line.description,
         "size_label": size_label,
         "unit": line.unit,
@@ -848,7 +885,7 @@ async def cancel_quotation(
 )
 async def get_quotation_pdf(quotation_id: UUID, request: Request, db: Db) -> Response:
     """The quotation PDF, from `confirmed` onward, made from the stored values."""
-    row = await _get(db, quotation_id)
+    row = await _shared(db, quotation_id)
     if row.status not in ("confirmed", "approved", "billed"):
         raise ApiError(
             409, "pdf_not_available", "The PDF is available once the quotation is confirmed"

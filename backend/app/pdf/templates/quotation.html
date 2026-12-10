@@ -17,7 +17,7 @@
   <div class="title">QUOTATION</div>
   <div class="customer">
     <div class="label">QUOTATION TO</div>
-    <div class="name">{{ q.customer.name }}</div>
+    <div class="name{% if q.customer.name|length > 75 %} longest{% elif q.customer.name|length > 30 %} long{% endif %}">{{ q.customer.name }}</div>
     <div class="muted">Phone: {{ q.customer.phone }}</div>
     <div class="muted">Town/City: {{ q.customer.town }}</div>
   </div>
@@ -66,9 +66,9 @@
       <td class="description">{{ r.description }}{% if r.note %}<div class="muted small">{{ r.note }}</div>{% endif %}</td>
       <td class="size">{{ r.size }}</td>
       <td class="unit">{{ r.unit }}</td>
-      <td class="quantity">{{ r.quantity }}</td>
-      <td class="rate">{{ r.rate }}</td>
-      <td class="amount">{{ r.amount }}</td>
+      <td class="quantity{% if r.quantity|length > 8 %} tight{% endif %}">{{ r.quantity }}</td>
+      <td class="rate{% if r.rate|length > 12 %} tight{% endif %}">{{ r.rate }}</td>
+      <td class="amount{% if r.amount|length > 13 %} tight{% endif %}">{{ r.amount }}</td>
     </tr>
   {% endfor %}
   </tbody>

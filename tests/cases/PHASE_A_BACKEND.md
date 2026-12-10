@@ -184,6 +184,12 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-56 | NFR-04 | int | Migration 0004: upgrade, downgrade, upgrade; write a wrong total, and an approved row without `approved_at`, with SQL | same schema both times; both writes refused by the database | Not run | |
 | A4-57 | FR-24 | int | NUL character in a name, description or note | 400 `validation_failed`, not 500 | Not run | |
 | A4-58 | FR-32 | int | PDF of an unknown id, a cancelled quotation, and a confirmed one edited back to draft (lock off) | 404; 409 `pdf_not_available`; 409 `pdf_not_available` | Not run | |
+| A4-59 | FR-41 | int | PDF with a rate of 1,00,000.00, amounts up to 10^12 paise, quantity 1250.500 kg and a per-unit `lengths` line | every number and unit is printed whole, on one line | Not run | |
+| A4-60 | FR-41 | int | PDF for a 120-character customer name and an 80-character town, over two pages | both printed in full on every page | Not run | |
+| A4-61 | FR-41 | int | 19 lines with a long size label; a description of wide capital letters | the pages and rows are the ones planned; a tall row counts as more rows | Not run | |
+| A4-62 | FR-50 | int | Delete the product of a quoted line; save the quotation again as read, as first sent, and with only the notes changed; also on a confirmed quotation | `size_label` kept; the unchanged saves are 200, the changed save of a confirmed one is 409 | Not run | |
+| A4-63 | FR-23 | int | Free-text `sheet` line without width, length or thickness | 400 `validation_failed` naming the missing field | Not run | |
+| A4-64 | FR-50 | unit | `QUOTATION_EDIT_LOCK` empty, unset, `false` | on, on, off; Compose passes it to the API | Not run | |
 
 ## A5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |

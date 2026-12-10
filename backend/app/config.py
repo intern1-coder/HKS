@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import ValidationError
+from pydantic import ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_bucket_catalog: str = "lakshmi-catalog"
     s3_bucket_private: str = "lakshmi-private"
+
+    @field_validator("quotation_edit_lock", mode="before")
+    @classmethod
+    def _unset_means_locked(cls, value: object) -> object:
+        """`.env.example` is copied with empty values."""
+        return True if value == "" else value
 
     @property
     def session_key(self) -> bytes:

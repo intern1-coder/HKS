@@ -26,9 +26,12 @@ header { position: fixed; top: -79mm; left: 0; width: 180mm; height: 76mm; }
   line-height: 25mm; text-align: center;
 }
 .title { position: absolute; top: 5mm; right: 0; font-size: 27pt; font-weight: bold; }
-.customer { position: absolute; top: 37mm; left: 0; width: 100mm; height: 25mm; overflow: hidden; }
+.customer { position: absolute; top: 35.5mm; left: 0; width: 103mm; height: 28mm; line-height: 1.2; overflow-wrap: anywhere; }
 .customer .label { font-size: 8pt; font-weight: bold; color: #6f6f72; }
-.customer .name { font-size: 16pt; font-weight: bold; white-space: nowrap; overflow: hidden; }
+/* A long name wraps in a smaller size instead of being cut off. */
+.customer .name { font-size: 16pt; font-weight: bold; }
+.customer .name.long { font-size: 11pt; line-height: 1.2; }
+.customer .name.longest { font-size: 9pt; line-height: 1.2; }
 .meta { position: absolute; top: 39mm; right: 0; width: 75mm; border-collapse: collapse; }
 .meta td { padding: 1.5mm 0; }
 .meta .value { text-align: right; font-weight: bold; }
@@ -74,12 +77,15 @@ footer .email { left: 147mm; }
 .lines tbody tr:last-child { border-bottom: 0.3mm solid #d8d8da; }
 /* Column widths exclude the 2mm padding on each side: together they make 180mm. */
 .number { width: 5mm; }
-.description { width: 51mm; }
-.size { width: 44mm; font-size: 8pt; }
-.lines .unit { width: 9mm; text-align: center; }
-.lines .quantity { width: 11mm; text-align: center; }
-.lines .rate { width: 15mm; text-align: right; }
-.lines .amount { width: 17mm; text-align: right; }
+.description { width: 44mm; }
+.size { width: 35mm; font-size: 8pt; }
+.lines .unit { width: 12mm; text-align: center; }
+.lines .quantity { width: 15mm; text-align: center; }
+.lines .rate { width: 19mm; text-align: right; }
+.lines .amount { width: 22mm; text-align: right; }
+/* Numbers and units are never broken; a very long one is printed smaller. */
+.lines td.unit, .lines td.quantity, .lines td.rate, .lines td.amount { white-space: nowrap; overflow-wrap: normal; }
+.lines td.tight { font-size: 7.2pt; padding: 0 1mm; }
 
 .break { break-before: page; }
 .closing { break-inside: avoid; display: flow-root; padding-top: 4mm; }
