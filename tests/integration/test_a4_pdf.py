@@ -269,9 +269,13 @@ def test_a4_29_a_tall_row_is_not_split() -> None:
 def test_a4_35_forty_lines_under_two_seconds() -> None:
     q = with_lines(40)
     render_quotation(q)  # the first call loads the fonts and the template
-    start = time.perf_counter()
-    pdf = render_quotation(q)
-    assert time.perf_counter() - start < 2
+    # The median of five: a single timing swings between 1 and 3 s when the machine is busy.
+    times = []
+    for _ in range(5):
+        start = time.perf_counter()
+        pdf = render_quotation(q)
+        times.append(time.perf_counter() - start)
+    assert sorted(times)[2] < 2, times
     no_images(pdf)
 
 
