@@ -25,15 +25,18 @@ ROWS_ON_PAGE_1 = 12
 # Rows on page 2 and every later page. The owner may tune this between 15 and 18; the row height on
 # those pages follows it, so that the rows still end above the footer.
 ROWS_ON_LATER_PAGES = 16
-# Heights in mm: the table area of page 1 and of a later page, one row (at most), the table header,
-# the closing block (totals, note and terms) and a further line of the quotation's own note.
-FIRST_AREA_MM, LATER_AREA_MM = 159, 206
-ROW_MM, HEAD_MM, CLOSING_MM, NOTE_LINE_MM = 12.0, 10, 63, 4.3
+# Heights in mm, as on the reference PDFs: where the footer begins; where the table starts on page 1
+# and on a later page; the table header; a row on the one-page layout (it may shrink to ROW_MM so
+# that seven rows fit) and elsewhere; the totals, note and terms of each layout; a further line of
+# the totals or of the quotation's own note.
+FOOTER_MM, FIRST_TOP_MM, LATER_TOP_MM, HEAD_MM = 247, 87.5, 40, 10.2
+ONE_PAGE_ROW_MM, ROW_MM = 12.7, 12.0
+CLOSING_ONE_MM, CLOSING_MANY_MM, MONEY_LINE_MM, NOTE_LINE_MM = 63, 71, 6.5, 4.0
 # Characters that fit on one line of the quotation's own note.
 NOTE_CHARS = 55
 # Width of the two text columns, and the line heights of their 9.5 pt and 8 pt text.
-DESCRIPTION_MM, SIZE_MM = 44, 35
-BIG_PT, SMALL_PT, LINE_HEIGHT, MM_PER_PT = 9.5, 8, 1.35, 25.4 / 72
+DESCRIPTION_MM, SIZE_MM = 43, 35.2
+BIG_PT, SMALL_PT, LINE_HEIGHT, MM_PER_PT = 7.4, 7, 1.35, 25.4 / 72
 
 
 def inr(paise: int) -> str:
@@ -131,7 +134,8 @@ def line_count(text: str, size_pt: float, width_mm: float) -> int:
 
 def later_row_mm() -> float:
     """The height of a row on page 2 onwards: 12 mm, less when more than 16 rows are asked for."""
-    return min(ROW_MM, int((LATER_AREA_MM - HEAD_MM) * 10 / ROWS_ON_LATER_PAGES) / 10)
+    room = FOOTER_MM - LATER_TOP_MM - HEAD_MM
+    return min(ROW_MM, int(room * 10 / ROWS_ON_LATER_PAGES) / 10)
 
 
 def row_slots(line: Line) -> int:
@@ -144,21 +148,36 @@ def row_slots(line: Line) -> int:
     return max(1, ceil(height / later_row_mm()))
 
 
-def closing_rows(quotation: Quotation, page: int) -> int:
-    """How many rows may stand above the totals, note and terms on page 1 (page 0) or on a later
-    page. A long note of the quotation's own leaves fewer."""
-    extra = 0.0
+def closing_mm(quotation: Quotation, base: float) -> float:
+    """The height of the totals, note and terms, with a discount, round off or long note."""
+    extra = MONEY_LINE_MM * bool(quotation.discount_paise)
+    extra += MONEY_LINE_MM * bool(quotation.round_off_paise)
     if quotation.notes:
-        # Up to 3 lines fit beside the totals; the rest push the block down.
-        extra = max(0, ceil(len(quotation.notes) / NOTE_CHARS) - 3) * NOTE_LINE_MM
-    area, row_mm = (FIRST_AREA_MM, ROW_MM) if page == 0 else (LATER_AREA_MM, later_row_mm())
-    return max(0, int((area - HEAD_MM - CLOSING_MM - extra) // row_mm))
+        lines = ceil(len(quotation.notes) / NOTE_CHARS)
+        # Beside the totals three lines are free; under them every line pushes the terms down.
+        extra += NOTE_LINE_MM * (max(0, lines - 3) if base == CLOSING_ONE_MM else lines)
+    return base + extra
 
 
-def paginate(slots: list[int], fits_first: int, fits_later: int) -> list[list[int]]:
-    """Line indexes per page: page 1 takes ROWS_ON_PAGE_1 rows, each later page
-    ROWS_ON_LATER_PAGES. The totals follow the last row when no more than `fits_first` (page 1) or
-    `fits_later` rows are on that page; otherwise they get a page of their own, listed empty."""
+def one_page_row_mm(quotation: Quotation, slots: int) -> float | None:
+    """The row height if everything fits on one page, else None."""
+    room = FOOTER_MM - FIRST_TOP_MM - HEAD_MM - closing_mm(quotation, CLOSING_ONE_MM)
+    if slots == 0:
+        return ONE_PAGE_ROW_MM
+    height = min(ONE_PAGE_ROW_MM, int(room * 10 / slots) / 10)
+    return height if height >= ROW_MM else None
+
+
+def closing_rows(quotation: Quotation) -> int:
+    """How many rows may stand above the totals, note and terms on a later page."""
+    room = FOOTER_MM - LATER_TOP_MM - HEAD_MM - closing_mm(quotation, CLOSING_MANY_MM)
+    return max(0, int(room // later_row_mm()))
+
+
+def paginate(slots: list[int], fits_later: int) -> list[list[int]]:
+    """Line indexes per page of the multi-page layout: page 1 takes ROWS_ON_PAGE_1 rows and never
+    the totals, each later page ROWS_ON_LATER_PAGES. The totals follow the last row of a later page
+    when no more than `fits_later` rows are on it; otherwise they get a page, listed empty."""
     pages: list[list[int]] = []
     start = 0
     while not pages or start < len(slots):
@@ -169,36 +188,46 @@ def paginate(slots: list[int], fits_first: int, fits_later: int) -> list[list[in
             end += 1
         pages.append(list(range(start, end)))
         start = end
-    fits = fits_later if len(pages) > 1 else fits_first
-    if sum(slots[i] for i in pages[-1]) > fits:
+    if len(pages) == 1 or sum(slots[i] for i in pages[-1]) > fits_later:
         pages.append([])
     return pages
 
 
 def plan(quotation: Quotation) -> list[list[int]]:
+    """One list of line indexes per page; a single list means the one-page layout."""
     slots = [row_slots(line) for line in quotation.items]
-    return paginate(slots, closing_rows(quotation, 0), closing_rows(quotation, 1))
+    if one_page_row_mm(quotation, sum(slots)) is not None:
+        return [list(range(len(slots)))]
+    return paginate(slots, closing_rows(quotation))
 
 
 @lru_cache
-def _template() -> Template:
+def _template(name: str) -> Template:
     env = Environment(loader=FileSystemLoader(PDF_DIR / "templates"), autoescape=True)
-    return env.get_template("quotation.html")
+    return env.get_template(name)
 
 
 def quotation_html(quotation: Quotation) -> str:
     discount = quotation.discount_paise
     rows = [row(line) for line in quotation.items]
-    return _template().render(
+    pages = plan(quotation)
+    slots = sum(row_slots(line) for line in quotation.items)
+    if len(pages) == 1:
+        layout, row_mm = "quotation_one.html", one_page_row_mm(quotation, slots)
+    else:
+        layout, row_mm = "quotation_many.html", later_row_mm()
+    return _template(layout).render(
         company=COMPANY,
         q=quotation,
         date=quotation.quoted_at.astimezone(IST).strftime("%d %B %Y"),
-        pages=[[rows[i] for i in page] for page in plan(quotation)],
-        later_row_mm=later_row_mm(),
-        subtotal=inr(quotation.subtotal_paise),
-        discount=inr(discount) if discount else None,
-        round_off=inr(quotation.round_off_paise) if quotation.round_off_paise else None,
-        total=inr(quotation.total_paise),
+        pages=[[rows[i] for i in page] for page in pages],
+        row_mm=row_mm,
+        money={
+            "subtotal": inr(quotation.subtotal_paise),
+            "discount": inr(discount) if discount else None,
+            "round_off": inr(quotation.round_off_paise) if quotation.round_off_paise else None,
+            "total": inr(quotation.total_paise),
+        },
     )
 
 

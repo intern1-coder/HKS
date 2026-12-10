@@ -8,8 +8,8 @@
   "customer": {
     "customer_id": null,
     "name": "Customer Name",
-    "phone": "+919000000001",
-    "town": "Sample Town",
+    "phone": "Customer Phone",
+    "town": "Town / City",
     "address": null
   },
   "salesperson": {

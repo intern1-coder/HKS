@@ -171,11 +171,12 @@ def test_a4_27_31_39_text_of_the_one_page_template() -> None:
     in_order(
         text,
         [
-            "Lakshmi Enterprises",
+            "LAKSHMI ENTERPRISES",
             "QUOTATION",
             "QUOTATION TO",
             "Quotation No",
             "LE/QTN/2026/001",
+            "Customer Name",
             "07 December 2026",
             "Quoted by: Salesperson Name",
             "Office Contact:",
@@ -209,49 +210,53 @@ def test_a4_27_31_39_text_of_the_one_page_template() -> None:
     no_images(pdf)
 
 
-@renders
 def test_a4_28_two_pages() -> None:
     pdf = render_quotation(Quotation.model_validate(fixture("quotation-18-lines")))
     first, second = (flat(p) for p in pages(pdf))
-    in_order(first, [f"{n:02d} SS" for n in (1, 2, 3, 4)] + ["12 SS Hardware"])
-    assert "13 SS" not in first
-    in_order(second, [f"{n} SS" for n in range(13, 19)])
-    assert "12 SS Hardware" not in second
+    in_order(first, [f"{n:02d} " for n in (1, 2, 3, 4)] + ["12 Stainless Steel Pipe - 202"])
+    assert "13 Stainless" not in first and "12 Stainless" not in second
+    in_order(second, [f"{n} " for n in range(13, 19)])
     for page in (first, second):
         for part in (
             "Lakshmi Enterprises",
-            "ITEM DESCRIPTION",
+            "Quotation",
+            "Item Description",
             "office@example.test",
             "+91 90000 00000",
         ):
             assert part in page, part
-    for part in ("QUOTATION TO", "Quoted by:", "Quotation No", "Customer Name"):
+    for part in ("Quotation To", "Quoted By:", "Quotation No", "Customer Name"):
         assert part in first and part not in second, part
-    for part in ("Sub Total", "TOTAL", "NOTE", "Terms & Conditions"):
+    for part in ("Subtotal", "Total", "Note", "Terms & Conditions"):
         assert part not in first and part in second, part
     assert "₹ 1,18,695.00" in second
     assert "Page 1 of 2" in first and "Page 2 of 2" in second
+    for capitals in ("QUOTATION", "ITEM DESCRIPTION", "TOTAL", "NOTE"):
+        assert capitals not in first + second, capitals
     no_images(pdf)
 
 
-# Rows per page for so many ordinary lines: 12 on page 1, 16 on each later page; the totals fit
-# below 7 rows on page 1 and 11 on a later page. 0 is a page that holds only the totals.
+# Rows per page for so many ordinary lines. Up to 7 fit on one page with the totals; longer
+# quotations have 12 rows on page 1 and 16 on each later page, the totals below at most 10 rows of a
+# later page. 0 is a page that holds only the totals.
 LAYOUT = {
-    0: [0],
     1: [1],
+    6: [6],
     7: [7],
     8: [8, 0],
     12: [12, 0],
     13: [12, 1],
     18: [12, 6],
-    23: [12, 11],
-    24: [12, 12, 0],
+    22: [12, 10],
+    23: [12, 11, 0],
     28: [12, 16, 0],
     29: [12, 16, 1],
-    39: [12, 16, 11],
-    40: [12, 16, 12, 0],
+    38: [12, 16, 10],
+    39: [12, 16, 11, 0],
     45: [12, 16, 16, 1],
 }
+ONE = ("LAKSHMI ENTERPRISES", "QUOTATION TO", "ITEM DESCRIPTION", "Sub Total", "TOTAL", "NOTE")
+MANY = ("Lakshmi Enterprises", "Quotation To", "Item Description", "Subtotal", "Total", "Note")
 
 
 def rows_on(pages_text: list[str]) -> list[int]:
@@ -261,34 +266,33 @@ def rows_on(pages_text: list[str]) -> list[int]:
 @pytest.mark.parametrize(("count", "rows"), LAYOUT.items())
 def test_a4_29_rows_per_page(count: int, rows: list[int]) -> None:
     assert (render.ROWS_ON_PAGE_1, render.ROWS_ON_LATER_PAGES) == (12, 16)
-    found = render.paginate([1] * count, 7, 11)
+    found = plan(with_lines(count))
     assert [len(page) for page in found] == rows
     assert [i for page in found for i in page] == list(range(count))
-    if count:
-        q = with_lines(count)
-        assert (render.closing_rows(q, 0), render.closing_rows(q, 1)) == (7, 11)
 
 
 def test_a4_29_long_text_takes_more_rows() -> None:
     q = with_lines(2, description="x" * 150)
-    assert [row_slots(item) for item in q.items] == [3, 1]
+    assert [row_slots(item) for item in q.items] == [2, 1]
+    assert render.closing_rows(q) == 10
     q.notes = "y" * 500
-    assert render.closing_rows(q, 0) < 7 and render.closing_rows(q, 1) < 11
+    assert render.closing_rows(q) < 10
 
 
 @renders
-@pytest.mark.parametrize("count", [n for n in LAYOUT if n])
+@pytest.mark.parametrize("count", LAYOUT)
 def test_a4_29_the_pdf_has_exactly_those_rows(count: int) -> None:
     q = with_lines(count)
     found = [flat(p) for p in pages(render_quotation(q))]
     assert rows_on(found) == LAYOUT[count]
-    for part in ("Sub Total", "TOTAL", "NOTE", "Terms & Conditions"):
+    brand, to, head, subtotal, total, note = ONE if len(found) == 1 else MANY
+    for part in (subtotal, total, note, "Terms & Conditions"):
         assert part in found[-1] and all(part not in p for p in found[:-1]), part
     for number, page in enumerate(found, 1):
         assert (f"Page {number} of {len(found)}" in page) is (len(found) > 1)
-        assert ("QUOTATION TO" in page) is (number == 1)
-        assert "Lakshmi Enterprises" in page and "office@example.test" in page
-        assert ("ITEM DESCRIPTION" in page) is bool(LAYOUT[count][number - 1])
+        assert (to in page) is (number == 1)
+        assert brand in page and "office@example.test" in page
+        assert (head in page) is bool(LAYOUT[count][number - 1])
     within_the_page(q)
 
 
@@ -304,7 +308,7 @@ def test_a4_29_the_owner_may_tune_the_later_rows(
 
 
 @renders
-@pytest.mark.parametrize("count", [7, 23])
+@pytest.mark.parametrize("count", [6, 7, 22])
 @pytest.mark.parametrize("notes", [None, "word " * 99])
 def test_a4_29_the_totals_fit_where_they_are_put(count: int, notes: str | None) -> None:
     q = with_lines(count)
@@ -323,6 +327,71 @@ def test_a4_29_a_tall_row_is_not_split() -> None:
     assert both == [1], both
     assert "BEGINMARK" in found[1] and "THEEND" in found[1]
     within_the_page(q)
+
+
+@pytest.mark.parametrize(
+    ("count", "discount", "layout"),
+    [(6, 0, "one"), (7, 0, "one"), (8, 0, "many"), (6, 50000, "one"), (7, 50000, "many")],
+)
+def test_a4_71_the_layout_follows_the_fit(count: int, discount: int, layout: str) -> None:
+    q = with_lines(count)
+    q.discount_paise, q.round_off_paise = discount, -25 if discount else 0
+    assert f'<body class="{layout}">' in quotation_html(q)
+
+
+def _mm_of(box: Any) -> tuple[float, float, float, float]:
+    """Left, top, width and height of the box's border, in mm."""
+    scale = 25.4 / 96
+    return (
+        box.border_box_x() * scale,
+        box.border_box_y() * scale,
+        box.border_width() * scale,
+        box.border_height() * scale,
+    )
+
+
+# (class of the box, which one) -> left, top, width, height measured on the reference PDFs. None is
+# not compared.
+SHARED = {
+    ("brand", 0): (14.8, 8.0, 58.0, 25.4),
+    ("rule", 0): (14.8, 71.8, None, None),
+    ("strip", 0): (14.8, 74.8, None, 8.8),
+    ("footer-rule", 0): (0.0, 247.0, 210.0, None),
+}
+
+
+@renders
+@pytest.mark.parametrize(
+    ("name", "row", "totals", "band"),
+    [
+        ("quotation-6-lines", 12.7, (118.2, None, 77.0), 269.5),
+        ("quotation-18-lines", 12.0, (118.2, None, 77.0), 271.8),
+    ],
+)
+def test_a4_72_the_layout_matches_the_references(
+    name: str, row: float, totals: tuple[float, None, float], band: float
+) -> None:
+    found = laid_out(Quotation.model_validate(fixture(name)))
+    first, last = list(_walk(found[0])), list(_walk(found[-1]))
+    for (css, index), wanted in SHARED.items():
+        got = _mm_of([b for b in first if _has_class(b, css)][index])
+        for value, want in zip(got, wanted, strict=True):
+            assert want is None or abs(value - want) <= 1.5, (css, got, wanted)
+    head = next(b for b in first if getattr(b, "element_tag", None) == "th")
+    assert abs(_mm_of(head)[1] - 87.5) <= 1.5 and abs(_mm_of(head)[3] - 10.2) <= 1.5
+    cells = [b for b in first if type(b).__name__ == "TableCellBox" and _has_class(b, "number")]
+    cells = [b for b in cells if b.element_tag == "td"]
+    assert abs(_mm_of(cells[1])[1] - _mm_of(cells[0])[1] - row) <= 0.3
+    total = next(b for b in last if _has_class(b, "total"))
+    left, _, width, height = _mm_of(total)
+    assert abs(left - totals[0]) <= 1.5 and abs(width - totals[2]) <= 1.5
+    assert abs(height - 10.4) <= 1.5
+    rows_end = max(_mm_of(b)[1] + _mm_of(b)[3] for b in last if _has_class(b, "lines"))
+    # Sub Total, the rule and the box: 18.3 mm (one page) or 14.3 mm below the last row
+    below = 18.3 if len(found) == 1 else 14.3
+    assert abs(_mm_of(total)[1] - rows_end - below) <= 1.5
+    strip = next(b for b in first if _has_class(b, "band"))
+    assert abs(_mm_of(strip)[1] - band) <= 1.5
 
 
 @renders

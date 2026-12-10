@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quotation {{ q.number }}</title>
+<link rel="stylesheet" href="quotation.css">
+<style>.lines td { height: {{ row_mm }}mm; }</style>
+</head>
+<body class="many">
+{# The two-page reference: title-case headings, totals above the note. Each page is one block with
+   the rows render.py planned for it; the customer block is on page 1 only. #}
+{% import "_parts.html" as parts %}
+{% set words = {
+  "to": "Quotation To", "by": "Quoted By:", "description": "Item Description", "size": "Size / Length",
+  "unit": "Unit", "quantity": "Qty", "rate": "Rate (₹)", "amount": "Amount (₹)",
+  "subtotal": "Subtotal", "total": "Total", "note": "Note"} %}
+{% for page in pages %}
+<section class="page{% if not loop.first %} later{% endif %}">
+{{ parts.heading(company.name, "Quotation") }}
+{% if loop.first %}{{ parts.customer(q, company, date, words) }}{% endif %}
+  <div class="content">
+{% if page %}{{ parts.table(page, words) }}{% endif %}
+{% if loop.last %}{{ parts.closing(q, company, money, words) }}{% endif %}
+  </div>
+{{ parts.footer(company) }}
+  <div class="number-of">Page {{ loop.index }} of {{ pages|length }}</div>
+</section>
+{% endfor %}
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quotation {{ q.number }}</title>
+<link rel="stylesheet" href="quotation.css">
+<style>.lines td { height: {{ row_mm }}mm; }</style>
+</head>
+<body class="one">
+{# The one-page reference: uppercase headings, totals beside the note. #}
+{% import "_parts.html" as parts %}
+{% set words = {
+  "to": "QUOTATION TO", "by": "Quoted by:", "description": "ITEM DESCRIPTION", "size": "SIZE / LENGTH",
+  "unit": "UNIT", "quantity": "QTY", "rate": "RATE (₹)", "amount": "AMOUNT (₹)",
+  "subtotal": "Sub Total", "total": "TOTAL", "note": "NOTE"} %}
+<section class="page">
+{{ parts.heading(company.name|upper, "QUOTATION") }}
+{{ parts.customer(q, company, date, words) }}
+  <div class="content">
+{{ parts.table(pages[0], words) }}
+{{ parts.closing(q, company, money, words) }}
+  </div>
+{{ parts.footer(company) }}
+</section>
+</body>
+</html>

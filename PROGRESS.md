@@ -38,6 +38,13 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
 
+## 2026-12-10 — A4: PDF laid out as the two reference PDFs (branch `p4/quotations`, not pushed)
+
+Two templates, chosen by fit; differences from the references are listed in `docs/pdf/quotation/README.md`.
+The PDF cases are **Not run** on the final code: `test_a4_pdf.py` passed 61 of 61 in the API image before the last
+style change (faint lines between rows), and the full check run after it was stopped because the machine was low on
+memory.
+
 ## 2026-12-10 — A4: PDF rows per page and a lock on each quotation (branch `p4/quotations`, not pushed)
 
 - **PDF (`ae487f3`):** 12 rows on page 1, 16 on each later page (`ROWS_ON_LATER_PAGES`, the owner may tune 15 to 18),

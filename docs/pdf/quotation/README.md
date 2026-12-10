@@ -8,7 +8,7 @@ The developer's templates. All item data in them is dummy (synthetic).
 | `quotation-template-two-page.pdf` | 18 lines; 12 on page 1, 6 on page 2 with totals, note and terms |
 
 Both are A4 portrait (210 × 297 mm), text only. They contain no raster images. The three
-footer icons are vector drawings. The layout below is what `backend/app/pdf/templates/quotation.html`
+footer icons are vector drawings. The layout below is what the two templates in `backend/app/pdf/templates/`
 must reproduce (ADR 0007). Decisions about the templates: D36–D42 in
 `docs/00-decisions.md`. The items and units in the templates are placeholders until the
 developer supplies the item list (D38).
@@ -80,27 +80,45 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
 | Quoted by | the salesperson's `full_name` |
 | Lines, Sub Total, TOTAL | server-calculated values (`BUSINESS_RULES.md` §2), never the browser preview |
 
-## Rows per page
+## Two layouts, chosen by fit
 
-Owner's rule: the number of rows on each page is fixed, not left to the layout.
+`backend/app/pdf/templates/quotation_one.html` follows the one-page reference (capital headings, totals beside the
+note) and `quotation_many.html` the two-page reference (title-case headings, totals above the note). Positions
+are measured from the two references.
 
-- Page 1 has the header, customer block, quoted-by strip and footer, and holds **12 rows**.
-- Page 2 and every later page use the page-2 design: header, table header, footer and page number, with **no**
-  customer block or quoted-by strip. They hold **16 rows** (`ROWS_ON_LATER_PAGES` in `backend/app/pdf/render.py`;
-  the owner may tune it from 15 to 18, and the row height follows).
-- Totals, note and terms follow the last row when they fit (no more than 7 rows on page 1, or 11 on a later page);
-  otherwise they go on a new page of the page-2 design.
+- **One page** when the lines, totals, note and terms fit above the footer: up to 7 ordinary lines (6 with both a
+  discount and a round off). The rows are 12.7 mm, down to 12 mm when that is what makes seven fit.
+- **Otherwise** page 1 holds **12 rows** and no totals; page 2 and every later page repeat the header and table
+  head, with no customer block or quoted-by strip, and hold **16 rows** (`ROWS_ON_LATER_PAGES` in
+  `backend/app/pdf/render.py`; the owner may tune it from 15 to 18, and the row height follows).
+- Totals, note and terms are on the last page: below the rows when no more than 10 rows are on it, otherwise on a
+  page of their own.
 
-| Items | Rows per page |
+| Items | Layout and rows per page |
 |---|---|
-| 1 to 7 | all on page 1 with the totals |
-| 8 to 12 | all on page 1; totals on page 2 |
-| 13 to 23 | 12, then the rest with the totals |
-| 24 to 28 | 12, the rest; totals on a new page |
-| 29 to 39 | 12, 16, then the rest with the totals |
+| 1 to 7 | one page |
+| 8 to 12 | 2 pages: all the rows, then the totals |
+| 13 to 22 | 12, then the rest with the totals |
+| 23 to 28 | 12, the rest; totals on a new page |
+| 29 to 38 | 12, 16, then the rest with the totals |
 
 A line whose text is taller than a row counts as two or more rows, so that no row is cut off. A long note on the
-quotation (500 characters at most) leaves fewer rows above the totals.
+quotation (500 characters at most) leaves room for fewer rows.
+
+## Where the printed PDF differs from the references
+
+| Reference | Printed | Why |
+|---|---|---|
+| "Stainless Steel and HPL Sheets" and a thin line under the name | name only, centred in the box | D43 |
+| real phone, address, email, office contact | made-up placeholders | D27: the owner sends them; settings in A6 |
+| "finalized after weighing at delivery" | "final after weighing (kg.gm) when the bill is made" | D52 |
+| three terms | two: the delivery line is left out | D48, no delivery step |
+| no estimate mark | "Estimate" under the total when a weight is estimated | BUSINESS_RULES §2 |
+| no page numbers | "Page x of y" in the bottom band when there is more than one page | D42 |
+| page 2 repeats the customer block and quoted-by strip | header and table head only | 16 rows per page |
+| unit "ft" | "rft" | the unit list has no "ft" (D38) |
+| no discount or round-off rows | shown between Sub Total and TOTAL when not zero | BUSINESS_RULES §2 |
+| footer icons | redrawn; the phone handset differs slightly | the references are PDFs, not artwork |
 
 ## Checked against our rules
 

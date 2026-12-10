@@ -21,8 +21,8 @@ next to the two template PDFs. Summary:
   estimated, Note, the quotation's own notes, Terms. Internal notes are never printed.
 - Company phone, address, email and terms are placeholders until the owner sends them (D27) and A6 adds settings.
 - Footer on every page: phone, address, email, charcoal band.
-- Rows per page are fixed: 12 on page 1, 16 on each later page; the totals go on a new page when they do not fit
-  (`docs/pdf/quotation/README.md`, "Rows per page"). "Page x of y" on multi-page PDFs, in the bottom band (D42).
+- Two layouts, chosen by fit: one page (capital headings) or several (title case; 12 rows on page 1, 16 on each
+  later page, totals on the last). See `docs/pdf/quotation/README.md`. "Page x of y" on multi-page PDFs (D42).
 - Per-kg lines (pipes, rods): kg only (D37). Size / length shows size and length option; Qty
   shows the estimated kg until weighed, then the actual kg.gm.
 - Style of the one-page template for every quotation: CAPITAL headings, short item names such as
