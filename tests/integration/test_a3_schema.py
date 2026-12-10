@@ -22,6 +22,7 @@ async def test_a3_21_schema_up_down_up(test_engine: AsyncEngine, test_database_u
     alembic(test_database_url, "upgrade", "head")
     first = await _snapshot(test_engine)
     assert A3_TABLES <= {t[0] for t in first["tables"]}
+    assert "product_images" not in {t[0] for t in first["tables"]}
     enums = {e[0] for e in first["enums"]}
     assert {"selling_unit", "pricing_basis", "length_option"} <= enums
     assert ("selling_unit", "job") in first["enums"]

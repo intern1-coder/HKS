@@ -505,7 +505,17 @@ async def test_a3_05_a3_15_search_and_pagination(api: Api, signed_in: SignedIn) 
 
 # ---- public catalog ------------------------------------------------------------------------------
 
-FORBIDDEN_KEY_PARTS = ("rate", "price", "paise", "grams", "specs", "is_active", "edited", "image", "url")
+FORBIDDEN_KEY_PARTS = (
+    "rate",
+    "price",
+    "paise",
+    "grams",
+    "specs",
+    "is_active",
+    "edited",
+    "image",
+    "url",
+)
 
 
 def keys(node: Any) -> set[str]:

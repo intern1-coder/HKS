@@ -406,7 +406,7 @@ async def get_product(
     return await product_detail(db, await _get_product(db, product_id))
 
 
-def _variant_fields(v: VariantIn) -> VariantFields:
+def _variant_fields(v: VariantIn | Variant) -> VariantFields:
     return VariantFields(
         label=v.label,
         size_mm=_mm(v.size_mm),
@@ -560,7 +560,12 @@ async def update_product(
         _mark_edited(row, request)
     try:
         await db.commit()
-    except (DataError, IntegrityError):
+    except IntegrityError as err:  # the new category was deleted at the same moment
+        await db.rollback()
+        if _unique_violation(err, "fk_products_category_id_categories"):
+            raise _invalid([{"field": "category_id", "message": "Category not found"}]) from None
+        raise _refused() from None
+    except DataError:
         await db.rollback()
         raise _refused() from None
     return await product_detail(db, row)

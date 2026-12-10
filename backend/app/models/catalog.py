@@ -1,4 +1,4 @@
-"""categories, products, product_variants and product_images (docs/DATABASE.md)."""
+"""categories, products, product_variants (docs/DATABASE.md)."""
 
 import uuid
 from datetime import datetime

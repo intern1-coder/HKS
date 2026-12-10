@@ -19,6 +19,13 @@ Edit `../build_dummy_catalog.py` and run `uv run python scripts/build_dummy_cata
 - Money is integer **paise** (₹260.00 = 26000). Weight is integer **grams** (4.410 kg = 4410).
   A float in either is rejected.
 
+## Weight formulas used by the dummy data
+Density 7.93 g/cm3; sizes in mm. Round pipe kg/m = (OD - t) x t x 0.02491. Square or rectangular pipe
+kg/m = 2 x (a + b - 2t) x t x 0.00793. Round bar kg/m = d x d x 0.006228. Square bar kg/m =
+a x a x 0.00793. Flat bar kg/m = w x t x 0.00793. Angle kg/m = (a + b - t) x t x 0.00793. Channel kg/m =
+(h + 2 x (b - t)) x t x 0.00793. Sheet kg = width m x length m x t x 7.93. Lengths: 12 ft = 3.6576 m,
+20 ft = 6.096 m.
+
 ## Replacing it with the owner's list
 1. Put the owner's list (Excel or paper) into the same shape as `catalog.json`, with
    `"is_sample": false`, real names, sizes and rates (or `null` rates if staff always type them).

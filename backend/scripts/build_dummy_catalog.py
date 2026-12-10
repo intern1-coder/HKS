@@ -324,7 +324,7 @@ def sheet(
     )
 
 
-def pvd_sheet(slug: str, name: str, colour: str, base: float) -> dict[str, Any]:
+def pvd_sheet(slug: str, name: str, colour: str, premium: float) -> dict[str, Any]:
     vs: list[dict[str, Any]] = []
     for t in (0.8, 1.0, 1.2, 1.5):
         length, width = SHEET_SIZES["8 x 4 ft"]
@@ -335,7 +335,10 @@ def pvd_sheet(slug: str, name: str, colour: str, base: float) -> dict[str, Any]:
                 thickness_mm=t,
                 sheet_width_mm=width,
                 sheet_length_mm=length,
-                default_rate_paise=paise(base + t * 1400),
+                # per sheet: the 2B price per kg plus a coating premium per kg
+                default_rate_paise=paise(
+                    round(length / 1000 * width / 1000 * t * 7.93 * (KG_RATE["304"] + 5 + premium))
+                ),
             )
         )
     return product(
@@ -407,9 +410,9 @@ def sheets() -> list[dict[str, Any]]:
             0,
             [6.0, 8.0, 10.0, 12.0],
         ),
-        pvd_sheet("ss-304-pvd-gold-sheet", "SS 304 PVD Gold Sheet", "Gold", 5200),
-        pvd_sheet("ss-304-pvd-rose-gold-sheet", "SS 304 PVD Rose Gold Sheet", "Rose Gold", 5400),
-        pvd_sheet("ss-304-pvd-black-sheet", "SS 304 PVD Black Sheet", "Black", 5600),
+        pvd_sheet("ss-304-pvd-gold-sheet", "SS 304 PVD Gold Sheet", "Gold", 90),
+        pvd_sheet("ss-304-pvd-rose-gold-sheet", "SS 304 PVD Rose Gold Sheet", "Rose Gold", 100),
+        pvd_sheet("ss-304-pvd-black-sheet", "SS 304 PVD Black Sheet", "Black", 110),
     ]
     return out
 
@@ -632,7 +635,21 @@ def fittings() -> list[dict[str, Any]]:
             2.4,
         ),
         fitting("ss-304-tee", "SS 304 Tee", "Equal tee for railings and frames.", "304", 70, 3.6),
-        fitting("ss-304-reducer", "SS 304 Reducer", "Concentric reducer.", "304", 60, 3.0),
+        pcs(
+            "ss-pipe-fittings",
+            "ss-304-reducer",
+            "SS 304 Reducer",
+            "Concentric reducer.",
+            [
+                ('3/4" x 1/2"', 65),
+                ('1" x 3/4"', 85),
+                ('1 1/2" x 1"', 130),
+                ('2" x 1 1/2"', 180),
+                ('3" x 2"', 320),
+                ('4" x 3"', 480),
+            ],
+            finish="Mirror",
+        ),
         fitting(
             "ss-304-end-cap", "SS 304 End Cap", "Round end cap, mirror polished.", "304", 18, 1.2
         ),

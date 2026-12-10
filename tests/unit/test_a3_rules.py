@@ -4,12 +4,16 @@ import json
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
+from mock_walk import auth_headers
 from test_a2_rules import MOCK_ONLY_PARAMS, OPERATIONS, _operations, _shape
 
 from app.domain.catalog import VariantFields, duplicate_labels, variant_problems
 from app.main import create_app
+from app.mock import data
 from app.seed_catalog import load_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -103,6 +107,7 @@ def test_a3_23_every_sample_variant_passes_and_labels_repeat_check() -> None:
         for v in p.variants:
             fields = VariantFields(
                 label=v.label,
+                size_mm=None if v.size_mm is None else Decimal(str(v.size_mm)),
                 thickness_mm=None if v.thickness_mm is None else Decimal(str(v.thickness_mm)),
                 length_option=v.length_option,
                 sheet_width_mm=v.sheet_width_mm,
@@ -161,7 +166,27 @@ def test_a3_44_update_variant_matches_the_mock_and_is_documented() -> None:
     types = (ROOT / "frontend/shared/src/api/schema.d.ts").read_text(encoding="utf-8")
     assert "update_variant" in types
     api_md = (ROOT / "docs/API.md").read_text(encoding="utf-8")
-    assert "/products/{id}/variants/{variant_id}" in api_md
+    for route in ("/categories/{id}", "/products/{id}", "/products/{id}/variants/{variant_id}"):
+        assert f"PATCH `{route}`" in api_md, route
+    client = TestClient(create_app(mock=True))
+    url = f"/api/products/{uuid4()}/variants/{uuid4()}"
+    forced = client.patch(url, json={}, headers={"X-Mock-Error": "in_use"})
+    assert forced.status_code == 409 and forced.json()["error"]["code"] == "in_use"
+
+
+def test_a3_44_the_mock_edits_like_the_real_routes() -> None:
+    client = TestClient(create_app(mock=True))
+    client.headers.update(auth_headers("sales"))
+    product = data.PRODUCT_BY_SLUG["ss-304-elbow-90"]
+    url = f"/api/products/{product.id}"
+    assert client.patch(url, json={}).status_code == 400
+    same = client.patch(url, json={"name": None})
+    assert same.json()["name"] == product.name and same.json()["edited"] is False
+    for body in ({"selling_unit": "sheet"}, {"category_id": str(uuid4())}):
+        assert client.patch(url, json=body).status_code == 400, body
+    size = f"{url}/variants/{product.variants[0].id}"
+    assert client.patch(size, json={"label": None}).json()["label"] == product.variants[0].label
+    assert client.patch(size, json={"default_rate_paise": 1}).json()["edited"] is True
 
 
 def test_a3_45_the_dummy_catalog_content() -> None:

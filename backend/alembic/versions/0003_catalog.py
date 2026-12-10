@@ -187,6 +187,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # A database migrated with the earlier form of this revision still has the image table.
+    op.execute("drop table if exists product_images")
     op.drop_index("ix_product_variants_product_id", table_name="product_variants")
     op.drop_table("product_variants")
     op.drop_index("ix_products_category_id", table_name="products")

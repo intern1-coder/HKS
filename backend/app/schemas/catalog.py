@@ -37,6 +37,9 @@ class Category(Edited):
     is_published: bool
 
 
+# Request rates are strict: 27050.0, "27050" and true are not money.
+Rate = Annotated[Paise, Field(strict=True)]
+
 # Bounds keep every value inside its database column and out of the 500 path.
 SortOrder = Annotated[int, Field(ge=-1_000_000, le=1_000_000)]
 SheetMm = Annotated[int, Field(gt=0, le=1_000_000, description="Whole millimetres")]
@@ -79,7 +82,7 @@ class VariantIn(Schema):
     length_option: LengthOption | None = None
     sheet_width_mm: SheetMm | None = None
     sheet_length_mm: SheetMm | None = None
-    default_rate_paise: Paise | None = None
+    default_rate_paise: Rate | None = None
     approx_grams_per_unit: Grams | None = None
     sort_order: SortOrder = 0
 
@@ -114,7 +117,7 @@ class ProductIn(Schema):
     finish: str | None = None
     selling_unit: SellingUnit
     pricing_basis: PricingBasis
-    default_rate_paise: Paise | None = None
+    default_rate_paise: Rate | None = None
     specs: dict[str, Any] = Field(default_factory=dict)
     is_published: bool = False
     variants: list[VariantIn] = Field(min_length=1)
@@ -131,7 +134,7 @@ class ProductPatch(Schema):
     category_id: UUID | None = None
     selling_unit: SellingUnit | None = None
     pricing_basis: PricingBasis | None = None
-    default_rate_paise: Paise | None = None
+    default_rate_paise: Rate | None = None
     specs: dict[str, Any] | None = None
     is_published: bool | None = None
     is_active: bool | None = None
@@ -147,7 +150,7 @@ class VariantPatch(Schema):
     length_option: LengthOption | None = None
     sheet_width_mm: SheetMm | None = None
     sheet_length_mm: SheetMm | None = None
-    default_rate_paise: Paise | None = None
+    default_rate_paise: Rate | None = None
     approx_grams_per_unit: Grams | None = None
     sort_order: SortOrder | None = None
 

@@ -3,7 +3,7 @@
 import asyncio
 import uuid
 from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -123,6 +123,8 @@ async def test_a3_34_edit_every_variant_field(api: Api, signed_in: SignedIn) -> 
     assert mark(after) == UNEDITED
     got = {v["label"]: v["edited"] for v in after["variants"]}
     assert got == {"a2": True, "b": False}
+    shown = next(v for v in after["variants"] if v["label"] == "a2")
+    assert shown == body
     nulled = await c.patch(vurl(prod), json={"default_rate_paise": None})
     assert nulled.json()["default_rate_paise"] is None
 
@@ -164,7 +166,8 @@ async def test_a3_36_a_later_edit_moves_time_and_editor(api: Api, signed_in: Sig
     assert second["edited_by"] == office_id
     assert when(second["edited_at"]) > when(first["edited_at"])
     created = (await api.sql("select created_at from product_variants"))[0][0]
-    assert when(first["edited_at"]) >= created
+    # two clocks (database and application): allow a little skew
+    assert when(first["edited_at"]) >= created - timedelta(seconds=5)
     await api.sql("update users set is_active = false where id = :i", i=uuid.UUID(office_id))
     assert (await detail(sales, prod))["variants"][0]["edited_by"] == office_id
 
@@ -188,6 +191,7 @@ async def test_a3_37_variant_edit_validation(api: Api, signed_in: SignedIn) -> N
         (vurl(prod), {"size_mm": "1.234"}, "size_mm"),
         (vurl(prod), {"size_mm": "123456"}, "size_mm"),
         (vurl(prod), {"default_rate_paise": -1}, "default_rate_paise"),
+        (vurl(prod), {"default_rate_paise": "5"}, "default_rate_paise"),
         (vurl(prod), {"default_rate_paise": 10**12 + 1}, "default_rate_paise"),
         (vurl(prod), {"approx_grams_per_unit": 0}, "approx_grams_per_unit"),
         (vurl(prod), {"approx_grams_per_unit": 10**9 + 1}, "approx_grams_per_unit"),
@@ -215,6 +219,8 @@ async def test_a3_38_product_edit_validation(api: Api, signed_in: SignedIn) -> N
         (url, {"category_id": str(uuid.uuid4())}, "category_id"),
         (url, {"default_rate_paise": -1}, "default_rate_paise"),
         (url, {"default_rate_paise": 10**12 + 1}, "default_rate_paise"),
+        (url, {"default_rate_paise": 27050.0}, "default_rate_paise"),
+        (url, {"default_rate_paise": True}, "default_rate_paise"),
         (url, {"name": "  "}, "name"),
     ]
     before = await api.sql("select * from products order by id")
@@ -222,7 +228,10 @@ async def test_a3_38_product_edit_validation(api: Api, signed_in: SignedIn) -> N
         resp = await c.patch(target, json=body)
         assert resp.status_code == 400, (body, resp.text)
         assert fields(resp) == {field}, (body, fields(resp))
-        assert '3/4"' not in resp.text
+        for problem in resp.json()["error"]["details"]["fields"]:
+            assert prod["variants"][0]["label"] not in problem["message"]
+            if field in ("selling_unit", "pricing_basis"):
+                assert "1 size(s)" in problem["message"]
     assert await api.sql("select * from products order by id") == before
     coil = await make_product(c, cat["id"], "coil", selling_unit="pcs", pricing_basis="per_kg",
                               variants=[{"label": "c", "approx_grams_per_unit": 5}])  # fmt: skip
@@ -300,6 +309,19 @@ async def test_a3_40_concurrent_edits(api: Api, signed_in: SignedIn) -> None:
     assert row == later
 
 
+async def test_a3_40_a_size_edit_waits_for_the_product_lock(api: Api, signed_in: SignedIn) -> None:
+    c, _, prod = await setup(signed_in, variants=[variant("a"), variant("b", sort_order=1)])
+    ids = {"p": uuid.UUID(prod["id"]), "v": uuid.UUID(prod["variants"][1]["id"])}
+    async with api.maker() as other:
+        await other.execute(text("select 1 from products where id = :p for update"), ids)
+        await other.execute(text("update product_variants set label = 'z' where id = :v"), ids)
+        waiting = asyncio.create_task(c.patch(vurl(prod), json={"label": "z"}))
+        await _blocked(api)
+        await other.commit()
+    resp = await waiting
+    assert resp.status_code == 400 and fields(resp) == {"label"}
+
+
 async def test_a3_41_public_catalog_after_edits(api: Api, signed_in: SignedIn) -> None:
     c, _, prod = await setup(signed_in)
     await c.patch(f"/api/products/{prod['id']}", json={"name": "Shown Name"})
@@ -328,3 +350,12 @@ async def test_a3_43_edited_and_time_must_agree(api: Api, signed_in: SignedIn) -
     await api.sql("delete from users where id = :i", i=uid)
     row = (await detail(c, prod))["variants"][0]
     assert row["edited"] is True and row["edited_at"] and row["edited_by"] is None
+    for table in ("categories", "products"):
+        await api.make_user(f"{table}@example.test", "sales")
+        gone = uuid.UUID(await user_id(api, f"{table}@example.test"))
+        await api.sql(
+            f"update {table} set edited = true, edited_at = now(), edited_by = :i",  # noqa: S608
+            i=gone,
+        )
+        await api.sql("delete from users where id = :i", i=gone)
+        assert (await api.sql(f"select edited, edited_by from {table}"))[0] == (True, None)  # noqa: S608

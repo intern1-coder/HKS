@@ -8279,7 +8279,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 632000,
+          "default_rate_paise": 654200,
           "approx_grams_per_unit": null,
           "sort_order": 1
         },
@@ -8290,7 +8290,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 660000,
+          "default_rate_paise": 817800,
           "approx_grams_per_unit": null,
           "sort_order": 2
         },
@@ -8301,7 +8301,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 688000,
+          "default_rate_paise": 981300,
           "approx_grams_per_unit": null,
           "sort_order": 3
         },
@@ -8312,7 +8312,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 730000,
+          "default_rate_paise": 1226700,
           "approx_grams_per_unit": null,
           "sort_order": 4
         }
@@ -8341,7 +8341,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 652000,
+          "default_rate_paise": 673100,
           "approx_grams_per_unit": null,
           "sort_order": 1
         },
@@ -8352,7 +8352,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 680000,
+          "default_rate_paise": 841400,
           "approx_grams_per_unit": null,
           "sort_order": 2
         },
@@ -8363,7 +8363,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 708000,
+          "default_rate_paise": 1009600,
           "approx_grams_per_unit": null,
           "sort_order": 3
         },
@@ -8374,7 +8374,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 750000,
+          "default_rate_paise": 1262000,
           "approx_grams_per_unit": null,
           "sort_order": 4
         }
@@ -8403,7 +8403,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 672000,
+          "default_rate_paise": 691900,
           "approx_grams_per_unit": null,
           "sort_order": 1
         },
@@ -8414,7 +8414,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 700000,
+          "default_rate_paise": 864900,
           "approx_grams_per_unit": null,
           "sort_order": 2
         },
@@ -8425,7 +8425,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 728000,
+          "default_rate_paise": 1037900,
           "approx_grams_per_unit": null,
           "sort_order": 3
         },
@@ -8436,7 +8436,7 @@
           "length_option": null,
           "sheet_width_mm": 1219,
           "sheet_length_mm": 2438,
-          "default_rate_paise": 770000,
+          "default_rate_paise": 1297400,
           "approx_grams_per_unit": null,
           "sort_order": 4
         }
@@ -10047,103 +10047,70 @@
       "is_published": true,
       "variants": [
         {
-          "label": "1/2\" (12.7 mm)",
-          "size_mm": 12.7,
+          "label": "3/4\" x 1/2\"",
+          "size_mm": null,
           "thickness_mm": null,
           "length_option": null,
           "sheet_width_mm": null,
           "sheet_length_mm": null,
-          "default_rate_paise": 6000,
+          "default_rate_paise": 6500,
           "approx_grams_per_unit": null,
           "sort_order": 1
         },
         {
-          "label": "3/4\" (19.05 mm)",
-          "size_mm": 19.05,
+          "label": "1\" x 3/4\"",
+          "size_mm": null,
           "thickness_mm": null,
           "length_option": null,
           "sheet_width_mm": null,
           "sheet_length_mm": null,
-          "default_rate_paise": 7905,
+          "default_rate_paise": 8500,
           "approx_grams_per_unit": null,
           "sort_order": 2
         },
         {
-          "label": "1\" (25.4 mm)",
-          "size_mm": 25.4,
+          "label": "1 1/2\" x 1\"",
+          "size_mm": null,
           "thickness_mm": null,
           "length_option": null,
           "sheet_width_mm": null,
           "sheet_length_mm": null,
-          "default_rate_paise": 9810,
+          "default_rate_paise": 13000,
           "approx_grams_per_unit": null,
           "sort_order": 3
         },
         {
-          "label": "1 1/4\" (31.75 mm)",
-          "size_mm": 31.75,
+          "label": "2\" x 1 1/2\"",
+          "size_mm": null,
           "thickness_mm": null,
           "length_option": null,
           "sheet_width_mm": null,
           "sheet_length_mm": null,
-          "default_rate_paise": 11715,
+          "default_rate_paise": 18000,
           "approx_grams_per_unit": null,
           "sort_order": 4
         },
         {
-          "label": "1 1/2\" (38.1 mm)",
-          "size_mm": 38.1,
+          "label": "3\" x 2\"",
+          "size_mm": null,
           "thickness_mm": null,
           "length_option": null,
           "sheet_width_mm": null,
           "sheet_length_mm": null,
-          "default_rate_paise": 13620,
+          "default_rate_paise": 32000,
           "approx_grams_per_unit": null,
           "sort_order": 5
         },
         {
-          "label": "2\" (50.8 mm)",
-          "size_mm": 50.8,
+          "label": "4\" x 3\"",
+          "size_mm": null,
           "thickness_mm": null,
           "length_option": null,
           "sheet_width_mm": null,
           "sheet_length_mm": null,
-          "default_rate_paise": 17430,
+          "default_rate_paise": 48000,
           "approx_grams_per_unit": null,
           "sort_order": 6
-        },
-        {
-          "label": "2 1/2\" (63.5 mm)",
-          "size_mm": 63.5,
-          "thickness_mm": null,
-          "length_option": null,
-          "sheet_width_mm": null,
-          "sheet_length_mm": null,
-          "default_rate_paise": 21240,
-          "approx_grams_per_unit": null,
-          "sort_order": 7
-        },
-        {
-          "label": "3\" (76.2 mm)",
-          "size_mm": 76.2,
-          "thickness_mm": null,
-          "length_option": null,
-          "sheet_width_mm": null,
-          "sheet_length_mm": null,
-          "default_rate_paise": 25050,
-          "approx_grams_per_unit": null,
-          "sort_order": 8
-        },
-        {
-          "label": "4\" (101.6 mm)",
-          "size_mm": 101.6,
-          "thickness_mm": null,
-          "length_option": null,
-          "sheet_width_mm": null,
-          "sheet_length_mm": null,
-          "default_rate_paise": 32670,
-          "approx_grams_per_unit": null,
-          "sort_order": 9
         }
       ]
     },
