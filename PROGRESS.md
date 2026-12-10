@@ -14,6 +14,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
 | 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
+| 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 64 cases Pass; verifier rejected the first version, findings fixed (not re-reviewed) | Developer: answer the questions below, run locally, merge. Next A5 or B4 |
 
 ## Branch chain
 
@@ -36,6 +37,50 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-10 — A4 Quotations (branch `p4/quotations`, cut from `main` after A3, #11)
+
+FR IDs: FR-03, FR-20 to FR-26, FR-31, FR-32, FR-40 to FR-42, FR-50 to FR-53, FR-60, FR-61, FR-80, FR-82, FR-112,
+FR-113, NFR-03 to NFR-05, NFR-07, NFR-08 (server side). Decisions: D10 default, D35, D36, D37, D56 (marks only), D58.
+
+### Change
+- `backend/app/domain/quotation.py` (money, weights, totals, numbers, phones, statuses), migration 0004
+  (customers, counters, quotations, quotation_items; events gain their foreign key), real customer and quotation
+  routes, quotation PDF (`backend/app/pdf`, WeasyPrint, bundled Carlito and Tinos).
+- **Edit lock (D58, default on):** confirmed and approved quotations refuse edits. `QUOTATION_EDIT_LOCK=false`
+  gives FR-51 and FR-52.
+- **PDF rows (owner, 2026-12-10):** 12 per page, at most 7 on the page with totals; page 2 onwards as page 2 of
+  the template.
+- The CI backend job installs Pango and sets `REQUIRE_PDF=1`; the docker job renders a PDF in the API image.
+
+### Commands and results (final code)
+| Command | Result |
+|---|---|
+| `uv run ruff check . ../tests`, `ruff format --check . ../tests`, `uv run mypy app scripts`, `uv lock --check` | passed; 89 files formatted; mypy 52 files |
+| `uv run python scripts/export_openapi.py --check`; `npm run check:api`, `lint`, `typecheck` | up to date; exit 0 |
+| `npm test` | Vitest 7 passed |
+| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` (Windows, db on 55432) | 414 passed, 24 skipped (PDF rendering: no Pango on Windows), 4 deselected |
+| the same inside the API image with `REQUIRE_PDF=1` | 438 passed, 4 deselected, none skipped |
+| Compose stack up, `uv run pytest ../tests/integration -m "s3 or live"`, render a PDF in the `api` container | 4 passed; `%PDF-1.7` |
+
+Review: independent `verifier` (fresh context) **rejected** the first version: numbers and units broken on the PDF,
+long names cut off, `size_label` lost after a product delete, a concurrency test that could not fail, row heights
+ignoring the size column, empty `QUOTATION_EDIT_LOCK` stopping startup, free-text sheets without sizes. Fixed
+(cases A4-59 to A4-64) and the commands above run after the fixes. The fixes were **not** reviewed again.
+
+### Cases
+A4: 64 Pass, 0 Fail.
+
+### For the developer and owner (open)
+- **Is the edit lock right?** With it on, a wrong item on a confirmed quotation means cancel and make a new one.
+- Confirm takes no `version`: a second device can save between the screen the customer saw and Done.
+- Editing an old draft writes its customer name and town over newer ones in the customer record.
+- Company phone, address, email and terms on the PDF are placeholders (D27); the template's delivery line is left out.
+- A rate of 0 counts as "not priced" and blocks confirm.
+- Approve is not refused after 15 days; the purge job (A6) removes unapproved ones.
+- Files outside the backend lane list: `.github/workflows/ci.yml`, `.env.example`,
+  `frontend/shared/src/api/schema.d.ts` (generated).
+- Sample quotations are not in `scripts/seed.py` yet.
 
 ## 2026-12-10 — A3 follow-up: edit catalog, product images removed, dummy catalog (branch `p3/catalog`)
 
