@@ -21,7 +21,15 @@ from support import Api
 from test_a4_quotations import act, again, body, error, line, make, pipe, put, reach
 
 from app.config import get_settings
-from app.pdf.render import inr, kg_text, quotation_html, render_quotation
+from app.pdf.render import (
+    closing_rows,
+    inr,
+    kg_text,
+    paginate,
+    quotation_html,
+    render_quotation,
+    row_slots,
+)
 from app.schemas.quotations import Quotation
 
 SignedIn = Callable[..., Awaitable[httpx.AsyncClient]]
@@ -195,16 +203,55 @@ def test_a4_28_two_pages() -> None:
     no_images(pdf)
 
 
+# Rows per page for a quotation of so many ordinary lines: 12 on a page, 7 on the page with totals.
+LAYOUT = {
+    0: [0],
+    1: [1],
+    7: [7],
+    8: [7, 1],
+    12: [7, 5],
+    13: [12, 1],
+    18: [12, 6],
+    19: [12, 7],
+    20: [12, 7, 1],
+    24: [12, 7, 5],
+    31: [12, 12, 7],
+    37: [12, 12, 12, 1],
+}
+
+
+@pytest.mark.parametrize(("count", "rows"), LAYOUT.items())
+def test_a4_29_rows_per_page(count: int, rows: list[int]) -> None:
+    found = paginate([1] * count, 7)
+    assert [len(page) for page in found] == rows
+    assert [i for page in found for i in page] == list(range(count))
+
+
+def test_a4_29_long_text_takes_more_rows() -> None:
+    q = with_lines(2, description="x" * 150)
+    assert [row_slots(item) for item in q.items] == [3, 1]
+    assert closing_rows(q) == 7
+    q.notes = "y" * 500
+    assert closing_rows(q) < 7
+
+
 @renders
-@pytest.mark.parametrize(
-    ("count", "expected_pages"), [(1, 1), (7, 1), (8, 2), (13, 2), (18, 2), (24, 3)]
-)
-def test_a4_29_flow(count: int, expected_pages: int) -> None:
+@pytest.mark.parametrize("count", [n for n in LAYOUT if n])
+def test_a4_29_the_pdf_has_exactly_those_rows(count: int) -> None:
     found = [flat(p) for p in pages(render_quotation(with_lines(count)))]
-    assert len(found) == expected_pages
+    assert [len(re.findall(r"\b\d\d SS ", page)) for page in found] == LAYOUT[count]
     for part in ("Sub Total", "TOTAL", "NOTE", "Terms & Conditions"):
         assert part in found[-1] and all(part not in p for p in found[:-1]), part
-    assert ("Page 1 of" in found[0]) is (expected_pages > 1)
+    assert ("Page 1 of" in found[0]) is (len(found) > 1)
+    assert all("ITEM DESCRIPTION" in p and "Quotation No" in p for p in found)
+
+
+@renders
+@pytest.mark.parametrize("notes", [None, "word " * 99])
+def test_a4_29_the_totals_page_fits_with_extras(notes: str | None) -> None:
+    q = with_lines(7)
+    q.discount_paise, q.round_off_paise, q.notes = 50000, -25, notes
+    assert len(pages(render_quotation(q))) == len(paginate([1] * 7, closing_rows(q)))
 
 
 @renders
@@ -212,6 +259,7 @@ def test_a4_29_a_tall_row_is_not_split() -> None:
     words = " ".join(["Decorative railing pillar with a long description"] * 6)
     q = with_lines(16, at=12, description=f"BEGINMARK {words} THEEND")
     found = [flat(p) for p in pages(render_quotation(q))]
+    assert len(found) == len(paginate([row_slots(i) for i in q.items], closing_rows(q)))
     both = [n for n, page in enumerate(found) if "BEGINMARK" in page or "THEEND" in page]
     assert len(both) == 1, both
     assert "BEGINMARK" in found[both[0]] and "THEEND" in found[both[0]]

@@ -3463,7 +3463,7 @@
           "notes": {
             "anyOf": [
               {
-                "maxLength": 2000,
+                "maxLength": 500,
                 "type": "string"
               },
               {

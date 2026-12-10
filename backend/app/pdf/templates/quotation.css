@@ -81,17 +81,18 @@ footer .email { left: 147mm; }
 .lines .rate { width: 15mm; text-align: right; }
 .lines .amount { width: 17mm; text-align: right; }
 
-.closing { break-inside: avoid; display: flow-root; padding-top: 10mm; }
+.break { break-before: page; }
+.closing { break-inside: avoid; display: flow-root; padding-top: 4mm; }
 .note { float: left; width: 98mm; }
 .note .own { margin-top: 1mm; overflow-wrap: anywhere; }
 .totals { float: right; width: 74mm; }
-.totals .line, .totals .total { display: flex; justify-content: space-between; padding: 1.5mm 4mm; }
+.totals .line, .totals .total { display: flex; justify-content: space-between; padding: 1mm 4mm; }
 .totals .line { border-bottom: 0.3mm solid #d8d8da; }
 .totals .total {
-  margin-top: 1.5mm; padding-top: 3mm; padding-bottom: 3mm;
+  margin-top: 1mm; padding-top: 2mm; padding-bottom: 2mm;
   background: #414143; color: #fff; font-size: 11pt; font-weight: bold;
 }
 .totals .estimate { text-align: right; font-weight: bold; padding-top: 1mm; }
-.terms { clear: both; padding-top: 10mm; }
+.terms { clear: both; padding-top: 4mm; }
 .terms h2 { margin: 0 0 1mm; font: bold 11pt "Tinos"; }
 .terms ul { margin: 0; padding-left: 5mm; color: #6f6f72; font-size: 8.5pt; }

@@ -153,7 +153,7 @@ class QuotationIn(_ServerValuesDropped):
     items: list[LineIn] = Field(max_length=MAX_LINES)
     discount_paise: Money = 0
     round_off: bool = False
-    notes: Words | None = Field(default=None, max_length=2000)
+    notes: Words | None = Field(default=None, max_length=500)
     internal_notes: Words | None = Field(default=None, max_length=2000)
     client_created_at: UtcDateTime | None = Field(
         default=None, description="Device time of an offline-created draft; display only"

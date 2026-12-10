@@ -80,12 +80,25 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
 | Quoted by | the salesperson's `full_name` |
 | Lines, Sub Total, TOTAL | server-calculated values (`BUSINESS_RULES.md` §2), never the browser preview |
 
-## Two pages
+## Rows per page
 
-The renderer flows the lines and decides the page count. Nothing is chosen by hand. Header,
-customer block, quoted-by strip, table header and footer repeat on every page. Totals, note and
-terms come only after the last line and are never split from each other. With the template's
-spacing, about 6 to 7 lines fit on a single page and 12 fit on each page that continues.
+Owner's rule, 2026-12-10: the number of rows on each page is fixed, not left to the layout.
+
+- Page 1 follows page 1 of the two-page template and holds **12 rows**.
+- Page 2 follows page 2 of the template and holds **12 rows**; pages 3, 4, 5 and onwards are the same as page 2.
+  Header, customer block, quoted-by strip, table header and footer repeat on every page.
+- The page with the totals, note and terms holds **at most 7 rows**. When 8 to 12 rows are left, that page
+  takes 7 and the rest go to the next page with the totals, so the totals are not alone on a page.
+
+| Items | Rows per page |
+|---|---|
+| 1 to 7 | all on page 1 with the totals |
+| 8 to 12 | 7, then the rest with the totals |
+| 13 to 19 | 12, then 1 to 7 with the totals |
+| 20 to 24 | 12, 7, then the rest with the totals |
+
+A line whose description and note need more than two lines of text counts as two or more rows, so that no
+row is cut off. A long note on the quotation (500 characters at most) lowers the 7.
 
 ## Checked against our rules
 

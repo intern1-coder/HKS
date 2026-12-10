@@ -325,6 +325,7 @@ async def test_a4_46_a_kg_line_is_weighed_by_its_quantity(api: Api, signed_in: S
         ),
         ({"notes": "a\x00b"}, "notes"),
         ({"internal_notes": "x" * 2001}, "internal_notes"),
+        ({"notes": "x" * 501}, "notes"),
     ],
 )
 async def test_a4_47_57_totals_and_text(

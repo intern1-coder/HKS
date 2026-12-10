@@ -7,8 +7,8 @@ the rest of the API runs without it.
 
 from decimal import Decimal
 from functools import lru_cache
+from math import ceil
 from pathlib import Path
-from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, Template
 
@@ -19,7 +19,13 @@ from app.schemas.quotations import Line, Quotation
 PDF_DIR = Path(__file__).parent
 FOOT_MM = Decimal("304.8")
 UNIT_LABELS = {"sheet": "sheets", "length": "lengths", "sqft": "sq ft"}
-LINES_ON_ONE_PAGE = 7
+# Rows are counted, not left to the layout: every page holds ROWS_PER_PAGE rows, and the page that
+# also carries the totals, note and terms holds fewer.
+ROWS_PER_PAGE = 12
+# Heights in mm of the table area, one row, the table header and the closing block.
+TABLE_AREA_MM, ROW_MM, HEAD_MM, CLOSING_MM, NOTE_LINE_MM = 159, 12, 10, 63, 4.3
+# Characters that fit on one line of the description column, the note column.
+DESCRIPTION_CHARS, NOTE_CHARS = 28, 55
 
 
 def inr(paise: int) -> str:
@@ -86,41 +92,69 @@ def row(line: Line) -> dict[str, str]:
     }
 
 
+def row_slots(line: Line) -> int:
+    """How many of the page's rows a line takes: 1, or more when its text needs over 2 lines."""
+    lines = ceil(len(line.description) / DESCRIPTION_CHARS)
+    if line.note:
+        lines += ceil(len(line.note) / DESCRIPTION_CHARS)
+    return max(1, ceil(lines / 2))
+
+
+def closing_rows(quotation: Quotation) -> int:
+    """How many rows fit on the page that also carries the totals, note and terms: 7, less when
+    the quotation's own note is long."""
+    extra = 0.0
+    if quotation.notes:
+        # Up to 3 lines fit beside the totals; the rest push the block down.
+        extra = max(0, ceil(len(quotation.notes) / NOTE_CHARS) - 3) * NOTE_LINE_MM
+    return max(0, int((TABLE_AREA_MM - HEAD_MM - CLOSING_MM - extra) // ROW_MM))
+
+
+def paginate(slots: list[int], with_closing: int) -> list[list[int]]:
+    """Line indexes per page. A page holds ROWS_PER_PAGE rows. The last page holds the totals and at
+    most `with_closing` rows; when what is left fits a page but not together with the totals, that
+    page takes `with_closing` rows and the rest go on with the totals."""
+    pages: list[list[int]] = []
+    start = 0
+    while sum(slots[start:]) > with_closing:
+        room = ROWS_PER_PAGE if sum(slots[start:]) > ROWS_PER_PAGE else with_closing
+        end, used = start, 0
+        while end < len(slots) and (used + slots[end] <= room or end == start):
+            used += slots[end]
+            end += 1
+        pages.append(list(range(start, end)))
+        start = end
+        if start == len(slots):
+            break
+    pages.append(list(range(start, len(slots))))
+    return pages
+
+
 @lru_cache
 def _template() -> Template:
     env = Environment(loader=FileSystemLoader(PDF_DIR / "templates"), autoescape=True)
     return env.get_template("quotation.html")
 
 
-def quotation_html(quotation: Quotation, *, numbered: bool = False) -> str:
+def quotation_html(quotation: Quotation) -> str:
     discount = quotation.discount_paise
+    rows = [row(line) for line in quotation.items]
+    pages = paginate([row_slots(line) for line in quotation.items], closing_rows(quotation))
     return _template().render(
         company=COMPANY,
         q=quotation,
         date=quotation.quoted_at.astimezone(IST).strftime("%d %B %Y"),
-        rows=[row(line) for line in quotation.items],
+        pages=[[rows[i] for i in page] for page in pages],
         subtotal=inr(quotation.subtotal_paise),
         discount=inr(discount) if discount else None,
         round_off=inr(quotation.round_off_paise) if quotation.round_off_paise else None,
         total=inr(quotation.total_paise),
-        numbered=numbered,
     )
 
 
 def render_quotation(quotation: Quotation) -> bytes:
-    """ "Page x of y" is printed only on multi-page PDFs (D42). The page count is known only
-    after layout, so guess it from the number of lines and lay out again if the guess was wrong."""
     from weasyprint import HTML
 
     base = str(PDF_DIR / "templates") + "/"
-
-    def lay_out(numbered: bool) -> Any:
-        html = quotation_html(quotation, numbered=numbered)
-        return HTML(string=html, base_url=base).render()
-
-    numbered = len(quotation.items) > LINES_ON_ONE_PAGE
-    document = lay_out(numbered)
-    if (len(document.pages) > 1) != numbered:
-        document = lay_out(not numbered)
-    pdf: bytes = document.write_pdf()
+    pdf: bytes = HTML(string=quotation_html(quotation), base_url=base).write_pdf()
     return pdf

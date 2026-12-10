@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Quotation {{ q.number }}</title>
 <link rel="stylesheet" href="quotation.css">
-{% if numbered %}
+{% if pages|length > 1 %}
 <style>
   @page { @bottom-right { content: "Page " counter(page) " of " counter(pages); } }
 </style>
@@ -45,7 +45,9 @@
   <div class="band"></div>
 </footer>
 
-<table class="lines">
+{% for page in pages %}
+{% if page %}
+<table class="lines{% if not loop.first %} break{% endif %}">
   <thead>
     <tr>
       <th class="number">#</th>
@@ -58,7 +60,7 @@
     </tr>
   </thead>
   <tbody>
-  {% for r in rows %}
+  {% for r in page %}
     <tr>
       <td class="number">{{ r.number }}</td>
       <td class="description">{{ r.description }}{% if r.note %}<div class="muted small">{{ r.note }}</div>{% endif %}</td>
@@ -71,8 +73,10 @@
   {% endfor %}
   </tbody>
 </table>
+{% endif %}
+{% endfor %}
 
-<section class="closing">
+<section class="closing{% if not pages[-1] and pages|length > 1 %} break{% endif %}">
   <div class="note">
     <b>NOTE</b>
     {% for part in company.note %}<div class="muted">{{ part }}</div>{% endfor %}
