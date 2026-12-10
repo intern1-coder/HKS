@@ -21,12 +21,12 @@ from support import Api
 from test_a4_quotations import act, again, body, error, line, make, pipe, put, reach
 
 from app.config import get_settings
+from app.pdf import render
 from app.pdf.render import (
     PDF_DIR,
-    closing_rows,
     inr,
     kg_text,
-    paginate,
+    plan,
     quotation_html,
     render_quotation,
     row_slots,
@@ -58,6 +58,23 @@ renders = pytest.mark.skipif(
 def fixture(name: str) -> dict[str, Any]:
     data: dict[str, Any] = json.loads((FIXTURES / f"{name}.json").read_text("utf-8"))
     return data
+
+
+def laid_out(q: Quotation) -> list[Any]:
+    from weasyprint import HTML
+
+    document = HTML(string=quotation_html(q), base_url=str(PDF_DIR / "templates") + "/").render()
+    return [sheet._page_box for sheet in document.pages]
+
+
+def within_the_page(q: Quotation) -> None:
+    """The table and the totals end above the footer line (247 mm) on every page."""
+    limit = 247 * 96 / 25.4
+    for page in laid_out(q):
+        found = [b for b in _walk(page) if _has_class(b, "lines") or _has_class(b, "closing")]
+        assert found
+        for box in found:
+            assert box.position_y + box.margin_height() <= limit, box.element.get("class")
 
 
 def _walk(box: Any) -> Any:
@@ -203,13 +220,13 @@ def test_a4_28_two_pages() -> None:
     for page in (first, second):
         for part in (
             "Lakshmi Enterprises",
-            "QUOTATION TO",
-            "Quoted by:",
             "ITEM DESCRIPTION",
             "office@example.test",
             "+91 90000 00000",
         ):
             assert part in page, part
+    for part in ("QUOTATION TO", "Quoted by:", "Quotation No", "Customer Name"):
+        assert part in first and part not in second, part
     for part in ("Sub Total", "TOTAL", "NOTE", "Terms & Conditions"):
         assert part not in first and part in second, part
     assert "₹ 1,18,695.00" in second
@@ -217,55 +234,83 @@ def test_a4_28_two_pages() -> None:
     no_images(pdf)
 
 
-# Rows per page for a quotation of so many ordinary lines: 12 on a page, 7 on the page with totals.
+# Rows per page for so many ordinary lines: 12 on page 1, 16 on each later page; the totals fit
+# below 7 rows on page 1 and 11 on a later page. 0 is a page that holds only the totals.
 LAYOUT = {
     0: [0],
     1: [1],
     7: [7],
-    8: [7, 1],
-    12: [7, 5],
+    8: [8, 0],
+    12: [12, 0],
     13: [12, 1],
     18: [12, 6],
-    19: [12, 7],
-    20: [12, 7, 1],
-    24: [12, 7, 5],
-    31: [12, 12, 7],
-    37: [12, 12, 12, 1],
+    23: [12, 11],
+    24: [12, 12, 0],
+    28: [12, 16, 0],
+    29: [12, 16, 1],
+    39: [12, 16, 11],
+    40: [12, 16, 12, 0],
+    45: [12, 16, 16, 1],
 }
+
+
+def rows_on(pages_text: list[str]) -> list[int]:
+    return [len(re.findall(r"(?<![\d.,])\d\d (?:SS|WMWM)", page)) for page in pages_text]
 
 
 @pytest.mark.parametrize(("count", "rows"), LAYOUT.items())
 def test_a4_29_rows_per_page(count: int, rows: list[int]) -> None:
-    found = paginate([1] * count, 7)
+    assert (render.ROWS_ON_PAGE_1, render.ROWS_ON_LATER_PAGES) == (12, 16)
+    found = render.paginate([1] * count, 7, 11)
     assert [len(page) for page in found] == rows
     assert [i for page in found for i in page] == list(range(count))
+    if count:
+        q = with_lines(count)
+        assert (render.closing_rows(q, 0), render.closing_rows(q, 1)) == (7, 11)
 
 
 def test_a4_29_long_text_takes_more_rows() -> None:
     q = with_lines(2, description="x" * 150)
     assert [row_slots(item) for item in q.items] == [3, 1]
-    assert closing_rows(q) == 7
     q.notes = "y" * 500
-    assert closing_rows(q) < 7
+    assert render.closing_rows(q, 0) < 7 and render.closing_rows(q, 1) < 11
 
 
 @renders
 @pytest.mark.parametrize("count", [n for n in LAYOUT if n])
 def test_a4_29_the_pdf_has_exactly_those_rows(count: int) -> None:
-    found = [flat(p) for p in pages(render_quotation(with_lines(count)))]
-    assert [len(re.findall(r"\b\d\d SS ", page)) for page in found] == LAYOUT[count]
+    q = with_lines(count)
+    found = [flat(p) for p in pages(render_quotation(q))]
+    assert rows_on(found) == LAYOUT[count]
     for part in ("Sub Total", "TOTAL", "NOTE", "Terms & Conditions"):
         assert part in found[-1] and all(part not in p for p in found[:-1]), part
-    assert ("Page 1 of" in found[0]) is (len(found) > 1)
-    assert all("ITEM DESCRIPTION" in p and "Quotation No" in p for p in found)
+    for number, page in enumerate(found, 1):
+        assert (f"Page {number} of {len(found)}" in page) is (len(found) > 1)
+        assert ("QUOTATION TO" in page) is (number == 1)
+        assert "Lakshmi Enterprises" in page and "office@example.test" in page
+        assert ("ITEM DESCRIPTION" in page) is bool(LAYOUT[count][number - 1])
+    within_the_page(q)
 
 
 @renders
+@pytest.mark.parametrize("rows", [15, 16, 17, 18])
+def test_a4_29_the_owner_may_tune_the_later_rows(
+    monkeypatch: pytest.MonkeyPatch, rows: int
+) -> None:
+    monkeypatch.setattr(render, "ROWS_ON_LATER_PAGES", rows)
+    q = with_lines(12 + rows + 1)
+    assert rows_on([flat(p) for p in pages(render_quotation(q))]) == [12, rows, 1]
+    within_the_page(q)
+
+
+@renders
+@pytest.mark.parametrize("count", [7, 23])
 @pytest.mark.parametrize("notes", [None, "word " * 99])
-def test_a4_29_the_totals_page_fits_with_extras(notes: str | None) -> None:
-    q = with_lines(7)
+def test_a4_29_the_totals_fit_where_they_are_put(count: int, notes: str | None) -> None:
+    q = with_lines(count)
     q.discount_paise, q.round_off_paise, q.notes = 50000, -25, notes
-    assert len(pages(render_quotation(q))) == len(paginate([1] * 7, closing_rows(q)))
+    assert len(pages(render_quotation(q))) == len(plan(q))
+    within_the_page(q)
 
 
 @renders
@@ -273,10 +318,11 @@ def test_a4_29_a_tall_row_is_not_split() -> None:
     words = " ".join(["Decorative railing pillar with a long description"] * 6)
     q = with_lines(16, at=12, description=f"BEGINMARK {words} THEEND")
     found = [flat(p) for p in pages(render_quotation(q))]
-    assert len(found) == len(paginate([row_slots(i) for i in q.items], closing_rows(q)))
+    assert len(found) == len(plan(q))
     both = [n for n, page in enumerate(found) if "BEGINMARK" in page or "THEEND" in page]
-    assert len(both) == 1, both
-    assert "BEGINMARK" in found[both[0]] and "THEEND" in found[both[0]]
+    assert both == [1], both
+    assert "BEGINMARK" in found[1] and "THEEND" in found[1]
+    within_the_page(q)
 
 
 @renders
@@ -309,23 +355,18 @@ def test_a4_60_a_long_name_and_town_are_printed_in_full() -> None:
     town = "CHAMARAJANAGARA TALUK HEADQUARTERS " * 2 + "NANJANGUD"
     assert (len(name), len(town)) == (119, 79)
     q.customer.name, q.customer.town = name, town
-    pdf = render_quotation(q)
-    for page in (flat(p) for p in pages(pdf)):
-        for word in (name + " " + town).split():
-            assert word in page, word
+    first, second = (flat(p) for p in pages(render_quotation(q)))
+    for word in (name + " " + town).split():
+        assert word in first and word not in second, word
     # clipped text is still in the PDF, so also check that every line stays inside its block
-    from weasyprint import HTML
-
-    document = HTML(string=quotation_html(q), base_url=str(PDF_DIR / "templates") + "/").render()
-    for sheet in document.pages:
-        boxes = list(_walk(sheet._page_box))
-        block = next(b for b in boxes if _has_class(b, "customer"))
-        assert any(type(b).__name__ == "TextBox" for b in _walk(block))
-        right, bottom = block.position_x + block.width, block.position_y + block.height
-        for box in _walk(block):
-            if type(box).__name__ == "TextBox":
-                assert box.position_x + box.width <= right + 0.5, box.text
-                assert box.position_y + box.height <= bottom + 0.5, box.text
+    boxes = list(_walk(laid_out(q)[0]))
+    block = next(b for b in boxes if _has_class(b, "customer"))
+    assert any(type(b).__name__ == "TextBox" for b in _walk(block))
+    right, bottom = block.position_x + block.width, block.position_y + block.height
+    for box in _walk(block):
+        if type(box).__name__ == "TextBox":
+            assert box.position_x + box.width <= right + 0.5, box.text
+            assert box.position_y + box.height <= bottom + 0.5, box.text
 
 
 @renders
@@ -338,14 +379,11 @@ def test_a4_61_tall_rows_follow_the_plan(change: dict[str, str]) -> None:
     for item in data["items"]:
         item.update(change)
     q = Quotation.model_validate(data)
-    slots = [row_slots(item) for item in q.items]
-    assert min(slots) > 1
-    plan = paginate(slots, closing_rows(q))
+    assert min(row_slots(item) for item in q.items) > 1
+    planned = plan(q)
     found = [flat(p) for p in pages(render_quotation(q))]
-    assert len(found) == len(plan)
-    assert [len(re.findall(r"(?<![\d.,])\d\d (?:SS|WMWM)", page)) for page in found] == [
-        len(rows) for rows in plan
-    ]
+    assert rows_on(found) == [len(rows) for rows in planned]
+    within_the_page(q)
 
 
 @renders

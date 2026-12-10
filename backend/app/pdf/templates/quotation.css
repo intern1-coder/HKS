@@ -4,74 +4,61 @@
 @font-face { font-family: "Tinos"; src: url("../fonts/Tinos-Regular.ttf"); }
 @font-face { font-family: "Tinos"; font-weight: bold; src: url("../fonts/Tinos-Bold.ttf"); }
 
-@page {
-  size: A4 portrait;
-  margin: 87mm 15mm 51mm 15mm;
-  @bottom-right {
-    color: #fff;
-    font: 8pt "Carlito";
-    vertical-align: bottom;
-    padding-bottom: 6mm;
-  }
-}
+/* Every page is one block with everything placed on it (render.py plans the pages). */
+@page { size: A4 portrait; margin: 0; }
 
 body { margin: 0; font: 9.5pt/1.35 "Carlito"; color: #414143; }
 .muted { color: #6f6f72; }
 .small { font-size: 8pt; }
 
-header { position: fixed; top: -79mm; left: 0; width: 180mm; height: 76mm; }
+.page { position: relative; width: 210mm; height: 297mm; break-after: page; }
+.page:last-child { break-after: auto; }
+/* The table and the closing block: from 87mm on page 1, from 40mm on later pages, to 246mm. */
+.content { position: absolute; top: 87mm; left: 15mm; width: 180mm; }
+.later .content { top: 40mm; }
+
 .brand {
-  position: absolute; top: 0; left: 0; width: 56mm; height: 25mm;
+  position: absolute; top: 8mm; left: 15mm; width: 56mm; height: 25mm;
   background: #414143; color: #fff; font-weight: bold; font-size: 13pt;
   line-height: 25mm; text-align: center;
 }
-.title { position: absolute; top: 5mm; right: 0; font-size: 27pt; font-weight: bold; }
-.customer { position: absolute; top: 35.5mm; left: 0; width: 103mm; height: 28mm; line-height: 1.2; overflow-wrap: anywhere; }
+.title { position: absolute; top: 13mm; right: 15mm; font-size: 27pt; font-weight: bold; }
+.customer { position: absolute; top: 43.5mm; left: 15mm; width: 103mm; height: 28mm; line-height: 1.2; overflow-wrap: anywhere; }
 .customer .label { font-size: 8pt; font-weight: bold; color: #6f6f72; }
 /* A long name wraps in a smaller size instead of being cut off. */
 .customer .name { font-size: 16pt; font-weight: bold; }
 .customer .name.long { font-size: 11pt; line-height: 1.2; }
 .customer .name.longest { font-size: 9pt; line-height: 1.2; }
-.meta { position: absolute; top: 39mm; right: 0; width: 75mm; border-collapse: collapse; }
+.meta { position: absolute; top: 47mm; right: 15mm; width: 75mm; border-collapse: collapse; }
 .meta td { padding: 1.5mm 0; }
 .meta .value { text-align: right; font-weight: bold; }
-header::after {
-  content: ""; position: absolute; top: 64mm; left: 0; width: 180mm;
-  border-top: 0.3mm solid #d8d8da;
-}
+.rule { position: absolute; top: 72mm; left: 15mm; width: 180mm; border-top: 0.3mm solid #d8d8da; }
 .strip {
-  position: absolute; top: 67mm; left: 0; width: 172mm; height: 9mm;
+  position: absolute; top: 75mm; left: 15mm; width: 172mm; height: 9mm;
   padding: 0 4mm; background: #f5f5f5; line-height: 9mm; white-space: nowrap;
 }
 .strip .right { float: right; }
 
-/* The footer is fixed so it repeats on every page. Place it from the top: WeasyPrint misplaces the
-   contents of a fixed box placed from the bottom on later pages. */
-footer {
-  position: fixed; top: 160mm; left: -15mm; width: 210mm; height: 50mm;
-  border-top: 0.3mm solid #d8d8da; font-size: 8.5pt;
-}
-footer .band { position: absolute; top: 22.2mm; left: 0; width: 210mm; height: 28mm; background: #414143; }
-footer .icon { position: absolute; top: 7mm; width: 6mm; height: 6mm; }
-/* Every line is its own block: WeasyPrint misplaces later lines of a nested block here. */
-footer .text { position: absolute; white-space: nowrap; }
-footer .first { top: 5mm; }
-footer .second { top: 9.5mm; }
-footer .third { top: 14mm; }
-footer .phone-icon { left: 15mm; }
-footer .phone { left: 25mm; }
-footer .address-icon { left: 65mm; }
-footer .address { left: 75mm; }
-footer .email-icon { left: 137mm; }
-footer .email { left: 147mm; }
+.footer-rule { position: absolute; top: 247mm; left: 0; width: 210mm; border-top: 0.3mm solid #d8d8da; }
+.icon { position: absolute; top: 254mm; width: 6mm; height: 6mm; }
+.text { position: absolute; white-space: nowrap; font-size: 8.5pt; }
+.first { top: 252mm; }
+.second { top: 256.5mm; }
+.third { top: 261mm; }
+.phone-icon { left: 15mm; }
+.text.phone { left: 25mm; }
+.address-icon { left: 65mm; }
+.text.address { left: 75mm; }
+.email-icon { left: 137mm; }
+.text.email { left: 147mm; }
+.band { position: absolute; top: 269.2mm; left: 0; width: 210mm; height: 27.8mm; background: #414143; }
+.number-of { position: absolute; top: 287mm; right: 15mm; color: #fff; font-size: 8pt; }
 
 .lines { width: 180mm; table-layout: fixed; border-collapse: collapse; }
-.lines thead { display: table-header-group; }
 .lines th {
   height: 10mm; padding: 0 2mm; background: #414143; color: #fff;
   font-size: 8pt; font-weight: bold; text-align: left;
 }
-.lines tr { break-inside: avoid; }
 .lines td { height: 12mm; padding: 0 2mm; vertical-align: middle; overflow-wrap: anywhere; }
 .lines tbody tr:nth-child(even) { background: #efeff0; }
 .lines tbody tr:last-child { border-bottom: 0.3mm solid #d8d8da; }
@@ -87,8 +74,7 @@ footer .email { left: 147mm; }
 .lines td.unit, .lines td.quantity, .lines td.rate, .lines td.amount { white-space: nowrap; overflow-wrap: normal; }
 .lines td.tight { font-size: 7.2pt; padding: 0 1mm; }
 
-.break { break-before: page; }
-.closing { break-inside: avoid; display: flow-root; padding-top: 4mm; }
+.closing { display: flow-root; padding-top: 4mm; }
 .note { float: left; width: 98mm; }
 .note .own { margin-top: 1mm; overflow-wrap: anywhere; }
 .totals { float: right; width: 74mm; }

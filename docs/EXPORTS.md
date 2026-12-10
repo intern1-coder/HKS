@@ -13,7 +13,7 @@ The full layout, colours, fonts and field sources are in `docs/pdf/quotation/REA
 next to the two template PDFs. Summary:
 
 - Header on every page: charcoal box with the company name only (no tagline); "QUOTATION" on the right.
-- Customer block (name, phone, town) with Quotation No and Quotation Date; "Quoted by" strip with
+- Page 1 only: customer block (name, phone, town) with Quotation No and Quotation Date; "Quoted by" strip with
   the salesperson and office contact.
 - Table: `#`, Item description, Size / length, Unit, Qty, Rate (₹), Amount (₹); header repeats
   on every page, rows striped, a row never splits, numbering continues across pages.
@@ -21,8 +21,8 @@ next to the two template PDFs. Summary:
   estimated, Note, the quotation's own notes, Terms. Internal notes are never printed.
 - Company phone, address, email and terms are placeholders until the owner sends them (D27) and A6 adds settings.
 - Footer on every page: phone, address, email, charcoal band.
-- Rows per page are fixed: 12 on every page, at most 7 on the page with the totals (see
-  `docs/pdf/quotation/README.md`, "Rows per page"). "Page x of y" on multi-page PDFs, in the bottom band (D42).
+- Rows per page are fixed: 12 on page 1, 16 on each later page; the totals go on a new page when they do not fit
+  (`docs/pdf/quotation/README.md`, "Rows per page"). "Page x of y" on multi-page PDFs, in the bottom band (D42).
 - Per-kg lines (pipes, rods): kg only (D37). Size / length shows size and length option; Qty
   shows the estimated kg until weighed, then the actual kg.gm.
 - Style of the one-page template for every quotation: CAPITAL headings, short item names such as

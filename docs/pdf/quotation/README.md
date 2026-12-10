@@ -36,12 +36,12 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
      thin line above it are removed and that phrase appears nowhere on the PDF (developer,
      2026-12-07).
    - Right: the word "QUOTATION" in large bold charcoal (about 27 pt).
-2. **Customer block** (every page)
+2. **Customer block** (page 1 only)
    - Left: label "QUOTATION TO", customer name (16 pt bold), "Phone: …", "Town/City: …".
    - Right: "Quotation No" and "Quotation Date" labels, values right-aligned in bold.
    - Date format `07 December 2026` (IST).
    - A thin rule below.
-3. **Quoted-by strip** (every page): light grey strip. Left: "Quoted by: <salesperson full
+3. **Quoted-by strip** (page 1 only): light grey strip. Left: "Quoted by: <salesperson full
    name>". Right: "Office Contact: <office phone>".
 4. **Items table** (header row repeats on every page)
 
@@ -82,23 +82,25 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
 
 ## Rows per page
 
-Owner's rule, 2026-12-10: the number of rows on each page is fixed, not left to the layout.
+Owner's rule: the number of rows on each page is fixed, not left to the layout.
 
-- Page 1 follows page 1 of the two-page template and holds **12 rows**.
-- Page 2 follows page 2 of the template and holds **12 rows**; pages 3, 4, 5 and onwards are the same as page 2.
-  Header, customer block, quoted-by strip, table header and footer repeat on every page.
-- The page with the totals, note and terms holds **at most 7 rows**. When 8 to 12 rows are left, that page
-  takes 7 and the rest go to the next page with the totals, so the totals are not alone on a page.
+- Page 1 has the header, customer block, quoted-by strip and footer, and holds **12 rows**.
+- Page 2 and every later page use the page-2 design: header, table header, footer and page number, with **no**
+  customer block or quoted-by strip. They hold **16 rows** (`ROWS_ON_LATER_PAGES` in `backend/app/pdf/render.py`;
+  the owner may tune it from 15 to 18, and the row height follows).
+- Totals, note and terms follow the last row when they fit (no more than 7 rows on page 1, or 11 on a later page);
+  otherwise they go on a new page of the page-2 design.
 
 | Items | Rows per page |
 |---|---|
 | 1 to 7 | all on page 1 with the totals |
-| 8 to 12 | 7, then the rest with the totals |
-| 13 to 19 | 12, then 1 to 7 with the totals |
-| 20 to 24 | 12, 7, then the rest with the totals |
+| 8 to 12 | all on page 1; totals on page 2 |
+| 13 to 23 | 12, then the rest with the totals |
+| 24 to 28 | 12, the rest; totals on a new page |
+| 29 to 39 | 12, 16, then the rest with the totals |
 
-A line whose description and note need more than two lines of text counts as two or more rows, so that no
-row is cut off. A long note on the quotation (500 characters at most) lowers the 7.
+A line whose text is taller than a row counts as two or more rows, so that no row is cut off. A long note on the
+quotation (500 characters at most) leaves fewer rows above the totals.
 
 ## Checked against our rules
 
