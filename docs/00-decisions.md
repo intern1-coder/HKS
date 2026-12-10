@@ -66,6 +66,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
 | D58 | Should confirmed or approved quotations be locked against edits? | Locked by default, with a lock and unlock action on each quotation for users who may edit quotations, every change logged (asked 2026-12-10). `QUOTATION_EDIT_LOCK` is only the default of new quotations | BUSINESS_RULES §4, API |
+| D59 | **The quotation PDF follows the owner's two reference PDFs exactly** (one page, and two pages or more): their contact details, note and three terms; no "Estimate" wording and no discount or round-off rows on the PDF; `rft` is printed `ft`; the customer block and Quoted By are on every page. The tagline stays removed (D43). Replaces, for the quotation PDF only, the D52 note wording, the dropped delivery term, the D27 placeholders and the estimate mark of BUSINESS_RULES §2. Stored data is unchanged. | owner, 2026-12-10 |
 | D55 | Precision of millimetre sizes: `docs/DATABASE.md` says integer mm, but the dummy catalog has 1.2 mm sheets and 19.05 mm pipes. | The API sends `size_mm` and `thickness_mm` as decimal strings with at most 2 decimals; A3 built `numeric(7,2)` (up to 99999.99). | DATABASE §product_variants, API |
 
 ## Deferred to deployment phase
