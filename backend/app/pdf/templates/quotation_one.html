@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Quotation {{ q.number }}</title>
 <link rel="stylesheet" href="quotation.css">
-<style>.lines td { height: {{ row_mm }}mm; }</style>
+<style>{% for height in row_mm %}#p{{ loop.index }} td { height: {{ "%.2f"|format(height - 1.1) }}mm; }{% endfor %}</style>
 </head>
 <body class="one">
 {# The one-page reference: uppercase headings, totals beside the note. #}
@@ -17,7 +17,7 @@
 {{ parts.heading(company.name|upper, "QUOTATION") }}
 {{ parts.customer(q, company, date, words) }}
   <div class="content">
-{{ parts.table(pages[0], words) }}
+{{ parts.table(pages[0], words, 1) }}
 {{ parts.closing(q, company, money, words) }}
   </div>
 {{ parts.footer(company) }}

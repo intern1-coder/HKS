@@ -36,12 +36,12 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
      thin line above it are removed and that phrase appears nowhere on the PDF (developer,
      2026-12-07).
    - Right: the word "QUOTATION" in large bold charcoal (about 27 pt).
-2. **Customer block** (page 1 only)
+2. **Customer block** (every page, D59)
    - Left: label "QUOTATION TO", customer name (16 pt bold), "Phone: …", "Town/City: …".
    - Right: "Quotation No" and "Quotation Date" labels, values right-aligned in bold.
    - Date format `07 December 2026` (IST).
    - A thin rule below.
-3. **Quoted-by strip** (page 1 only): light grey strip. Left: "Quoted by: <salesperson full
+3. **Quoted-by strip** (every page): light grey strip. Left: "Quoted by: <salesperson full
    name>". Right: "Office Contact: <office phone>".
 4. **Items table** (header row repeats on every page)
 
@@ -59,11 +59,10 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
    A thin rule after the last row.
 5. **Totals and note** (last page only, kept together)
    - Right: "Sub Total" row, then a charcoal "TOTAL" box with white bold `₹ 63,765.00`.
-   - Discount and round-off rows appear between them only when not zero (BUSINESS_RULES §2).
-   - Left (one page) or below (two pages): "NOTE" with the note text from settings:
-     "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. Rates are valid for 15 days." (D52; the sample PDFs still show the older
-     "finalized after weighing at delivery", which is fixed in the final PDFs like D42 and D43.)
-6. **Terms & Conditions** (last page only): Tinos heading, bullet list from settings.
+   - No discount row, round-off row or "Estimate" wording (D59).
+   - Left (one page) or below (two pages): "NOTE": "Pipe and rod amounts are finalized after weighing at
+     delivery. Rates are valid for 15 days." (D59), then the quotation's own note when it has one.
+6. **Terms & Conditions** (last page only): Tinos heading, bullet list from settings; the three terms of the references (D59).
 7. **Footer** (every page, fixed to the bottom, D40): thin rule; three columns, each a small
    charcoal line icon to the left of its label and value: phone handset left (about 15 mm from
    the left edge), map pin centre (Address, two lines), envelope right (Email). Then a charcoal
@@ -86,21 +85,22 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
 note) and `quotation_many.html` the two-page reference (title-case headings, totals above the note). Positions
 are measured from the two references.
 
-- **One page** when the lines, totals, note and terms fit above the footer: up to 7 ordinary lines (6 with both a
-  discount and a round off). The rows are 12.7 mm, down to 12 mm when that is what makes seven fit.
-- **Otherwise** page 1 holds **12 rows** and no totals; page 2 and every later page repeat the header and table
-  head, with no customer block or quoted-by strip, and hold **16 rows** (`ROWS_ON_LATER_PAGES` in
-  `backend/app/pdf/render.py`; the owner may tune it from 15 to 18, and the row height follows).
-- Totals, note and terms are on the last page: below the rows when no more than 10 rows are on it, otherwise on a
+- **One page** when the lines, totals, note and terms fit above the footer: up to 7 ordinary lines. The rows are
+  12.7 mm, less (down to 12 mm) when that is what makes seven fit.
+- **Otherwise** page 1 holds **12 rows** and no totals; page 2 and every later page have the header, customer block,
+  quoted-by strip and table head, and hold up to **16 rows** (`ROWS_ON_LATER_PAGES` in
+  `backend/app/pdf/render.py`; the owner may tune it from 15 to 18). Rows are 12 mm, as on the references, and
+  shrink only on a page that has more rows than fit at 12 mm (16 rows are 9.2 mm).
+- Totals, note and terms are on the last page: below the rows when no more than 8 rows are on it, otherwise on a
   page of their own.
 
 | Items | Layout and rows per page |
 |---|---|
 | 1 to 7 | one page |
 | 8 to 12 | 2 pages: all the rows, then the totals |
-| 13 to 22 | 12, then the rest with the totals |
-| 23 to 28 | 12, the rest; totals on a new page |
-| 29 to 38 | 12, 16, then the rest with the totals |
+| 13 to 20 | 12, then the rest with the totals |
+| 21 to 28 | 12, the rest; totals on a new page |
+| 29 to 36 | 12, 16, then the rest with the totals |
 
 A line whose text is taller than a row counts as two or more rows, so that no row is cut off. A long note on the
 quotation (500 characters at most) leaves room for fewer rows.
@@ -109,16 +109,11 @@ quotation (500 characters at most) leaves room for fewer rows.
 
 | Reference | Printed | Why |
 |---|---|---|
-| "Stainless Steel and HPL Sheets" and a thin line under the name | name only, centred in the box | D43 |
-| real phone, address, email, office contact | made-up placeholders | D27: the owner sends them; settings in A6 |
-| "finalized after weighing at delivery" | "final after weighing (kg.gm) when the bill is made" | D52 |
-| three terms | two: the delivery line is left out | D48, no delivery step |
-| no estimate mark | "Estimate" under the total when a weight is estimated | BUSINESS_RULES §2 |
-| no page numbers | "Page x of y" in the bottom band when there is more than one page | D42 |
-| page 2 repeats the customer block and quoted-by strip | header and table head only | 16 rows per page |
-| unit "ft" | "rft" | the unit list has no "ft" (D38) |
-| no discount or round-off rows | shown between Sub Total and TOTAL when not zero | BUSINESS_RULES §2 |
-| footer icons | redrawn; the phone handset differs slightly | the references are PDFs, not artwork |
+| "Stainless Steel and HPL Sheets" and a thin line under the name | name only, centred in the box (about 3 mm lower) | D43 |
+| no page numbers in the files | "Page x of y" in the bottom band when there is more than one page | D42, D59 |
+
+The footer icons are the vector paths of the references. Text positions match within 0.8 mm, apart from the name. Things the
+references never show are printed when a quotation has them: its own note, a line note, "Rev n" after the number.
 
 ## Checked against our rules
 
@@ -127,11 +122,11 @@ quotation (500 characters at most) leaves room for fewer rows.
 | No images in quotations | no raster images; only three vector footer icons | OK (icons kept, D40) |
 | No GST, tax % or GSTIN (D11) | none | OK |
 | Salesperson shown above the items | "Quoted by" strip | OK |
-| Weights note for pipes and rods | note under totals | OK |
+| Weights note for pipes and rods | note under totals | OK (D59 wording) |
 | 15-day validity matches the 15-day delete | "Rates are valid for 15 days." | OK |
 | Number format | `LE/QTN/2026/001` | Adopted (D36) |
 | Pipes and rods | Qty in kg only | Adopted (D37) |
 | Units and items | placeholders incl. `ft` | Final list from the developer (D38) |
 | One style | one-page CAPITALS and "SS" vs two-page Title Case | One-page style (D39) |
 | Page numbers | none in the template | "Page 1 of 2" in the bottom band (D42) |
-| Note text | "finalized after weighing at delivery" | Reworded, no delivery step (D52) |
+| Note text | "finalized after weighing at delivery" | Kept as on the references (D59) |

@@ -35,9 +35,16 @@ from app.schemas.quotations import Quotation
 
 SignedIn = Callable[..., Awaitable[httpx.AsyncClient]]
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "pdf"
-NOTE = (
-    "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made. "
-    "Rates are valid for 15 days."
+NOTE = "Pipe and rod amounts are finalized after weighing at delivery. Rates are valid for 15 days."
+TERMS = (
+    "Please verify grade, size and quantity before confirming the order.",
+    "Delivery timelines are subject to stock availability.",
+    "Order confirmation is subject to acceptance of this quotation.",
+)
+PHONE, EMAIL = "9784656493", "lakshmienterprises8998@gmail.com"
+ADDRESS = (
+    "2844, Halladakeri Main Rd, Lashkar Mohalla,",
+    "Mandi Mohalla, Mysuru, Karnataka 570001",
 )
 
 
@@ -144,7 +151,7 @@ def test_a4_31_html_escapes_text_and_names_no_tax() -> None:
     html = quotation_html(Quotation.model_validate(data))
     assert "<img" not in html and "<script" not in html
     assert "INTERNAL-ONLY-MARKER" not in html
-    for word in ("GST", "HSN", "delivery", "Stainless Steel and HPL Sheets"):
+    for word in ("GST", "HSN", "Stainless Steel and HPL Sheets", "Estimate"):
         assert word not in html
 
 
@@ -194,22 +201,31 @@ def test_a4_27_31_39_text_of_the_one_page_template() -> None:
             "TOTAL",
             "₹ 63,765.00",
             "Terms & Conditions",
+            *TERMS,
             "Phone",
             "Address",
             "Email",
-            "office@example.test",
         ],
     )
-    for part in NOTE.split():
-        assert part in text
+    for part in (*NOTE.split(), *ADDRESS, EMAIL, f"Office Contact: {PHONE}"):
+        assert part in text, part
     assert "Stainless Steel and HPL Sheets" not in text
-    assert "delivery" not in text.lower()
     assert "Page" not in text
-    for banned in ("GST", "GSTIN", "HSN", "CGST", "SGST", "IGST", "%", "INTERNAL-ONLY-MARKER"):
+    for banned in (
+        "GST",
+        "GSTIN",
+        "HSN",
+        "CGST",
+        "SGST",
+        "IGST",
+        "%",
+        "INTERNAL-ONLY-MARKER",
+    ):
         assert banned not in text, banned
     no_images(pdf)
 
 
+@renders
 def test_a4_28_two_pages() -> None:
     pdf = render_quotation(Quotation.model_validate(fixture("quotation-18-lines")))
     first, second = (flat(p) for p in pages(pdf))
@@ -221,15 +237,19 @@ def test_a4_28_two_pages() -> None:
             "Lakshmi Enterprises",
             "Quotation",
             "Item Description",
-            "office@example.test",
-            "+91 90000 00000",
+            "Quotation To",
+            "Quoted By:",
+            "Quotation No",
+            "Customer Name",
+            EMAIL,
+            PHONE,
         ):
             assert part in page, part
-    for part in ("Quotation To", "Quoted By:", "Quotation No", "Customer Name"):
-        assert part in first and part not in second, part
     for part in ("Subtotal", "Total", "Note", "Terms & Conditions"):
         assert part not in first and part in second, part
     assert "₹ 1,18,695.00" in second
+    for part in (*NOTE.split(), *TERMS):
+        assert part in second, part
     assert "Page 1 of 2" in first and "Page 2 of 2" in second
     for capitals in ("QUOTATION", "ITEM DESCRIPTION", "TOTAL", "NOTE"):
         assert capitals not in first + second, capitals
@@ -237,7 +257,7 @@ def test_a4_28_two_pages() -> None:
 
 
 # Rows per page for so many ordinary lines. Up to 7 fit on one page with the totals; longer
-# quotations have 12 rows on page 1 and 16 on each later page, the totals below at most 10 rows of a
+# quotations have 12 rows on page 1 and 16 on each later page, the totals below at most 8 rows of a
 # later page. 0 is a page that holds only the totals.
 LAYOUT = {
     1: [1],
@@ -247,16 +267,31 @@ LAYOUT = {
     12: [12, 0],
     13: [12, 1],
     18: [12, 6],
-    22: [12, 10],
-    23: [12, 11, 0],
+    20: [12, 8],
+    21: [12, 9, 0],
+    22: [12, 10, 0],
     28: [12, 16, 0],
     29: [12, 16, 1],
-    38: [12, 16, 10],
-    39: [12, 16, 11, 0],
+    36: [12, 16, 8],
+    37: [12, 16, 9, 0],
     45: [12, 16, 16, 1],
 }
-ONE = ("LAKSHMI ENTERPRISES", "QUOTATION TO", "ITEM DESCRIPTION", "Sub Total", "TOTAL", "NOTE")
-MANY = ("Lakshmi Enterprises", "Quotation To", "Item Description", "Subtotal", "Total", "Note")
+ONE = (
+    "LAKSHMI ENTERPRISES",
+    "QUOTATION TO",
+    "ITEM DESCRIPTION",
+    "Sub Total",
+    "TOTAL",
+    "NOTE",
+)
+MANY = (
+    "Lakshmi Enterprises",
+    "Quotation To",
+    "Item Description",
+    "Subtotal",
+    "Total",
+    "Note",
+)
 
 
 def rows_on(pages_text: list[str]) -> list[int]:
@@ -274,9 +309,9 @@ def test_a4_29_rows_per_page(count: int, rows: list[int]) -> None:
 def test_a4_29_long_text_takes_more_rows() -> None:
     q = with_lines(2, description="x" * 150)
     assert [row_slots(item) for item in q.items] == [2, 1]
-    assert render.closing_rows(q) == 10
+    assert render.closing_rows(q) == 8
     q.notes = "y" * 500
-    assert render.closing_rows(q) < 10
+    assert render.closing_rows(q) < 8
 
 
 @renders
@@ -290,8 +325,7 @@ def test_a4_29_the_pdf_has_exactly_those_rows(count: int) -> None:
         assert part in found[-1] and all(part not in p for p in found[:-1]), part
     for number, page in enumerate(found, 1):
         assert (f"Page {number} of {len(found)}" in page) is (len(found) > 1)
-        assert (to in page) is (number == 1)
-        assert brand in page and "office@example.test" in page
+        assert brand in page and to in page and EMAIL in page
         assert (head in page) is bool(LAYOUT[count][number - 1])
     within_the_page(q)
 
@@ -308,7 +342,7 @@ def test_a4_29_the_owner_may_tune_the_later_rows(
 
 
 @renders
-@pytest.mark.parametrize("count", [6, 7, 22])
+@pytest.mark.parametrize("count", [6, 7, 20])
 @pytest.mark.parametrize("notes", [None, "word " * 99])
 def test_a4_29_the_totals_fit_where_they_are_put(count: int, notes: str | None) -> None:
     q = with_lines(count)
@@ -331,7 +365,13 @@ def test_a4_29_a_tall_row_is_not_split() -> None:
 
 @pytest.mark.parametrize(
     ("count", "discount", "layout"),
-    [(6, 0, "one"), (7, 0, "one"), (8, 0, "many"), (6, 50000, "one"), (7, 50000, "many")],
+    [
+        (6, 0, "one"),
+        (7, 0, "one"),
+        (8, 0, "many"),
+        (6, 50000, "one"),
+        (7, 50000, "one"),
+    ],
 )
 def test_a4_71_the_layout_follows_the_fit(count: int, discount: int, layout: str) -> None:
     q = with_lines(count)
@@ -395,6 +435,13 @@ def test_a4_72_the_layout_matches_the_references(
 
 
 @renders
+def test_a4_73_running_feet_are_printed_as_ft() -> None:
+    q = with_lines(1, unit="rft", pricing_basis="per_unit", quantity="24")
+    text = flat(pages(render_quotation(q))[0])
+    assert " ft 24 " in text and "rft" not in text
+
+
+@renders
 def test_a4_59_large_numbers_are_not_broken() -> None:
     data = fixture("quotation-6-lines")
     big = [(10_000_000, 100_000_000), (99_999_999_900, 10**12), (10**12, 10**12)]
@@ -426,7 +473,7 @@ def test_a4_60_a_long_name_and_town_are_printed_in_full() -> None:
     q.customer.name, q.customer.town = name, town
     first, second = (flat(p) for p in pages(render_quotation(q)))
     for word in (name + " " + town).split():
-        assert word in first and word not in second, word
+        assert word in first and word in second, word
     # clipped text is still in the PDF, so also check that every line stays inside its block
     boxes = list(_walk(laid_out(q)[0]))
     block = next(b for b in boxes if _has_class(b, "customer"))
@@ -441,7 +488,10 @@ def test_a4_60_a_long_name_and_town_are_printed_in_full() -> None:
 @renders
 @pytest.mark.parametrize(
     "change",
-    [{"size_label": "1 in OD x 1.2 mm round, polished " * 5}, {"description": "WMWM " * 30}],
+    [
+        {"size_label": "1 in OD x 1.2 mm round, polished " * 5},
+        {"description": "WMWM " * 30},
+    ],
 )
 def test_a4_61_tall_rows_follow_the_plan(change: dict[str, str]) -> None:
     data = with_lines(19).model_dump(mode="json")
@@ -487,15 +537,13 @@ async def test_a4_32_34_the_pdf_matches_the_stored_quotation(api: Api, signed_in
             "61,951.25",
             "Sub Total",
             f"₹ {inr(q['subtotal_paise'])}",
-            "Discount",
-            "₹ 500.00",
-            "Round off",
-            f"₹ {inr(q['round_off_paise'])}",
             "TOTAL",
             f"₹ {inr(q['total_paise'])}",
-            "Estimate",
         ],
     )
+    assert q["discount_paise"] and q["has_estimates"]
+    for part in ("Discount", "Round off", "Estimate", "500.00"):
+        assert part not in text, part
     assert "lengths" not in text and " 10 245.00" not in text
     events = (await c.get(f"/api/quotations/{q['id']}/events")).json()
     assert events[-1]["type"] == "pdf_generated"
@@ -503,7 +551,6 @@ async def test_a4_32_34_the_pdf_matches_the_stored_quotation(api: Api, signed_in
     plain, _ = await reach(c, "confirmed", items=[pipe(estimated_grams=180250)])
     text = flat(pages((await c.get(f"/api/quotations/{plain['id']}/pdf")).content)[0])
     assert "kg 180.250 245.00 44,161.25" in text
-    assert "Discount" not in text and "Round off" not in text
 
 
 async def test_a4_33_draft_has_no_pdf(api: Api, signed_in: SignedIn) -> None:

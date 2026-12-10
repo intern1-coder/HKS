@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <title>Quotation {{ q.number }}</title>
 <link rel="stylesheet" href="quotation.css">
-<style>.lines td { height: {{ row_mm }}mm; }</style>
+<style>{% for height in row_mm %}#p{{ loop.index }} td { height: {{ "%.2f"|format(height - 1.1) }}mm; }{% endfor %}</style>
 </head>
 <body class="many">
 {# The two-page reference: title-case headings, totals above the note. Each page is one block with
-   the rows render.py planned for it; the customer block is on page 1 only. #}
+   the header, customer block and the rows render.py planned for it. #}
 {% import "_parts.html" as parts %}
 {% set words = {
   "to": "Quotation To", "by": "Quoted By:", "description": "Item Description", "size": "Size / Length",
   "unit": "Unit", "quantity": "Qty", "rate": "Rate (₹)", "amount": "Amount (₹)",
   "subtotal": "Subtotal", "total": "Total", "note": "Note"} %}
 {% for page in pages %}
-<section class="page{% if not loop.first %} later{% endif %}">
+<section class="page">
 {{ parts.heading(company.name, "Quotation") }}
-{% if loop.first %}{{ parts.customer(q, company, date, words) }}{% endif %}
+{{ parts.customer(q, company, date, words) }}
   <div class="content">
-{% if page %}{{ parts.table(page, words) }}{% endif %}
+{% if page %}{{ parts.table(page, words, loop.index) }}{% endif %}
 {% if loop.last %}{{ parts.closing(q, company, money, words) }}{% endif %}
   </div>
 {{ parts.footer(company) }}

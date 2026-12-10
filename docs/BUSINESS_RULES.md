@@ -36,7 +36,7 @@ Quotation totals:
 - `subtotal = Σ line amounts`
 - `total = subtotal − discount + round_off`; `round_off` brings the total to the nearest rupee
   (−50 to +50 paise) when "round off" is on.
-- `has_estimates = any per_kg line without actual weight`. Shown as "Estimate" on screen and PDF.
+- `has_estimates = any per_kg line without actual weight`. Shown as "Estimate" on screen and on the bill preview; the quotation PDF does not print it (D59).
 - Taxes: rates include all taxes. No GST lines, tax percentages or GSTIN anywhere [D11, D12].
 
 ## 3. Quotation statuses

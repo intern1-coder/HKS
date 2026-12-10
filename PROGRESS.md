@@ -73,8 +73,9 @@ FR-113, NFR-03 to NFR-05, NFR-07, NFR-08 (server side). Decisions: D10 default, 
   routes, quotation PDF (`backend/app/pdf`, WeasyPrint, bundled Carlito and Tinos).
 - **Edit lock (D58, default on):** confirmed and approved quotations refuse edits. `QUOTATION_EDIT_LOCK=false`
   gives FR-51 and FR-52.
-- **PDF rows (owner, 2026-12-10):** 12 per page, at most 7 on the page with totals; page 2 onwards as page 2 of
-  the template.
+- **PDF (owner, 2026-12-10, D59):** two layouts matching the owner's one-page and two-page references, chosen by
+  fit: one page up to 7 ordinary lines; else 12 rows on page 1 and up to 16 on each later page, header and customer
+  block on every page, totals on the last. Differences left: no tagline (name centred, D43) and "Page x of y".
 - The CI backend job installs Pango and sets `REQUIRE_PDF=1`; the docker job renders a PDF in the API image.
 
 ### Commands and results (final code)
@@ -83,8 +84,8 @@ FR-113, NFR-03 to NFR-05, NFR-07, NFR-08 (server side). Decisions: D10 default, 
 | `uv run ruff check . ../tests`, `ruff format --check . ../tests`, `uv run mypy app scripts`, `uv lock --check` | passed; 89 files formatted; mypy 52 files |
 | `uv run python scripts/export_openapi.py --check`; `npm run check:api`, `lint`, `typecheck` | up to date; exit 0 |
 | `npm test` | Vitest 7 passed |
-| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` (Windows, db on 55432) | 414 passed, 24 skipped (PDF rendering: no Pango on Windows), 4 deselected |
-| the same inside the API image with `REQUIRE_PDF=1` | 438 passed, 4 deselected, none skipped |
+| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` (Windows, db on 55432) | 428 passed, 39 skipped (PDF rendering: no Pango on Windows), 4 deselected |
+| the same inside the API image with `REQUIRE_PDF=1` | 467 passed, 4 deselected, none skipped |
 | Compose stack up, `uv run pytest ../tests/integration -m "s3 or live"`, render a PDF in the `api` container | 4 passed; `%PDF-1.7` |
 
 Review: independent `verifier` (fresh context) **rejected** the first version: numbers and units broken on the PDF,
@@ -93,13 +94,15 @@ ignoring the size column, empty `QUOTATION_EDIT_LOCK` stopping startup, free-tex
 (cases A4-59 to A4-64) and the commands above run after the fixes. The fixes were **not** reviewed again.
 
 ### Cases
-A4: 64 Pass, 0 Fail.
+A4: 73 Pass, 0 Fail. The lock toggle (D58) and the D59 PDF changes were **not** reviewed by an independent verifier.
 
 ### For the developer and owner (open)
 - **Is the edit lock right?** With it on, a wrong item on a confirmed quotation means cancel and make a new one.
 - Confirm takes no `version`: a second device can save between the screen the customer saw and Done.
 - Editing an old draft writes its customer name and town over newer ones in the customer record.
-- Company phone, address, email and terms on the PDF are placeholders (D27); the template's delivery line is left out.
+- The PDF prints no discount or round-off row (D59): with either one, TOTAL differs from Sub Total with nothing
+  on the page to explain it.
+- Company contacts on the PDF are now the real ones of the references (D59); settings in A6.
 - A rate of 0 counts as "not priced" and blocks confirm.
 - Approve is not refused after 15 days; the purge job (A6) removes unapproved ones.
 - Files outside the backend lane list: `.github/workflows/ci.yml`, `.env.example`,

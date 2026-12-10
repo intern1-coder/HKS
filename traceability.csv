@@ -18,7 +18,7 @@ FR-30,Done opens confirmation screen for the customer,Must,B4,"B4-08",Not starte
 FR-31,Confirm with server timestamp,Must,A4/B4,"A4-11,A4-12,B4-09,A4-49",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-32,PDF/share/print only after confirm,Must,A4/B4,"A4-33,B4-09,B4-12,A4-58",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-40,Quotation PDF saved and shared,Must,A4/B4,"A4-26,B4-10,B4-22",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
-FR-41,PDF in owner's format (D30),Must,A4/B4,"A4-27,A4-28,A4-29,A4-34,B4-11,A4-39",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
+FR-41,PDF in owner's format (D30),Must,A4/B4,"A4-27,A4-28,A4-29,A4-34,B4-11,A4-39,A4-71,A4-72,A4-73",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-42,No images in quotations,Must,A4/B4,"A4-22,A4-30,B4-10",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-50,Edit any unbilled quotation,Must,A4/B4,"B4-12,A4-40,A4-41,A4-42,A4-65,A4-68,A4-69",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-51,Editing confirmed returns to draft,Must,A4/B4,"A4-13,B4-12",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
