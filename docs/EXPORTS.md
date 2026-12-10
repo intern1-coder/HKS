@@ -17,7 +17,9 @@ next to the two template PDFs. Summary:
   the salesperson and office contact.
 - Table: `#`, Item description, Size / length, Unit, Qty, Rate (₹), Amount (₹); header repeats
   on every page, rows striped, a row never splits, numbering continues across pages.
-- Last page only: Sub Total, (Discount, Round off when not zero), TOTAL box, Note, Terms.
+- Last page only: Sub Total, (Discount, Round off when not zero), TOTAL box, "Estimate" when any amount is
+  estimated, Note, the quotation's own notes, Terms. Internal notes are never printed.
+- Company phone, address, email and terms are placeholders until the owner sends them (D27) and A6 adds settings.
 - Footer on every page: phone, address, email, charcoal band.
 - Page count follows the lines automatically: about 6 to 7 lines fit on one page; more lines flow
   to a second page (about 12 lines per continuing page). "Page x of y" on multi-page PDFs, in the bottom band (D42).

@@ -65,6 +65,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives. Until then the seed uses the **DUMMY** catalog `backend/scripts/data/sample_catalog.json` (made-up example data, not the shop's items or prices) | BUSINESS_RULES §2, PRODUCT_CATALOG |
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
+| D58 | Should confirmed or approved quotations be locked against edits? | Locked (409 `quotation_locked`), as asked on 2026-12-10; `QUOTATION_EDIT_LOCK=false` gives FR-51 and FR-52 (and D15) instead | BUSINESS_RULES §4, API |
 | D55 | Precision of millimetre sizes: `docs/DATABASE.md` says integer mm, but the dummy catalog has 1.2 mm sheets and 19.05 mm pipes. | The API sends `size_mm` and `thickness_mm` as decimal strings with at most 2 decimals; A3 built `numeric(7,2)` (up to 99999.99). | DATABASE §product_variants, API |
 
 ## Deferred to deployment phase
