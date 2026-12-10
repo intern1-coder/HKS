@@ -40,6 +40,10 @@
 | `reports.view` (reports, D50/D51) | ✓ | | | ✓ |
 | `settings.edit`, `users.manage` | ✓ | | | |
 
+`catalog.edit` covers creating and deleting catalog entries. **Editing** them (categories, products, sizes and
+rates) is open to every signed-in user, accountant and sales included (D56); each change is marked with
+`edited_at` and `edited_by`, but earlier values are not kept.
+
 The list lives in `backend/app/domain/permissions.py` and is returned by `/api/me`; the UI hides
 what the API would refuse.
 Owner cannot deactivate themselves or remove the last active owner.
@@ -64,10 +68,3 @@ Owner cannot deactivate themselves or remove the last active owner.
   application does.
 - `COOKIE_SECURE=true`, a random `SESSION_SECRET` of 32+ characters and no `MOCK_API` (the application
   refuses to start otherwise); the first owner made with `scripts/create_owner.py`.
-- **Upload size.** The application reads at most 10 MB of an uploaded image into memory, but the web
-  framework receives the whole multipart body before the permission check. Set a request body limit at
-  the reverse proxy for `POST /api/products/{id}/images` (for example 12 MB), and confirm on staging that
-  a larger body is refused by the proxy.
-- **Catalog bucket.** `S3_PUBLIC_BASE_URL` must be the public https address of the catalog bucket (the
-  application refuses to start in staging and production without it); the bucket allows public read of
-  `products/` only and no listing, and the private bucket stays closed.

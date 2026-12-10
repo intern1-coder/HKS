@@ -45,6 +45,8 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D29 | Screens are designed in **Google Stitch** and finished in **Figma** (`docs/DESIGN.md`). | devvvv, 2026-12-07 |
 | D53 | **SeaweedFS** is the S3-compatible server in local Docker Compose and CI (ADR 0008). MinIO stopped publishing Docker images (October 2025) and its repository was archived (April 2026). App code stays plain S3 through boto3, so the hosted storage provider (deployment phase, D33) is unaffected. | devvvv, 2026-12-08 |
 | D54 | **Development phase is local only.** All development and testing run on the developer's machine (Docker Compose stack, `npm run dev`, the automated tests) and in CI. Nothing about hosting, branch previews or deployment is set up, tested or required now. Hosting is chosen, set up and tested on the real hosts in a later **deployment phase** (see "Deferred to deployment phase" below). Host names in the docs (Vercel, Render, Supabase and others) are **examples, not decisions**. | devvvv, 2026-12-08 |
+| D56 | **Editing the catalog is open to every signed-in user** (owner, sales, office, accountant): categories, products and sizes, including rates. Each changed row is marked `edited` with time and user. Creating and deleting stay `catalog.edit`. | owner, 2026-12-09 |
+| D57 | **No product images.** Image upload, storage, tables and API are removed from the catalog; the gallery in the app and website is dropped until the owner asks again. | owner, 2026-12-09 |
 
 ## Open (owner to answer; default is what we build)
 
@@ -56,14 +58,14 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D19 | 15-day deletion counted from creation or from last edit? Do cancelled ones go too? Keep a trash bin? | From creation; draft, confirmed and cancelled deleted; no trash | BUSINESS_RULES §6 |
 | D20 | Which customer fields beyond name, phone, town? | Optional address (no GSTIN, D11) | DATABASE §customers |
 | D21 | Website languages | English first; Kannada/Hindi later | Phase C |
-| D24 | Confirm product list, sizes, grades; who takes product photos | Taxonomy in PRODUCT_CATALOG as draft | A3, B3 |
+| D24 | Confirm product list, sizes, grades | Taxonomy in PRODUCT_CATALOG as draft | A3, B3 |
 | D25 | Logo and brand colours: existing or new? | New simple wordmark designed in Figma | DESIGN |
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
-| D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives. Until then the seed uses the **SAMPLE** catalog `backend/scripts/data/sample_catalog.json` (placeholder data from what Indian SS traders commonly stock, P0) | BUSINESS_RULES §2, PRODUCT_CATALOG |
+| D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives. Until then the seed uses the **DUMMY** catalog `backend/scripts/data/sample_catalog.json` (made-up example data, not the shop's items or prices) | BUSINESS_RULES §2, PRODUCT_CATALOG |
 | D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
-| D55 | Precision of millimetre sizes: `docs/DATABASE.md` says integer mm, but the sample catalog has 1.2 mm sheets and 19.05 mm pipes. | The API sends `size_mm` and `thickness_mm` as decimal strings with at most 2 decimals; A3 built `numeric(7,2)` (up to 99999.99). | DATABASE §product_variants, API |
+| D55 | Precision of millimetre sizes: `docs/DATABASE.md` says integer mm, but the dummy catalog has 1.2 mm sheets and 19.05 mm pipes. | The API sends `size_mm` and `thickness_mm` as decimal strings with at most 2 decimals; A3 built `numeric(7,2)` (up to 99999.99). | DATABASE §product_variants, API |
 
 ## Deferred to deployment phase
 
@@ -73,7 +75,7 @@ or tested until the deployment phase (D54). Host names are examples, not decisio
 | ID | Question | Current plan (example only, confirmed in the deployment phase) | Affects |
 |---|---|---|---|
 | D28 | Where do the two front ends run? | The app has exactly two front ends, `frontend/staff` and `frontend/web`. Plan: each becomes its own Vercel project in the client's own Vercel account (the developer said on 2026-12-07 to use Vercel; on 2026-12-08 that Vercel is an example until the client's account exists). Branch previews are not used during development. ADR 0006. | DEPLOYMENT |
-| D33 | Where do the API, worker and PostgreSQL run, and which S3 provider holds images? Vercel cannot run the worker or PostgreSQL. | Examples: one small server in an Indian region with Docker Compose (ADR 0006), or managed hosts such as Render (API, worker) and Supabase (PostgreSQL, storage). Front ends would rewrite `/api/*` to it. | DEPLOYMENT |
+| D33 | Where do the API, worker and PostgreSQL run, and which S3 provider holds exports? Vercel cannot run the worker or PostgreSQL. | Examples: one small server in an Indian region with Docker Compose (ADR 0006), or managed hosts such as Render (API, worker) and Supabase (PostgreSQL, storage). Front ends would rewrite `/api/*` to it. | DEPLOYMENT |
 | D22 | Monthly hosting budget (front-end host plan, API + worker + PostgreSQL host, object storage, backups) | Local Docker during development; paid hosting chosen in the deployment phase, before go-live | DEPLOYMENT |
 | D23 | Domain name and who owns it | Buy in the deployment phase, before go-live | DEPLOYMENT |
 

@@ -64,7 +64,7 @@ the deployment phase, send the preview link with three lines on what to try.
 | `SESSION_SECRET` | api | HMAC for session and CSRF tokens |
 | `CORS_ORIGINS` | api | staff and website origins |
 | `S3_ENDPOINT_URL`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | api, worker | object storage (SeaweedFS locally) |
-| `S3_BUCKET_CATALOG`, `S3_BUCKET_PRIVATE` | api, worker | product images (public read), exports (private) |
+| `S3_BUCKET_CATALOG`, `S3_BUCKET_PRIVATE` | api, worker | catalog bucket (unused since D57), exports (private) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | worker, staff | Web Push |
 | `TURNSTILE_SECRET_KEY`, `VITE_TURNSTILE_SITE_KEY` | api, web | spam protection |
 | `WEBSITE_BUILD_HOOK_URL` | worker | rebuild the pre-rendered website when the catalog changes (D32) |

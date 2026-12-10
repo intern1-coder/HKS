@@ -15,9 +15,9 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
 | S1 | Login | `/login` | email, password, error without revealing which is wrong | B2 |
 | S2 | Install help | `/install` | Android and iPhone steps; auto-card on iPhone Safari | B2 |
 | S3 | Home | `/` | **New quotation** and **New bill** buttons side by side; counts (drafts, to approve, approved to bill, bill drafts, new enquiries), expiring soon | B6 |
-| S4 | Catalog categories | `/catalog` | category grid with images | B3 |
+| S4 | Catalog categories | `/catalog` | category grid | B3 |
 | S5 | Product list | `/catalog/[category]` | search, filter by grade/size | B3 |
-| S6 | Product detail | `/catalog/p/[slug]` | full-screen swipe gallery, specs, sizes, staff rate | B3 |
+| S6 | Product detail | `/catalog/p/[slug]` | specs, sizes, staff rate, "edited" mark, edit | B3 |
 | S7 | Quotation editor | `/quotations/new`, `/quotations/[id]/edit` | customer (phone first, autofill), lines, sticky totals bar, Done (to confirmation) | B4 |
 | S8 | Add item sheet | bottom sheet in S7 | search → variant → unit-aware quantity → rate | B4 |
 | S9 | Confirmation | `/quotations/[id]/review` | PDF-like read-only view shown to the customer; Done = confirm; then PDF / Share / Print | B4 |
@@ -28,7 +28,7 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
 | S14 | Bill confirmation | `/bills/[id]/confirm` | line-by-line check, "Items and quantities checked" tick, Issue bill, then Bill PDF / Share / Print | B5 |
 | S15 | Enquiries inbox | `/enquiries` | unread badge, status, call/WhatsApp, Convert to quotation | B6 |
 | S16 | Customers | `/customers` | search, history | B6 |
-| S17 | Admin catalog | `/admin/catalog` | category/product CRUD, image upload, publish toggle | B3 |
+| S17 | Admin catalog | `/admin/catalog` | category/product CRUD, publish toggle | B3 |
 | S18 | Users | `/admin/users` | invite, role, deactivate | B2 |
 | S19 | Settings | `/admin/settings` | company details, terms | B6 |
 | S21 | Reports (owner, accountant) | `/reports` | presets (this week, last week, this month, last month) and custom range; tabs Summary, Items, Bills; Download PDF (landscape) / Excel | B8 |
@@ -55,7 +55,7 @@ Header shows the **connection chip** (green / amber "Weak network" / red "Offlin
 | W1 | Home | `/` | hero (steel + warm Marwadi accent), categories, why us, enquiry CTA, map | C2 |
 | W2 | Products | `/products` | all categories | C3 |
 | W3 | Category | `/products/[category]` | product cards, filters | C3 |
-| W4 | Product | `/products/[category]/[product]` | gallery, grades, sizes, uses, "Request a quote for this" | C3 |
+| W4 | Product | `/products/[category]/[product]` | grades, sizes, uses, "Request a quote for this" | C3 |
 | W5 | About | `/about` | Hare Krishna Steel → Lakshmi Enterprises story | C5 |
 | W6 | Steel guide | `/guide`, `/guide/[slug]` | Indian steel industry, SS grades, HPL guide (MDX) | C5 |
 | W7 | Contact / Request a quote | `/contact` | form (FR-105), map, WhatsApp, hours | C4 |

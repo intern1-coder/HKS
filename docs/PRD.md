@@ -31,12 +31,12 @@ Permissions per action are in `SECURITY.md`.
 - FR-03 Each quotation records who created and changed it, even on shared counter phones.
 
 ### Catalog
-- FR-10 Owner and office add, edit, hide and delete categories and products.
+- FR-10 Owner and office add and delete categories and products; every signed-in user edits and hides them,
+  including rates, and each edit is shown as "edited" (D56).
 - FR-11 A product has name, category, description, grade, finish, sizes/variants, selling unit,
-  default rate (staff only), several images, "show on website" flag. Taxonomy: `PRODUCT_CATALOG.md`.
+  default rate (staff only), "show on website" flag. No images (D57). Taxonomy: `PRODUCT_CATALOG.md`.
 - FR-12 Stock is not tracked (D07).
-- FR-13 Any staff user browses by category, searches by name/size, and opens a full-screen
-  gallery to show customers.
+- FR-13 Any staff user browses by category and searches by name/size.
 - FR-14 The website shows the same catalog (published items only, never rates).
 
 ### Create a quotation
@@ -156,7 +156,7 @@ taken, including anything added or removed then [D49].
 ## 4. Website
 
 - FR-100 Home: who we are, what we sell, why us, request-a-quote call to action.
-- FR-101 Category and product pages from the shared catalog, with images, grades, sizes,
+- FR-101 Category and product pages from the shared catalog, with grades, sizes,
   applications. No prices.
 - FR-102 About: Hare Krishna Steel to Lakshmi Enterprises, the owner, location.
 - FR-103 Knowledge pages: Indian steel industry, SS grades (202/304/316), HPL guide, care tips.

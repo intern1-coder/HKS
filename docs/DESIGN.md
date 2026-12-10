@@ -49,7 +49,5 @@ generate the Tailwind preset from it, so design changes flow into code in one pl
 
 ## 4. Assets
 
-- Product photos: shoot in the shop on a plain background, landscape, good light. Name files
-  `category-product-variant-01.jpg`.
 - Logo: owner to supply or design in Figma [D25].
 - Store reference exports in `design/` only when code needs them (e.g. PDF sample).

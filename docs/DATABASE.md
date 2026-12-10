@@ -13,7 +13,7 @@ rollback notes in the branch report. Rules behind the columns: `BUSINESS_RULES.m
 - Money `*_paise bigint`, weight `*_grams integer`, dimensions `*_mm integer`. No floats.
 - Enums as Postgres enums mirrored in Python `enum` classes (and in `docs/openapi.json`).
 - The database is reachable only from the API and worker (private network); the browser never
-  connects to it. Product images live in S3 (`catalog` bucket, public read); exports in a private
+  connects to it. Exports in S3 live in a private
   bucket.
 
 ## Diagram
@@ -22,7 +22,7 @@ rollback notes in the branch report. Rules behind the columns: `BUSINESS_RULES.m
 users ─┐ sessions
           ├─< quotations >── customers           counters (series, period, next)
 categories ─< products ─< product_variants       settings (one row)
-               └─< product_images                job_runs
+                                                 job_runs
 quotations ─< quotation_items                    push_subscriptions
 quotations ─< quotation_events                   enquiries ─< enquiry_items
 quotations ─< bills
@@ -37,16 +37,16 @@ quotations ─< bills
 **sessions**: `id, user_id, token_hash, csrf_hash` (HMAC hashes only), `created_at, expires_at,
 last_seen_at, user_agent`. Deleting a session signs that device out.
 
-**categories**: `id, parent_id, name, slug unique, description, image_path, sort_order, is_published`.
+**categories**: `id, parent_id, name, slug unique, description, sort_order, is_published, edited, edited_at, edited_by`.
 
 **products**: `id, category_id, name, slug unique, description, grade, finish, selling_unit`
 (`pcs`,`sheet`,`length`,`kg`,`sqft`,`rft`,`job`), `pricing_basis` (`per_unit`,`per_kg`),
-`default_rate_paise null, specs jsonb, is_published, is_active`.
+`default_rate_paise null, specs jsonb, is_published, is_active, edited, edited_at, edited_by`.
 
 **product_variants**: `id, product_id, label, size_mm numeric(7,2), thickness_mm numeric(7,2), length_option`
-(`12ft`,`20ft`,null), `sheet_width_mm, sheet_length_mm, default_rate_paise, approx_grams_per_unit, sort_order`.
+(`12ft`,`20ft`,null), `sheet_width_mm, sheet_length_mm, default_rate_paise, approx_grams_per_unit, sort_order, edited, edited_at, edited_by`.
 
-**product_images**: `id, product_id, storage_path, alt_text, sort_order` (`storage_path` is the key in the catalog bucket; the bytes are never in the database). A category or product with children cannot be deleted (RESTRICT); variants and images go with their product (CASCADE).
+On these three tables `edited` is true exactly when `edited_at` is set (check constraint); `edited_by` points at `users` and becomes null if the user is deleted. A category with children cannot be deleted (RESTRICT); variants go with their product (CASCADE). There are no product images (D57).
 
 **customers**: `id, name, phone unique, town, address, notes` (no GSTIN, D11).
 

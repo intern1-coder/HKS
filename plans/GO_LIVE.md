@@ -3,7 +3,7 @@
 ## Before the pilot
 - Production API, worker and PostgreSQL running (D33), backups on and a restore tested, S3 bucket
   for images, staff domain live with HTTPS; Sentry on.
-- Real catalog loaded by owner and office: categories, products, sizes, default rates, photos.
+- Real catalog loaded by owner and office: categories, products, sizes, default rates.
 - Settings filled: company name, address, phones, terms [D27]; quotation and bill formats in
   place, or placeholders accepted in writing by the owner [D30, D31].
 - User accounts for every staff member with the right role.
