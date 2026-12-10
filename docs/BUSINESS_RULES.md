@@ -68,9 +68,9 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
 
 ## 4. Editing
 
-- **Default until the owner decides: confirmed and approved quotations are locked** (`quotation_locked`); only a
-  draft can be changed. The rules below for confirmed and approved quotations apply when the lock is off
-  (`QUOTATION_EDIT_LOCK=false`). See D58.
+- **A confirmed or approved quotation is locked** (`quotation_locked`). Anyone with the quotation edit
+  permission may unlock it, edit it and lock it again; every lock and unlock is logged. Confirming and approving
+  lock it again. The rules below apply to confirmed and approved quotations while unlocked. See D58.
 - Allowed while the quotation has no bill draft or issued bill (`quotation_locked` otherwise).
   Changes made at billing time go into the bill draft, never back into the quotation [D49].
 - Editing `confirmed` → back to `draft`.

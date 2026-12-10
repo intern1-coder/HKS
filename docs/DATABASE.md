@@ -67,6 +67,7 @@ On these three tables `edited` is true exactly when `edited_at` is set (check co
 | enquiry_id | → enquiries |
 | quoted_at, confirmed_at, approved_at, billed_at, cancelled_at | server time |
 | approved_by | → users |
+| locked, locks_by_default | the edit lock of a confirmed or approved quotation (D58), and what confirming and approving set it to |
 | client_created_at | device time for offline-created drafts (display only) |
 | edited, edited_at, edited_by | set when a save changes the content (D56) |
 
@@ -82,7 +83,7 @@ on bill lines, D49).
 
 **quotation_events** (insert-only: a trigger refuses UPDATE; rows go only with their quotation): `id,
 quotation_id, actor_id, type` (`created`,`edited`,`confirmed`,`approved`,`revised`,
-`billed`,`bill_cancelled`,`cancelled`,`pdf_generated`),
+`billed`,`bill_cancelled`,`cancelled`,`pdf_generated`,`locked`,`unlocked`),
 `payload jsonb, created_at`.
 
 **bills**: `id, quotation_id null` (null for a direct bill, D47), `number unique null` (set at

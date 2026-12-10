@@ -40,7 +40,7 @@ same branch as the regenerated `docs/openapi.json`.**
 | 409 | `in_use` | delete a category that still has products or sub-categories; `details.products` and `details.children` are the counts |
 | 409 | `invalid_transition` | status change not allowed (`BUSINESS_RULES.md` §3); `details.from`, `details.to` |
 | 409 | `weights_missing` | issuing a bill with unweighed per-kg lines; `details.item_ids` |
-| 409 | `quotation_locked` | edit/cancel a quotation that has a bill draft or issued bill |
+| 409 | `quotation_locked` | change a locked quotation (see "Quotations"), or edit/cancel one that has a bill draft or issued bill |
 | 409 | `bill_exists` | Make bill when the quotation already has a bill draft or issued bill; `details.bill_id` |
 | 409 | `owner_protected` | user change refused: the owner deactivating their own account (`details.reason` `self`) or a change that would leave no active owner (`details.reason` `last_owner`) |
 | 409 | `not_checked` | bill request without `checked: true` |
@@ -95,10 +95,15 @@ Every signed-in user may edit. Send only the fields to change.
 - **Idempotent.** Sending what is already stored returns the quotation unchanged (200), whatever its status or the
   `version` sent. Any other save needs the current `version`, else 409 `version_conflict` with `details.server`.
   A `version` for an id that does not exist is 404.
-- **Edit lock (default on, awaiting the owner's confirmation).** A `confirmed` or `approved` quotation refuses a
-  change with 409 `quotation_locked` (`details.status`). With `QUOTATION_EDIT_LOCK=false`, editing a `confirmed`
-  one returns it to `draft` and editing an `approved` one keeps it approved with `revision` + 1 (FR-51, FR-52).
-  `billed` and `cancelled` quotations are locked either way.
+- **Edit lock (D58).** `locked` is true while a change would be refused with 409 `quotation_locked`
+  (`details.status`): always for `billed` and `cancelled`, and for `confirmed` and `approved` while their lock is on.
+  Drafts are never locked. `POST /quotations/{id}/lock` with `{ "locked": false }` or `{ "locked": true }`
+  (`quotations.edit`) unlocks or locks a confirmed or approved quotation: it adds 1 to `version` and writes an
+  `unlocked` or `locked` event. Sending the state it already has changes nothing. On a draft it is 409
+  `invalid_transition`, on a billed or cancelled one 409 `quotation_locked`. While unlocked, editing a `confirmed`
+  quotation returns it to `draft` and editing an `approved` one keeps its approval with `revision` + 1 (FR-51,
+  FR-52). Confirming and approving lock it again. `QUOTATION_EDIT_LOCK` (default `true`) is only the default of
+  quotations made from then on: with `false` they are not locked.
 - **Edited mark (D56).** A change made by saving sets `edited`, `edited_at` and `edited_by`. Confirm, approve and
   cancel are not edits. Saving and the status changes still need the permissions below (accountants read only).
 - **Status.** `confirm` (draft only) needs at least one line and a rate above 0 on every line, else 409
@@ -148,6 +153,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: customer, items (inputs only), discount, round_off, notes; returns server totals and number |
 | POST `/quotations/{id}/confirm` | `quotations.edit` | draft → confirmed |
 | POST `/quotations/{id}/approve` | `quotations.approve` | confirmed → approved |
+| POST `/quotations/{id}/lock` | `quotations.edit` | body `{ locked }`: lock or unlock a confirmed or approved quotation |
 | POST `/quotations/{id}/cancel` | `quotations.edit` (approved: `quotations.cancel_approved`) | → cancelled |
 | POST `/quotations/{id}/bill` | `bills.issue` | Make bill: approved quotation → new bill draft with a copy of its lines; 409 `invalid_transition` if not approved, `bill_exists` if it has one |
 | PUT `/bills/{id}` | `bills.issue` | create a direct bill draft (no `quotation_id`) or update a draft (idempotent, `version`): customer, items with `actual_grams`, discount, round_off; returns server totals |

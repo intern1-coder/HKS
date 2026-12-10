@@ -29,7 +29,7 @@
 | Permission | owner | sales | office | accountant |
 |---|---|---|---|---|
 | `quotations.view` | ✓ | ✓ | ✓ | ✓ |
-| `quotations.edit` (create, edit, confirm, cancel unapproved) | ✓ | ✓ | ✓ | |
+| `quotations.edit` (create, edit, confirm, lock and unlock, cancel unapproved) | ✓ | ✓ | ✓ | |
 | `quotations.approve` | ✓ | ✓ | ✓ | |
 | `quotations.cancel_approved` | ✓ | | | |
 | `bills.issue` (make, edit, weigh, issue bills, incl. direct, D47/D49) | ✓ | ✓ | ✓ | |

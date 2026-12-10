@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 import pytest
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncEngine
 from support import Api, alembic
 from test_a3_catalog import make_category, make_product
 
@@ -571,6 +572,122 @@ async def test_a4_44_the_edited_mark(api: Api, signed_in: SignedIn) -> None:
     assert (listed["edited"], listed["edited_by"]) == (True, me)
 
 
+# ---- locking and unlocking -----------------------------------------------------------------------
+
+
+async def toggle(c: httpx.AsyncClient, q: dict[str, Any], locked: Any) -> httpx.Response:
+    return await act(c, q, "lock", json={"locked": locked})
+
+
+async def lock_events(c: httpx.AsyncClient, q: dict[str, Any]) -> list[tuple[str, bool]]:
+    return [
+        (e["type"], e["payload"]["locked"])
+        for e in await events(c, q)
+        if e["type"] in ("locked", "unlocked")
+    ]
+
+
+async def test_a4_65_unlock_a_confirmed_quotation(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    q, sent = await reach(c, "confirmed")
+    assert q["locked"] is True
+    changed = again(q, sent, notes="changed")
+    error(await put(c, changed, q["id"]), 409, "quotation_locked")
+    assert await get(c, q) == q
+    opened = (await toggle(c, q, False)).json()
+    assert (opened["locked"], opened["version"], opened["edited"]) == (
+        False,
+        q["version"] + 1,
+        False,
+    )
+    last = (await events(c, q))[-1]
+    me = (await c.get("/api/me")).json()["id"]
+    assert (last["type"], last["actor"]["id"]) == ("unlocked", me)
+    assert last["payload"] == {"locked": False, "status": "confirmed"}
+    assert recent(last["created_at"])
+    edited = (await put(c, again(opened, sent, notes="changed"), q["id"])).json()
+    assert (edited["status"], edited["locked"], edited["confirmed_at"]) == ("draft", False, None)
+    assert (await act(c, q, "confirm")).json()["locked"] is True
+
+
+async def test_a4_66_unlock_an_approved_quotation(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    q, sent = await reach(c, "approved")
+    assert q["locked"] is True
+    error(await put(c, again(q, sent, notes="one"), q["id"]), 409, "quotation_locked")
+    opened = (await toggle(c, q, False)).json()
+    got = (await put(c, again(opened, sent, notes="one"), q["id"])).json()
+    assert (got["status"], got["revision"], got["locked"]) == ("approved", 1, False)
+    assert (got["approved_at"], got["approved_by"]) == (q["approved_at"], q["approved_by"])
+    closed = (await toggle(c, q, True)).json()
+    assert closed["locked"] is True
+    error(await put(c, again(closed, sent, notes="two"), q["id"]), 409, "quotation_locked")
+    assert await lock_events(c, q) == [("unlocked", False), ("locked", True)]
+
+
+async def test_a4_67_one_event_per_toggle(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    office = await signed_in("office@example.test", "office")
+    q, _ = await reach(c, "confirmed")
+    versions = []
+    for who, locked in ((c, False), (c, False), (office, True), (office, True)):
+        resp = await toggle(who, q, locked)
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["locked"] is locked
+        versions.append(resp.json()["version"] - q["version"])
+    assert versions == [1, 1, 2, 2]
+    assert await lock_events(c, q) == [("unlocked", False), ("locked", True)]
+    actors = [e["actor"]["id"] for e in (await events(c, q))[-2:]]
+    assert len(set(actors)) == 2
+
+
+async def test_a4_68_toggle_refusals(api: Api, signed_in: SignedIn) -> None:
+    c = await signed_in("sales@example.test")
+    q, _ = await reach(c, "approved")
+    reader = await signed_in("accountant@example.test", "accountant")
+    error(await toggle(reader, q, False), 403, "forbidden_role")
+    error(await toggle(api.client(), q, False), 401, "unauthenticated")
+    token = c.headers.pop("X-CSRF-Token")
+    error(await toggle(c, q, False), 403, "csrf_failed")
+    c.headers["X-CSRF-Token"] = token
+    error(await toggle(c, {"id": str(uuid.uuid4())}, False), 404, "not_found")
+    assert fields(await act(c, q, "lock", json={})) == ["locked"]
+    assert fields(await toggle(c, q, "false")) == ["locked"]
+    assert await get(c, q) == q
+    draft, _ = await make(c)
+    for locked in (True, False):
+        error(await toggle(c, draft, locked), 409, "invalid_transition")
+    assert draft["locked"] is False
+    for status in ("billed", "cancelled"):
+        done, _ = await reach(c, "approved")
+        await api.sql(
+            "update quotations set status = cast(:s as quotation_status) where id = :i",
+            s=status,
+            i=done["id"],
+        )
+        error(await toggle(c, done, False), 409, "quotation_locked")
+        assert (await get(c, done))["locked"] is True
+        assert await lock_events(c, done) == []
+    assert await lock_events(c, q) == await lock_events(c, draft) == []
+
+
+async def test_a4_69_the_setting_is_only_the_default_of_new_quotations(
+    api: Api, signed_in: SignedIn, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    c = await signed_in("sales@example.test")
+    monkeypatch.setattr(get_settings(), "quotation_edit_lock", False)
+    old, sent = await reach(c, "confirmed")
+    assert old["locked"] is False
+    monkeypatch.setattr(get_settings(), "quotation_edit_lock", True)
+    resp = await put(c, again(old, sent, notes="changed"), old["id"])
+    assert resp.status_code == 200, resp.text
+    assert (await act(c, old, "confirm")).json()["locked"] is False
+    new, _ = await reach(c, "confirmed")
+    assert new["locked"] is True
+    monkeypatch.setattr(get_settings(), "quotation_edit_lock", False)
+    assert (await get(c, new))["locked"] is True
+
+
 # ---- confirm, approve, cancel --------------------------------------------------------------------
 
 
@@ -804,6 +921,7 @@ ROUTES = [
     ("POST", "/api/quotations/{id}/confirm"),
     ("POST", "/api/quotations/{id}/approve"),
     ("POST", "/api/quotations/{id}/cancel"),
+    ("POST", "/api/quotations/{id}/lock"),
 ]
 
 
@@ -828,7 +946,8 @@ async def test_a4_52_guard_order(api: Api, signed_in: SignedIn) -> None:
         error(await c.request(method, url, json={}), 403, "csrf_failed")
         c.headers["X-CSRF-Token"] = token
         if method == "POST":
-            error(await c.request(method, url), 404, "not_found")
+            valid = {"locked": True} if url.endswith("/lock") else None
+            error(await c.request(method, url, json=valid), 404, "not_found")
 
 
 # ---- database ------------------------------------------------------------------------------------
@@ -850,7 +969,9 @@ async def test_a4_56_database_checks(api: Api, signed_in: SignedIn) -> None:
     assert (await api.sql("select count(*) from quotation_events"))[0][0] == 0
 
 
-async def test_a4_56_migration_down_and_up(api: Api, test_database_url: str) -> None:
+async def test_a4_56_migration_down_and_up(
+    api: Api, test_database_url: str, test_engine: AsyncEngine
+) -> None:
     async def schema() -> list[Any]:
         return await api.sql(
             "select table_name, column_name, data_type from information_schema.columns "
@@ -860,9 +981,40 @@ async def test_a4_56_migration_down_and_up(api: Api, test_database_url: str) -> 
     before = await schema()
     alembic(test_database_url, "downgrade", "0003_catalog")
     try:
+        await test_engine.dispose()
         names = {row[0] for row in await schema()}
         assert not names & {"quotations", "quotation_items", "customers", "counters"}
         assert "quotation_events" in names
     finally:
         alembic(test_database_url, "upgrade", "head")
+        await test_engine.dispose()
+    assert await schema() == before
+
+
+async def test_a4_70_the_lock_migration(
+    api: Api, signed_in: SignedIn, test_database_url: str, test_engine: AsyncEngine
+) -> None:
+    async def schema() -> list[Any]:
+        columns = await api.sql(
+            "select table_name, column_name, data_type from information_schema.columns "
+            "where table_schema = 'public' order by 1, 2"
+        )
+        values = await api.sql("select unnest(enum_range(null::quotation_event_type))::text")
+        return [*columns, *values]
+
+    c = await signed_in("sales@example.test")
+    q, _ = await reach(c, "confirmed")
+    assert (await toggle(c, q, False)).status_code == 200
+    assert (await toggle(c, q, True)).status_code == 200
+    before = await schema()
+    alembic(test_database_url, "downgrade", "0004_quotations")
+    try:
+        await test_engine.dispose()
+        left = await api.sql("select type::text from quotation_events order by created_at")
+        assert [row[0] for row in left] == ["created", "confirmed"]
+        names = {tuple(row)[1] for row in await schema() if len(row) > 1}
+        assert not names & {"locked", "locks_by_default"}
+    finally:
+        alembic(test_database_url, "upgrade", "head")
+        await test_engine.dispose()
     assert await schema() == before

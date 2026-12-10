@@ -175,7 +175,7 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 - Root cause: those tests run `alembic downgrade base` and `upgrade head`, which drops and recreates the enum types with new OIDs, while the session-wide test engine keeps pooled asyncpg connections that cached the old type OIDs
 - Fix: `await test_engine.dispose()` at the end of every test that runs migrations, so the pool reconnects with fresh type information
 - Prevention: the comment and the dispose call in both tests; any new test that downgrades or upgrades the schema must do the same
-- Seen again:
+- Seen again: 2026-12-10 (A4-56, A4-70)
 
 ### L-007 · SeaweedFS buckets missing in CI; list_buckets empty
 - Date: 2026-12-08 · Milestone: P0 · Tags: #docker #seaweedfs #s3 #ci

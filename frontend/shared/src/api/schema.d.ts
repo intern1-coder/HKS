@@ -699,6 +699,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quotations/{quotation_id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock Quotation
+         * @description Lock or unlock a confirmed or approved quotation. Confirming and approving lock it again.
+         */
+        post: operations["lock_quotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quotations/{quotation_id}/pdf": {
         parameters: {
             query?: never;
@@ -1646,6 +1666,14 @@ export interface components {
             /** Variant Id */
             variant_id?: string | null;
         };
+        /** LockRequest */
+        LockRequest: {
+            /**
+             * Locked
+             * @description true to refuse edits, false to allow them
+             */
+            locked: boolean;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Email */
@@ -2015,6 +2043,11 @@ export interface components {
             internal_notes: string | null;
             /** Items */
             items: components["schemas"]["Line"][];
+            /**
+             * Locked
+             * @description True while a save with changes would be refused with `quotation_locked`
+             */
+            locked: boolean;
             /** Notes */
             notes: string | null;
             /** Number */
@@ -2071,7 +2104,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "created" | "edited" | "confirmed" | "approved" | "revised" | "billed" | "bill_cancelled" | "cancelled" | "pdf_generated";
+            type: "created" | "edited" | "confirmed" | "approved" | "revised" | "billed" | "bill_cancelled" | "cancelled" | "pdf_generated" | "locked" | "unlocked";
         };
         /** QuotationIn */
         QuotationIn: {
@@ -5178,6 +5211,80 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    lock_quotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Mock API only: answer with this documented error code (for example `version_conflict`). */
+                "x-mock-error"?: string | null;
+            };
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quotation"];
+                };
+            };
+            /** @description validation_failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description csrf_failed, forbidden_role or password_change_required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

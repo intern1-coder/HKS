@@ -17,6 +17,7 @@ from app.schemas.misc import CustomerDetail, CustomerPage
 from app.schemas.quotations import (
     CancelRequest,
     CustomerSnapshot,
+    LockRequest,
     Quotation,
     QuotationEvent,
     QuotationIn,
@@ -187,7 +188,7 @@ async def save_quotation(quotation_id: UUID, body: QuotationIn, response: Respon
         return data.Q_DRAFT.model_copy(
             update={"id": quotation_id, "number": "LE/QTN/2026/006", "version": 1, "customer": snap}
         )
-    if current.status in ("billed", "cancelled") or current.bill_id is not None:
+    if current.locked or current.bill_id is not None:
         raise ApiError(409, "quotation_locked", "This quotation cannot be changed")
     if body.version != current.version:
         raise _conflict(current)
@@ -207,7 +208,8 @@ def _transition(q: Quotation, allowed: tuple[str, ...], to: str, **stamp: object
             f"A {q.status} quotation cannot become {to}",
             {"from": q.status, "to": to},
         )
-    return q.model_copy(update={"status": to, "version": q.version + 1, **stamp})
+    update = {"status": to, "version": q.version + 1, "locked": True, **stamp}
+    return q.model_copy(update=update)
 
 
 @endpoint(
@@ -280,6 +282,33 @@ async def cancel_quotation(
         cancelled_at=data.ts(7, 12),
         can_make_bill=False,
     )
+
+
+@endpoint(
+    router,
+    "POST",
+    "/quotations/{quotation_id}/lock",
+    perm="quotations.edit",
+    errors=(409,),
+    response_model=Quotation,
+    operation_id="lock_quotation",
+)
+async def lock_quotation(quotation_id: UUID, body: LockRequest) -> Quotation:
+    """Lock or unlock a confirmed or approved quotation. Confirming and approving lock it again."""
+    q = _get(quotation_id)
+    if q.status in ("billed", "cancelled"):
+        raise ApiError(409, "quotation_locked", "This quotation cannot be changed")
+    if q.status == "draft":
+        wanted = "locked" if body.locked else "unlocked"
+        raise ApiError(
+            409,
+            "invalid_transition",
+            f"A draft quotation cannot become {wanted}",
+            {"from": q.status, "to": wanted},
+        )
+    if q.locked == body.locked:
+        return q
+    return q.model_copy(update={"locked": body.locked, "version": q.version + 1})
 
 
 @endpoint(

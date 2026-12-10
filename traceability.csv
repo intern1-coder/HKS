@@ -1,7 +1,7 @@
 ID,Requirement,Priority,Milestone,Test cases,Status,Evidence
 FR-01,Staff sign in; no public sign-up,Must,A2/B2,"A2-01,A2-02,B2-01,B2-02,A2-07,A2-08,A2-09,A2-10,A2-11,A2-12,A2-13,A2-14,A2-15,A2-21,A2-27,A2-29,A2-30,A2-31,A2-32,A2-33,A2-34,A2-36",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py, test_a2_rules.py, test_a2_schema.py); B2-01 and B2-02 not run (staff app),
 FR-02,Owner adds/deactivates users and changes roles,Must,A2/B2,"A2-03,A2-04,A2-05,B2-03,B2-04,A2-16,A2-17,A2-18,A2-19,A2-20,A2-28,A2-37",In progress,A2 cases Pass 2026-12-09 (test_a2_auth.py); B2-03 and B2-04 not run (staff app),
-FR-03,Each quotation records who created and changed it,Must,A2/A4,"A4-08,A4-17,A2-24,A4-44",In progress,"A2-24 Pass 2026-12-09 (events table is insert-only); who created/changed a quotation arrives with A4 (A4-08 and A4-17 not run); A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run",
+FR-03,Each quotation records who created and changed it,Must,A2/A4,"A4-08,A4-17,A2-24,A4-44",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run",
 FR-10,Owner/office manage categories and products,Must,A3/B3,"A3-01,A3-02,B3-04,B3-05,A3-08,A3-09,A3-10,A3-11,A3-13,A3-14,A3-15,A3-23,A3-24,A3-27,A3-29,A3-31,A3-32,A3-33,A3-34,A3-35,A3-36,A3-37,A3-38,A3-39,A3-40,A3-43",In progress,"A3 cases Pass 2026-12-10 (tests/integration/test_a3_*.py, tests/unit/test_a3_rules.py); B3/C3 cases not run"
 FR-11,"Product fields and rates (images removed 2026-12-09, owner request)",Must,A3/B3,"B3-04,A3-12,A3-25,A3-42",In progress,"A3 cases Pass 2026-12-10 (tests/integration/test_a3_*.py, tests/unit/test_a3_rules.py); B3/C3 cases not run"
 FR-12,Stock not tracked,Must,—,n/a (scope),Not started,
@@ -20,10 +20,10 @@ FR-32,PDF/share/print only after confirm,Must,A4/B4,"A4-33,B4-09,B4-12,A4-58",In
 FR-40,Quotation PDF saved and shared,Must,A4/B4,"A4-26,B4-10,B4-22",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-41,PDF in owner's format (D30),Must,A4/B4,"A4-27,A4-28,A4-29,A4-34,B4-11,A4-39",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-42,No images in quotations,Must,A4/B4,"A4-22,A4-30,B4-10",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
-FR-50,Edit any unbilled quotation,Must,A4/B4,"B4-12,A4-40,A4-41,A4-42",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
+FR-50,Edit any unbilled quotation,Must,A4/B4,"B4-12,A4-40,A4-41,A4-42,A4-65,A4-68,A4-69",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-51,Editing confirmed returns to draft,Must,A4/B4,"A4-13,B4-12",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
-FR-52,Editing approved creates revision (D15),Must,A4/B4,"A4-16,B4-15",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
-FR-53,Activity log with before/after,Must,A4,A4-17,In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
+FR-52,Editing approved creates revision (D15),Must,A4/B4,"A4-16,B4-15,A4-66",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
+FR-53,Activity log with before/after,Must,A4,"A4-17,A4-67",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-60,Approve by green tick (sales/office/owner); server time; both dates shown,Must,A4/B4,"A4-14,A4-15,A4-25,B4-13,B4-14,A4-50",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-61,Make bill on approved quotations; no delivery list (D48),Must,A4/B5,"A4-21,B5-01",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-62,(Removed: no loading slip; D48),—,—,n/a,Removed,
@@ -69,8 +69,8 @@ FR-113,Server-only actions need connection; conflicts shown,Must,A8/B7,"A4-18,A8
 NFR-01,Installs on Android and iPhone without stores,Must,B1/B2,"B1-01,B1-02,B1-04,B2-05",Not started,
 NFR-02,Usable at 360 px,Must,B1,"B1-03",Not started,
 NFR-03,Quotation screen under 2 s on 4G; PDF under 2 s,Should,A4/B4,A4-35; manual (UAT),In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
-NFR-04,Totals match to the paisa everywhere,Must,A4/B4,"A4-10,A4-32,B4-20,B4-21,A4-56",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
-NFR-05,Server-side permissions; no browser DB access; session cookie via Vercel rewrite,Must,A1/A2,"A1-03,A1-05,A2-06,P0-08,P0-12,P0-10,A2-22,A2-23,A4-52",In progress,"P0-10 and P0-08 Pass (2026-12-08); A1-03 and A1-05 Pass (2026-12-09); A2-06; A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run", A2-22 and A2-23 Pass (2026-12-09, test_a2_rules.py and test_a2_schema.py); P0-12 deferred to deployment phase (D54)
+NFR-04,Totals match to the paisa everywhere,Must,A4/B4,"A4-10,A4-32,B4-20,B4-21,A4-56,A4-70",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
+NFR-05,Server-side permissions; no browser DB access; session cookie via Vercel rewrite,Must,A1/A2,"A1-03,A1-05,A2-06,P0-08,P0-12,P0-10,A2-22,A2-23,A4-52",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run", A2-22 and A2-23 Pass (2026-12-09, test_a2_rules.py and test_a2_schema.py); P0-12 deferred to deployment phase (D54)
 NFR-06,Backups and weekly CSV,Must,A7,"A7-06",Not started,
 NFR-07,Activity log for changes and bills,Must,A4/A5,A4-17,In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 NFR-08,IST times and Indian number format,Must,A4/B4,"A4-27,B4-10,A5-20",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"

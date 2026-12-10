@@ -333,6 +333,7 @@ def _quotation(
         revision=revision,
         version=version,
         status=status,
+        locked=status != "draft",
         customer=snapshot(customer),
         salesperson=SALES_REF,
         items=lines,

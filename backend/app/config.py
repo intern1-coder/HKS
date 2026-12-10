@@ -29,8 +29,8 @@ class Settings(BaseSettings):
     # Session cookie `Secure` flag: on wherever the site is served over HTTPS, off for local HTTP.
     # (D54)
     cookie_secure: bool = False
-    # Confirmed and approved quotations refuse edits. False gives the FR-51 and FR-52 behaviour
-    # (confirmed goes back to draft, approved gets a revision). Awaiting the owner's answer.
+    # Whether new quotations are locked once confirmed or approved. Each one can be unlocked and
+    # locked again; this is only the default (D58).
     quotation_edit_lock: bool = True
     # Key for the HMAC hashes of session and CSRF tokens. Empty means the development default,
     # which staging and production refuse.

@@ -2135,6 +2135,21 @@
         "title": "LineIn",
         "type": "object"
       },
+      "LockRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "locked": {
+            "description": "true to refuse edits, false to allow them",
+            "title": "Locked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "locked"
+        ],
+        "title": "LockRequest",
+        "type": "object"
+      },
       "LoginRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3255,6 +3270,11 @@
             "title": "Items",
             "type": "array"
           },
+          "locked": {
+            "description": "True while a save with changes would be refused with `quotation_locked`",
+            "title": "Locked",
+            "type": "boolean"
+          },
           "notes": {
             "anyOf": [
               {
@@ -3335,6 +3355,7 @@
           "revision",
           "version",
           "status",
+          "locked",
           "customer",
           "salesperson",
           "items",
@@ -3397,7 +3418,9 @@
               "billed",
               "bill_cancelled",
               "cancelled",
-              "pdf_generated"
+              "pdf_generated",
+              "locked",
+              "unlocked"
             ],
             "title": "Type",
             "type": "string"
@@ -9467,6 +9490,127 @@
           "quotations"
         ],
         "x-permission": "quotations.view"
+      }
+    },
+    "/api/quotations/{quotation_id}/lock": {
+      "post": {
+        "description": "Lock or unlock a confirmed or approved quotation. Confirming and approving lock it again.",
+        "operationId": "lock_quotation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quotation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quotation Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+            "in": "header",
+            "name": "x-mock-error",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+              "title": "X-Mock-Error"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quotation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "csrf_failed, forbidden_role or password_change_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "CsrfToken": []
+          }
+        ],
+        "summary": "Lock Quotation",
+        "tags": [
+          "quotations"
+        ],
+        "x-permission": "quotations.edit"
       }
     },
     "/api/quotations/{quotation_id}/pdf": {

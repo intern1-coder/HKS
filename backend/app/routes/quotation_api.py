@@ -94,6 +94,13 @@ async def _names(db: AsyncSession, ids: Sequence[UUID | None]) -> dict[UUID, str
     return {row[0]: row[1] for row in found}
 
 
+def _is_locked(row: QuotationRow) -> bool:
+    """Billed and cancelled always; confirmed and approved while their lock is on; drafts never."""
+    if row.status in ("billed", "cancelled"):
+        return True
+    return row.status in ("confirmed", "approved") and row.locked
+
+
 def _line_out(item: QuotationItem) -> schemas.Line:
     return schemas.Line(
         id=item.id,
@@ -125,6 +132,7 @@ async def quotation_out(db: AsyncSession, row: QuotationRow) -> schemas.Quotatio
         revision=row.revision,
         version=row.version,
         status=row.status,
+        locked=_is_locked(row),
         customer=schemas.CustomerSnapshot(
             customer_id=row.customer_id,
             name=row.customer_name,
@@ -676,10 +684,7 @@ async def save_quotation(
         )
         if same_header and same_lines:
             return await quotation_out(db, row)
-        locked: tuple[str, ...] = ("billed", "cancelled")
-        if get_settings().quotation_edit_lock:
-            locked += ("confirmed", "approved")
-        if row.status in locked:
+        if _is_locked(row):
             raise ApiError(
                 409,
                 "quotation_locked",
@@ -713,6 +718,8 @@ async def save_quotation(
             version=1,
             revision=0,
             salesperson_id=current_user(request).id,
+            locked=get_settings().quotation_edit_lock,
+            locks_by_default=get_settings().quotation_edit_lock,
             quoted_at=now,
             client_created_at=body.client_created_at,
             **header,
@@ -781,6 +788,8 @@ async def _move(
 ) -> schemas.Quotation:
     came_from = row.status
     row.status = to
+    if to in ("confirmed", "approved"):
+        row.locked = row.locks_by_default
     row.version += 1
     _log(db, row.id, request, to, {"from": came_from, "to": to, **(extra or {})})
     await db.flush()
@@ -865,6 +874,40 @@ async def cancel_quotation(
         raise _refused_transition(row.status, "cancelled")
     row.cancelled_at = clock()
     return await _move(db, row, request, "cancelled", {"reason": body.reason if body else None})
+
+
+@endpoint(
+    router,
+    "POST",
+    "/quotations/{quotation_id}/lock",
+    perm="quotations.edit",
+    errors=(409,),
+    response_model=schemas.Quotation,
+    operation_id="lock_quotation",
+    real=True,
+)
+async def lock_quotation(
+    quotation_id: UUID, body: schemas.LockRequest, request: Request, db: Db
+) -> schemas.Quotation:
+    """Lock or unlock a confirmed or approved quotation. Confirming and approving lock it again."""
+    row = await _locked(db, quotation_id)
+    if row is None:
+        raise _not_found()
+    if row.status in ("billed", "cancelled"):
+        raise ApiError(
+            409, "quotation_locked", "This quotation cannot be changed", {"status": row.status}
+        )
+    if row.status == "draft":
+        raise _refused_transition(row.status, "locked" if body.locked else "unlocked")
+    if row.locked != body.locked:
+        row.locked = body.locked
+        row.version += 1
+        kind = "locked" if body.locked else "unlocked"
+        _log(db, row.id, request, kind, {"locked": body.locked, "status": row.status})
+        await db.flush()
+    result = await quotation_out(db, row)
+    await db.commit()
+    return result
 
 
 # ---- PDF ----------------------------------------------------------------------------------------

@@ -48,6 +48,7 @@ def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
         "/api/quotations/{quotation_id}/confirm",
         "/api/quotations/{quotation_id}/approve",
         "/api/quotations/{quotation_id}/cancel",
+        "/api/quotations/{quotation_id}/lock",
         "/api/quotations/{quotation_id}/pdf",
     }
 

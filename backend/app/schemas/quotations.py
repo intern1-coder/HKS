@@ -164,6 +164,10 @@ class QuotationIn(_ServerValuesDropped):
         return ("subtotal_paise", "total_paise", "round_off_paise", "has_estimates")
 
 
+class LockRequest(Schema):
+    locked: bool = Field(strict=True, description="true to refuse edits, false to allow them")
+
+
 class CancelRequest(Schema):
     reason: Words | None = Field(default=None, max_length=500)
 
@@ -174,6 +178,9 @@ class Quotation(Edited):
     revision: int
     version: int
     status: QuotationStatus
+    locked: bool = Field(
+        description="True while a save with changes would be refused with `quotation_locked`"
+    )
     customer: CustomerSnapshot
     salesperson: Ref
     items: list[Line]
@@ -226,6 +233,8 @@ QuotationEventType = Literal[
     "bill_cancelled",
     "cancelled",
     "pdf_generated",
+    "locked",
+    "unlocked",
 ]
 
 

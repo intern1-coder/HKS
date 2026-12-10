@@ -4,6 +4,7 @@
   "revision": 0,
   "version": 2,
   "status": "confirmed",
+  "locked": true,
   "customer": {
     "customer_id": null,
     "name": "Customer Name",

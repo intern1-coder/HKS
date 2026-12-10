@@ -96,6 +96,12 @@ class Quotation(Base):
     has_estimates: Mapped[bool] = mapped_column(Boolean)
     notes: Mapped[str | None] = mapped_column(Text)
     internal_notes: Mapped[str | None] = mapped_column(Text)
+    # Whether it refuses edits once confirmed or approved; `locks_by_default` is what confirming and
+    # approving set it back to (QUOTATION_EDIT_LOCK when the quotation was made).
+    locked: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
+    locks_by_default: Mapped[bool] = mapped_column(
+        Boolean, default=True, server_default=text("true")
+    )
     quoted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -14,7 +14,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
 | 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
-| 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 64 cases Pass; verifier rejected the first version, findings fixed (not re-reviewed) | Developer: answer the questions below, run locally, merge. Next A5 or B4 |
+| 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 70 cases Pass; verifier rejected the first version, findings fixed (not re-reviewed) | Developer: answer the questions below, run locally, merge. Next A5 or B4 |
 
 ## Branch chain
 
@@ -37,6 +37,23 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-10 — A4: PDF rows per page and a lock on each quotation (branch `p4/quotations`, not pushed)
+
+- **PDF (`ae487f3`):** 12 rows on page 1, 16 on each later page (`ROWS_ON_LATER_PAGES`, the owner may tune 15 to 18),
+  no customer block after page 1; totals on a new page when they do not fit.
+- **Lock (D58):** `quotations.locked`, migration 0005, `POST /quotations/{id}/lock`, `locked` and `unlocked` events.
+  `QUOTATION_EDIT_LOCK` is now only the default of new quotations.
+
+| Command (final code) | Result |
+|---|---|
+| ruff, format, mypy, `uv lock --check`, OpenAPI, client, lint, typecheck, Vitest | passed; Vitest 7 |
+| host `pytest -m "not s3 and not live"` | 422 passed, 32 skipped (no Pango on Windows), 4 deselected |
+| the same in the API image with `REQUIRE_PDF=1` | 454 passed, 4 deselected, none skipped |
+| Compose stack, `pytest -m "s3 or live"`, a PDF rendered in the `api` container | 4 passed; `%PDF-1.7` |
+
+Not reviewed by the verifier. The first run had two failures (the mock walk did not call the new route; a migration
+test hit L-008), fixed before the figures above.
 
 ## 2026-12-10 — A4 Quotations (branch `p4/quotations`, cut from `main` after A3, #11)
 

@@ -32,6 +32,8 @@ EVENT_TYPES = (
     "bill_cancelled",
     "cancelled",
     "pdf_generated",
+    "locked",
+    "unlocked",
 )
 
 user_role = ENUM(*USER_ROLES, name="user_role", create_type=False)
