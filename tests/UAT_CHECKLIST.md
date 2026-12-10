@@ -13,7 +13,7 @@ and are done in the deployment phase; try them on desktop Chrome at `localhost` 
 | B1 | Deploy a change → "New version available" appears → refresh shows it | ☐ | ☐ | Deployment phase (D54); desktop `localhost` meanwhile |
 | B2 | Login, logout; wrong password message; deactivated user cannot log in | ☐ | ☐ | |
 | B2 | iPhone Safari (not installed) shows the install help card | — | ☐ | |
-| B3 | Add a product with 3 photos from the phone camera; gallery swipes full screen | ☐ | ☐ | |
+| B3 | Add a product, change a rate; it shows as edited | ☐ | ☐ | |
 | B4 | Create quotation: 1 fitting (pcs), 1 sheet (size + thickness), 1 pipe (20 ft, rate/kg) | ☐ | ☐ | |
 | B4 | Review screen readable at arm's length; Confirm; share PDF to WhatsApp; open PDF; no images | ☐ | ☐ | |
 | B4 | Print the PDF (share sheet → print, or desktop) on A4 | ☐ | ☐ | |

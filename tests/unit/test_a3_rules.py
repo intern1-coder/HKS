@@ -24,8 +24,7 @@ CATALOG_OPERATIONS = [
     "create_product",
     "update_product",
     "delete_product",
-    "upload_product_image",
-    "delete_product_image",
+    "update_variant",
 ]
 PUBLIC_CATALOG_OPERATIONS = ["get_public_catalog", "get_public_product"]
 
@@ -33,7 +32,7 @@ PUBLIC_CATALOG_OPERATIONS = ["get_public_catalog", "get_public_product"]
 def test_a3_20_real_catalog_routes_have_the_contract_of_the_mock() -> None:
     mock, real = _operations(create_app(mock=True)), _operations(create_app(mock=False))
     names = CATALOG_OPERATIONS + PUBLIC_CATALOG_OPERATIONS
-    assert len(names) == 13
+    assert len(names) == 12
     for name in names:
         assert name in real, f"real app lacks {name}"
         assert real[name][:2] == mock[name][:2], name
@@ -116,7 +115,7 @@ def test_a3_23_every_sample_variant_passes_and_labels_repeat_check() -> None:
             )
             count += 1
         assert duplicate_labels([v.label for v in p.variants]) == [], p.slug
-    assert count == 119
+    assert count == sum(len(p.variants) for p in catalog.products) > 0
     assert duplicate_labels(["A", "b", " a ", "B"]) == [2, 3]
 
 
@@ -134,35 +133,59 @@ def test_a3_25_quotation_and_bill_schemas_carry_no_images() -> None:
             )
 
 
-def _mpo() -> bytes:
-    """A multi-picture JPEG, the kind many phone cameras write (Pillow reports format MPO)."""
-    import io
+def test_a3_42_product_images_are_gone() -> None:
+    from app.config import Settings
 
-    from PIL import Image
+    spec = json.loads((ROOT / "docs/openapi.json").read_text(encoding="utf-8"))
+    assert not [p for p in spec["paths"] if "images" in p]
+    banned = {"image", "images", "image_path", "thumbnail_url"}
+    for name, schema in spec["components"]["schemas"].items():
+        assert name != "ProductImage"
+        assert not banned & set(schema.get("properties", {})), name
+    assert "pillow" not in (ROOT / "backend/pyproject.toml").read_text(encoding="utf-8").lower()
+    assert "s3_public_base_url" not in Settings.model_fields
+    assert not (ROOT / "backend/app/images.py").exists()
+    storage = (ROOT / "backend/app/storage.py").read_text(encoding="utf-8")
+    assert "def put_catalog_object" not in storage and "def delete_catalog" not in storage
 
-    base = Image.new("RGB", (640, 480), (20, 80, 160))
-    second = Image.new("RGB", (320, 240), (160, 80, 20))
-    buf = io.BytesIO()
-    base.save(buf, "MPO", save_all=True, append_images=[second])
-    return buf.getvalue()
+
+def test_a3_44_update_variant_matches_the_mock_and_is_documented() -> None:
+    mock = create_app(mock=True).openapi()
+    real = create_app(mock=False).openapi()
+    path = "/api/products/{product_id}/variants/{variant_id}"
+    assert real["paths"][path]["patch"]["x-permission"] == "any"
+    assert mock["paths"][path]["patch"]["x-permission"] == "any"
+    for url in ("/api/categories/{category_id}", "/api/products/{product_id}"):
+        assert real["paths"][url]["patch"]["x-permission"] == "any"
+        assert real["paths"][url]["delete"]["x-permission"] == "catalog.edit"
+    types = (ROOT / "frontend/shared/src/api/schema.d.ts").read_text(encoding="utf-8")
+    assert "update_variant" in types
+    api_md = (ROOT / "docs/API.md").read_text(encoding="utf-8")
+    assert "/products/{id}/variants/{variant_id}" in api_md
 
 
-def test_a3_30_multi_picture_jpeg_is_accepted() -> None:
-    import io
-
-    from PIL import Image
-
-    from app.images import process_image
-
-    raw = _mpo()
-    with Image.open(io.BytesIO(raw)) as probe:
-        assert probe.format == "MPO"
-    out = process_image(raw)
-    with Image.open(io.BytesIO(out)) as img:
-        assert img.format == "JPEG"
-        assert img.size == (640, 480)
-    for fmt in ("JPEG", "PNG", "WEBP"):
-        buf = io.BytesIO()
-        Image.new("RGB", (2000, 1000), "blue").save(buf, fmt)
-        with Image.open(io.BytesIO(process_image(buf.getvalue()))) as img:
-            assert img.format == "JPEG" and img.size == (1600, 800)
+def test_a3_45_the_dummy_catalog_content() -> None:
+    raw = json.loads((ROOT / "backend/scripts/data/sample_catalog.json").read_text("utf-8"))
+    assert raw["is_sample"] is True
+    assert "DUMMY" in raw["notice"] and "SAMPLE" in raw["notice"]
+    products = raw["products"]
+    assert all(p["specs"]["sample"] and p["specs"]["dummy"] for p in products)
+    assert {p["category"] for p in products} == {c["slug"] for c in raw["categories"]}
+    assert len(raw["categories"]) == 14
+    variants = [(p, v) for p in products for v in p["variants"]]
+    for p, v in variants:
+        for value in (p["default_rate_paise"], v["default_rate_paise"]):
+            assert value is None or type(value) is int, p["slug"]
+        assert v["approx_grams_per_unit"] is None or type(v["approx_grams_per_unit"]) is int
+    pipe_lengths = {v["length_option"] for p, v in variants if p["category"] == "ss-pipes"}
+    assert {"12ft", "20ft"} <= pipe_lengths
+    sheets = [(p, v) for p, v in variants if p["selling_unit"] == "sheet"]
+    assert {0.5, 1.0, 2.0, 6.0} <= {v["thickness_mm"] for _, v in sheets}
+    assert len({p["finish"] for p, _ in sheets}) > 1
+    slugs = [p["slug"] for p in products]
+    assert len(set(slugs)) == len(slugs)
+    for p in products:
+        assert duplicate_labels([v["label"] for v in p["variants"]]) == [], p["slug"]
+    for word in ("round-bar", "elbow", "pillar", "glass", "gate", "hpl", "buffing", "table"):
+        assert any(word in s for s in slugs), word
+    assert {"ss-304-elbow-90", "ss-304-round-pipe-mirror", "ss-304-sheet-2b"} <= set(slugs)

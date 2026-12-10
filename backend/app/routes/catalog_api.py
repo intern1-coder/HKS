@@ -1,46 +1,41 @@
-"""Real catalog (A3): categories, products, variants, rates and product images.
+"""Real catalog (A3): categories, products, variants and rates.
 
-Same contract as the mock in `catalog.py` (a test compares the two). Any signed-in user may read;
-writes need `catalog.edit`. Money is whole paise, sizes are decimal strings, image bytes live in S3.
+Same contract as the mock in `catalog.py` (a test compares the two). Any signed-in user may read and
+edit (D56); creating and deleting need `catalog.edit`. Money is whole paise, sizes are decimal
+strings. Every change to an existing row stores `edited`, `edited_at` and `edited_by`.
 """
 
-import asyncio
-import logging
-import uuid
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
+from fastapi import APIRouter, Depends, Query, Request, Response
 from sqlalchemy import Text, cast, exists, func, or_, select
 from sqlalchemy.exc import DataError, IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import app.storage as storage
 from app.db import get_session
 from app.domain.catalog import VariantFields, duplicate_labels, variant_problems
 from app.errors import ApiError
-from app.images import MAX_UPLOAD_BYTES, ImageRejected, process_image
 from app.models import Category as CategoryRow
 from app.models import Product as ProductRow
-from app.models import ProductImage as ImageRow
 from app.models import ProductVariant as VariantRow
-from app.routes.deps import endpoint
+from app.routes.deps import current_user, endpoint
 from app.schemas.catalog import (
     Category,
     CategoryIn,
     CategoryPatch,
     Product,
-    ProductImage,
     ProductIn,
     ProductPage,
     ProductPatch,
     ProductSummary,
     Variant,
     VariantIn,
+    VariantPatch,
 )
 
-log = logging.getLogger(__name__)
 router = APIRouter(tags=["catalog"])
 
 
@@ -57,6 +52,17 @@ def _invalid(fields: list[dict[str, str]]) -> ApiError:
     return ApiError(400, "validation_failed", "The request is not valid", {"fields": fields})
 
 
+REFUSED_BY_DATABASE = "The database refused a value (for example a NUL character)"
+
+
+def _refused() -> ApiError:
+    return _invalid([{"field": "body", "message": REFUSED_BY_DATABASE}])
+
+
+def _unique_violation(err: IntegrityError, constraint: str) -> bool:
+    return constraint in str(err.orig)
+
+
 def category_out(row: CategoryRow) -> Category:
     return Category(
         id=row.id,
@@ -64,9 +70,11 @@ def category_out(row: CategoryRow) -> Category:
         name=row.name,
         slug=row.slug,
         description=row.description,
-        image_path=row.image_path,
         sort_order=row.sort_order,
         is_published=row.is_published,
+        edited=row.edited,
+        edited_at=row.edited_at,
+        edited_by=row.edited_by,
     )
 
 
@@ -82,19 +90,13 @@ def variant_out(row: VariantRow) -> Variant:
         default_rate_paise=row.default_rate_paise,
         approx_grams_per_unit=row.approx_grams_per_unit,
         sort_order=row.sort_order,
+        edited=row.edited,
+        edited_at=row.edited_at,
+        edited_by=row.edited_by,
     )
 
 
-def image_out(row: ImageRow) -> ProductImage:
-    return ProductImage(
-        id=row.id,
-        url=storage.catalog_url(row.storage_path),
-        alt_text=row.alt_text,
-        sort_order=row.sort_order,
-    )
-
-
-def summary_out(row: ProductRow, variant_count: int, thumb: str | None) -> ProductSummary:
+def summary_out(row: ProductRow, variant_count: int) -> ProductSummary:
     return ProductSummary(
         id=row.id,
         category_id=row.category_id,
@@ -107,8 +109,10 @@ def summary_out(row: ProductRow, variant_count: int, thumb: str | None) -> Produ
         default_rate_paise=row.default_rate_paise,
         is_published=row.is_published,
         is_active=row.is_active,
-        thumbnail_url=None if thumb is None else storage.catalog_url(thumb),
         variant_count=variant_count,
+        edited=row.edited,
+        edited_at=row.edited_at,
+        edited_by=row.edited_by,
     )
 
 
@@ -119,18 +123,7 @@ async def _variants(db: AsyncSession, product_id: UUID) -> list[VariantRow]:
                 select(VariantRow)
                 .where(VariantRow.product_id == product_id)
                 .order_by(VariantRow.sort_order, VariantRow.label, VariantRow.id)
-            )
-        ).scalars()
-    )
-
-
-async def _images(db: AsyncSession, product_id: UUID) -> list[ImageRow]:
-    return list(
-        (
-            await db.execute(
-                select(ImageRow)
-                .where(ImageRow.product_id == product_id)
-                .order_by(ImageRow.sort_order, ImageRow.created_at, ImageRow.id)
+                .execution_options(populate_existing=True)
             )
         ).scalars()
     )
@@ -138,14 +131,12 @@ async def _images(db: AsyncSession, product_id: UUID) -> list[ImageRow]:
 
 async def product_detail(db: AsyncSession, row: ProductRow) -> Product:
     variants = await _variants(db, row.id)
-    images = await _images(db, row.id)
-    base = summary_out(row, len(variants), images[0].storage_path if images else None)
+    base = summary_out(row, len(variants))
     return Product(
         **base.model_dump(),
         description=row.description,
         specs=row.specs,
         variants=[variant_out(v) for v in variants],
-        images=[image_out(i) for i in images],
     )
 
 
@@ -156,15 +147,45 @@ async def _get_product(db: AsyncSession, product_id: UUID) -> ProductRow:
     return row
 
 
-REFUSED_BY_DATABASE = "The database refused a value (for example a NUL character)"
+# ---- editing helpers -----------------------------------------------------------------------------
 
 
-def _refused() -> ApiError:
-    return _invalid([{"field": "body", "message": REFUSED_BY_DATABASE}])
+def _changed(row: Any, changes: dict[str, Any]) -> bool:
+    """Apply the values that differ from the row; True when at least one really changed."""
+    changed = False
+    for field, value in changes.items():
+        if getattr(row, field) != value:
+            setattr(row, field, value)
+            changed = True
+    return changed
 
 
-def _unique_violation(err: IntegrityError, constraint: str) -> bool:
-    return constraint in str(err.orig)
+def _mark_edited(row: Any, request: Request) -> None:
+    row.edited = True
+    row.edited_at = datetime.now(UTC)
+    row.edited_by = current_user(request).id
+
+
+def _require_something(fields_set: set[str]) -> None:
+    if not fields_set:
+        raise _invalid([{"field": "body", "message": "Nothing to change: send at least one field"}])
+
+
+def _clean(body_fields: dict[str, Any], clearable: set[str]) -> dict[str, Any]:
+    """Drop `null` for the fields that cannot be cleared (it means "no change")."""
+    return {k: v for k, v in body_fields.items() if v is not None or k in clearable}
+
+
+async def _lock(db: AsyncSession, model: Any, row_id: UUID) -> Any:
+    """The row, locked and re-read: a copy the guard or an earlier statement loaded may be stale."""
+    return (
+        await db.execute(
+            select(model)
+            .where(model.id == row_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+    ).scalar_one_or_none()
 
 
 # ---- categories ---------------------------------------------------------------------------------
@@ -228,25 +249,28 @@ async def create_category(
     router,
     "PATCH",
     "/categories/{category_id}",
-    perm="catalog.edit",
+    perm="any",
     response_model=Category,
     operation_id="update_category",
     real=True,
 )
 async def update_category(
-    category_id: UUID, body: CategoryPatch, db: Annotated[AsyncSession, Depends(get_session)]
+    category_id: UUID,
+    body: CategoryPatch,
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_session)],
 ) -> Category:
-    row = await db.get(CategoryRow, category_id)
+    """Edit a category (every signed-in user, D56). A real change flags it `edited`."""
+    row = await _lock(db, CategoryRow, category_id)
     if row is None:
         raise ApiError(404, "not_found", "Category not found")
-    for field in body.model_fields_set:
-        value = getattr(body, field)
-        if value is None and field != "description":
-            continue  # name, sort order and publishing cannot be cleared
-        setattr(row, field, value)
+    _require_something(body.model_fields_set)
+    changes = _clean({f: getattr(body, f) for f in body.model_fields_set}, clearable=set())
+    if _changed(row, changes):
+        _mark_edited(row, request)
     try:
         await db.commit()
-    except DataError:
+    except (DataError, IntegrityError):
         await db.rollback()
         raise _refused() from None
     return category_out(row)
@@ -295,7 +319,7 @@ async def delete_category(
     return Response(status_code=204)
 
 
-# ---- products -----------------------------------------------------------------------------------
+# ---- products ------------------------------------------------------------------------------------
 
 
 def _like(q: str) -> str:
@@ -355,21 +379,14 @@ async def list_products(
         .where(VariantRow.product_id == ProductRow.id)
         .scalar_subquery()
     )
-    thumb = (
-        select(ImageRow.storage_path)
-        .where(ImageRow.product_id == ProductRow.id)
-        .order_by(ImageRow.sort_order, ImageRow.created_at, ImageRow.id)
-        .limit(1)
-        .scalar_subquery()
-    )
     rows = await db.execute(
-        select(ProductRow, variant_count, thumb)
+        select(ProductRow, variant_count)
         .where(*where)
         .order_by(ProductRow.name, ProductRow.id)
         .limit(page_size)
         .offset((page - 1) * page_size)
     )
-    items = [summary_out(p, int(n), t) for p, n, t in rows.all()]
+    items = [summary_out(p, int(n)) for p, n in rows.all()]
     return ProductPage(items=items, page=page, page_size=page_size, total=total)
 
 
@@ -385,7 +402,7 @@ async def list_products(
 async def get_product(
     product_id: UUID, db: Annotated[AsyncSession, Depends(get_session)]
 ) -> Product:
-    """One product with variants, images and rates."""
+    """One product with variants and rates."""
     return await product_detail(db, await _get_product(db, product_id))
 
 
@@ -394,6 +411,18 @@ def _variant_fields(v: VariantIn) -> VariantFields:
         label=v.label,
         size_mm=_mm(v.size_mm),
         thickness_mm=_mm(v.thickness_mm),
+        length_option=v.length_option,
+        sheet_width_mm=v.sheet_width_mm,
+        sheet_length_mm=v.sheet_length_mm,
+        approx_grams_per_unit=v.approx_grams_per_unit,
+    )
+
+
+def _row_fields(v: VariantRow) -> VariantFields:
+    return VariantFields(
+        label=v.label,
+        size_mm=v.size_mm,
+        thickness_mm=v.thickness_mm,
         length_option=v.length_option,
         sheet_width_mm=v.sheet_width_mm,
         sheet_length_mm=v.sheet_length_mm,
@@ -478,38 +507,63 @@ async def create_product(
     return await product_detail(db, row)
 
 
+PRODUCT_CLEARABLE = {"grade", "finish", "default_rate_paise"}
+
+
 @endpoint(
     router,
     "PATCH",
     "/products/{product_id}",
-    perm="catalog.edit",
+    perm="any",
     response_model=Product,
     operation_id="update_product",
     real=True,
 )
 async def update_product(
-    product_id: UUID, body: ProductPatch, db: Annotated[AsyncSession, Depends(get_session)]
+    product_id: UUID,
+    body: ProductPatch,
+    request: Request,
+    db: Annotated[AsyncSession, Depends(get_session)],
 ) -> Product:
-    row = await _get_product(db, product_id)
-    for field in body.model_fields_set:
-        value = getattr(body, field)
-        if value is None and field in ("name", "is_published", "is_active", "description"):
-            continue  # these cannot be cleared; grade, finish and the rate can
-        setattr(row, field, value)
+    """Edit a product (every signed-in user, D56). A real change flags it `edited`. Changing the
+    selling unit or pricing basis is refused while a variant would no longer fit."""
+    row = await _lock(db, ProductRow, product_id)
+    if row is None:
+        raise ApiError(404, "not_found", "Product not found")
+    _require_something(body.model_fields_set)
+    changes = _clean({f: getattr(body, f) for f in body.model_fields_set}, PRODUCT_CLEARABLE)
+    fields: list[dict[str, str]] = []
+    new_category = changes.get("category_id")
+    if (
+        new_category is not None
+        and new_category != row.category_id
+        and await db.get(CategoryRow, new_category) is None
+    ):
+        fields.append({"field": "category_id", "message": "Category not found"})
+    unit = changes.get("selling_unit", row.selling_unit)
+    basis = changes.get("pricing_basis", row.pricing_basis)
+    if unit != row.selling_unit or basis != row.pricing_basis:
+        misfits = [
+            v for v in await _variants(db, row.id) if variant_problems(unit, basis, _row_fields(v))
+        ]
+        if misfits:
+            reason = (
+                f"{len(misfits)} size(s) would no longer fit: change them first "
+                "(length, sheet sizes or weight per piece)"
+            )
+            for name in ("selling_unit", "pricing_basis"):
+                if name in changes and changes[name] != getattr(row, name):
+                    fields.append({"field": name, "message": reason})
+    if fields:
+        raise _invalid(fields)
+    if _changed(row, changes):
+        _mark_edited(row, request)
     try:
         await db.commit()
-    except DataError:
+    except (DataError, IntegrityError):
         await db.rollback()
         raise _refused() from None
     return await product_detail(db, row)
-
-
-async def _remove_objects(keys: list[str]) -> None:
-    """Best effort after the database change: an object left behind is only wasted space."""
-    try:
-        await asyncio.to_thread(storage.delete_catalog_objects, keys)
-    except Exception:
-        log.exception("could not delete %d catalog image object(s)", len(keys))
 
 
 @endpoint(
@@ -524,83 +578,85 @@ async def _remove_objects(keys: list[str]) -> None:
 async def delete_product(
     product_id: UUID, db: Annotated[AsyncSession, Depends(get_session)]
 ) -> Response:
-    """Delete a product with its variants and images (including the stored files)."""
+    """Delete a product with its variants."""
     row = await _get_product(db, product_id)
-    keys = [i.storage_path for i in await _images(db, product_id)]
     await db.delete(row)
     await db.commit()
-    await _remove_objects(keys)
     return Response(status_code=204)
 
 
-# ---- images -------------------------------------------------------------------------------------
+# ---- variants ------------------------------------------------------------------------------------
+
+VARIANT_CLEARABLE = {
+    "size_mm",
+    "thickness_mm",
+    "length_option",
+    "sheet_width_mm",
+    "sheet_length_mm",
+    "default_rate_paise",
+    "approx_grams_per_unit",
+}
+DECIMAL_FIELDS = {"size_mm", "thickness_mm"}
 
 
 @endpoint(
     router,
-    "POST",
-    "/products/{product_id}/images",
-    perm="catalog.edit",
-    status_code=201,
-    response_model=ProductImage,
-    operation_id="upload_product_image",
+    "PATCH",
+    "/products/{product_id}/variants/{variant_id}",
+    perm="any",
+    response_model=Variant,
+    operation_id="update_variant",
     real=True,
 )
-async def upload_product_image(
+async def update_variant(
     product_id: UUID,
-    file: Annotated[UploadFile, File()],
+    variant_id: UUID,
+    body: VariantPatch,
+    request: Request,
     db: Annotated[AsyncSession, Depends(get_session)],
-) -> ProductImage:
-    """Multipart upload. Resized to 1600 px, re-encoded as JPEG without metadata, stored in S3."""
-    product = await _get_product(db, product_id)
-    raw = await file.read(MAX_UPLOAD_BYTES + 1)
+) -> Variant:
+    """Change one size or its rate (every signed-in user, D56). A real change flags the variant
+    `edited`; the product is not flagged. The size must still fit the product's unit."""
+    # Lock the product first (always in this order) so two edits of one product's sizes
+    # cannot both pass the "label is unique" check.
+    product = await _lock(db, ProductRow, product_id)
+    if product is None:
+        raise ApiError(404, "not_found", "Product not found")
+    row = await _lock(db, VariantRow, variant_id)
+    if row is None or row.product_id != product_id:
+        raise ApiError(404, "not_found", "Variant not found")
+    _require_something(body.model_fields_set)
+    changes = _clean({f: getattr(body, f) for f in body.model_fields_set}, VARIANT_CLEARABLE)
+    for name in DECIMAL_FIELDS & changes.keys():
+        changes[name] = _mm(changes[name])
+
+    def after(field: str) -> Any:
+        return changes[field] if field in changes else getattr(row, field)
+
+    probe = VariantFields(
+        label=after("label"),
+        size_mm=after("size_mm"),
+        thickness_mm=after("thickness_mm"),
+        length_option=after("length_option"),
+        sheet_width_mm=after("sheet_width_mm"),
+        sheet_length_mm=after("sheet_length_mm"),
+        approx_grams_per_unit=after("approx_grams_per_unit"),
+    )
+    fields = [
+        {"field": name, "message": reason}
+        for name, reason in variant_problems(product.selling_unit, product.pricing_basis, probe)
+    ]
+    if "label" in changes:
+        siblings = [v.label for v in await _variants(db, product_id) if v.id != variant_id]
+        if duplicate_labels([*siblings, changes["label"]]) == [len(siblings)]:
+            fields.append({"field": "label", "message": "Already used by another size"})
+    if fields:
+        raise _invalid(fields)
+    if _changed(row, changes):
+        _mark_edited(row, request)
     try:
-        data = await asyncio.to_thread(process_image, raw)
-    except ImageRejected as err:
-        raise _invalid([{"field": "file", "message": str(err)}]) from None
-    image_id = uuid.uuid4()
-    key = f"products/{product_id}/{image_id}.jpg"
-    # The file goes first: a failed upload leaves no row, and a failed commit removes the file.
-    await asyncio.to_thread(storage.put_catalog_object, key, data, "image/jpeg")
-    try:
-        next_order = await db.scalar(
-            select(func.coalesce(func.max(ImageRow.sort_order) + 1, 0)).where(
-                ImageRow.product_id == product_id
-            )
-        )
-        row = ImageRow(
-            id=image_id,
-            product_id=product_id,
-            storage_path=key,
-            alt_text=product.name,
-            sort_order=next_order or 0,
-        )
-        db.add(row)
         await db.commit()
-    except Exception:
+    except (DataError, IntegrityError):
         await db.rollback()
-        await _remove_objects([key])
-        raise
-    return image_out(row)
-
-
-@endpoint(
-    router,
-    "DELETE",
-    "/images/{image_id}",
-    perm="catalog.edit",
-    status_code=204,
-    operation_id="delete_product_image",
-    real=True,
-)
-async def delete_product_image(
-    image_id: UUID, db: Annotated[AsyncSession, Depends(get_session)]
-) -> Response:
-    row = await db.get(ImageRow, image_id)
-    if row is None:
-        raise ApiError(404, "not_found", "Image not found")
-    key = row.storage_path
-    await db.delete(row)
-    await db.commit()
-    await _remove_objects([key])
-    return Response(status_code=204)
+        raise _refused() from None
+    return variant_out(row)

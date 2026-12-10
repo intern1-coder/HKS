@@ -39,18 +39,10 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_bucket_catalog: str = "lakshmi-catalog"
     s3_bucket_private: str = "lakshmi-private"
-    # Where browsers fetch catalog images from (the catalog bucket is public read). Empty means
-    # S3_ENDPOINT_URL plus the bucket, which only suits local development.
-    s3_public_base_url: str = ""
 
     @property
     def session_key(self) -> bytes:
         return (self.session_secret or DEV_SESSION_SECRET).encode()
-
-    @property
-    def catalog_image_base(self) -> str:
-        base = self.s3_public_base_url or f"{self.s3_endpoint_url}/{self.s3_bucket_catalog}"
-        return base.rstrip("/")
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -75,10 +67,6 @@ class Settings(BaseSettings):
             ):
                 found.append(
                     f"SESSION_SECRET must be random and at least {MIN_SESSION_SECRET} characters"
-                )
-            if not self.s3_public_base_url.startswith("https://"):
-                found.append(
-                    "S3_PUBLIC_BASE_URL must be set to the https address of the catalog bucket"
                 )
             if not self.s3_access_key_id:
                 found.append("S3_ACCESS_KEY_ID must be set")

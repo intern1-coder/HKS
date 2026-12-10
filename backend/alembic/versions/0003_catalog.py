@@ -1,16 +1,18 @@
-"""catalog: categories, products, product_variants, product_images (milestone A3)
+"""catalog: categories, products, product_variants (milestone A3)
 
 Revision ID: 0003_catalog
 Revises: 0002_users_sessions_events
 Create Date: 2026-12-09
 
-Forward: enum types selling_unit, pricing_basis and length_option; tables categories, products,
-product_variants and product_images with unique slugs, range checks (rates 0 to 10^12 paise, grams 1
-to 10^9) and foreign keys (a category or product cannot be deleted while it still has children or
-products: RESTRICT; variants and images go with their product: CASCADE). Millimetre sizes are
+Forward: enum types selling_unit, pricing_basis and length_option; tables categories, products and
+product_variants with unique slugs, range checks (rates 0 to 10^12 paise, grams 1 to 10^9) and foreign
+keys (a category or product cannot be deleted while it still has children or products: RESTRICT;
+variants go with their product: CASCADE). Every table also has `edited`, `edited_at` and `edited_by`
+(who last changed the row, set by the API; `edited` and `edited_at` must agree). There are no image
+tables: product images were removed from the catalog (owner request, 2026-12-09). Millimetre sizes are
 numeric(7,2) (decision D55: at most 2 decimals; the API sends them as decimal strings).
-Rollback: drops the four tables (children first) and the three enum types. After this revision a
-downgrade deletes the whole catalog; the image bytes in S3 are not touched.
+Rollback: drops the three tables (children first) and the three enum types. After this revision a
+downgrade deletes the whole catalog.
 """
 
 from collections.abc import Sequence
@@ -43,6 +45,29 @@ def _created() -> sa.Column[object]:
     )
 
 
+def _edited_columns() -> list[sa.Column[object]]:
+    return [
+        sa.Column("edited", sa.Boolean(), server_default=sa.text("false"), nullable=False),
+        sa.Column("edited_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("edited_by", postgresql.UUID(as_uuid=True), nullable=True),
+    ]
+
+
+EDITED_CHECK = "(edited and edited_at is not null) or (not edited and edited_at is null)"
+
+
+def _edited_constraints(table: str) -> list[sa.schema.SchemaItem]:
+    return [
+        sa.CheckConstraint(EDITED_CHECK, name=op.f(f"ck_{table}_edited_consistent")),
+        sa.ForeignKeyConstraint(
+            ["edited_by"],
+            ["users.id"],
+            name=op.f(f"fk_{table}_edited_by_users"),
+            ondelete="SET NULL",
+        ),
+    ]
+
+
 def _updated() -> sa.Column[object]:
     return sa.Column(
         "updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False
@@ -64,11 +89,12 @@ def upgrade() -> None:
         sa.Column("name", sa.Text(), nullable=False),
         sa.Column("slug", sa.Text(), nullable=False),
         sa.Column("description", sa.Text(), server_default=sa.text("''"), nullable=False),
-        sa.Column("image_path", sa.Text(), nullable=True),
         sa.Column("sort_order", sa.Integer(), server_default=sa.text("0"), nullable=False),
         sa.Column("is_published", sa.Boolean(), server_default=sa.text("false"), nullable=False),
+        *_edited_columns(),
         _created(),
         _updated(),
+        *_edited_constraints("categories"),
         sa.ForeignKeyConstraint(
             ["parent_id"],
             ["categories.id"],
@@ -93,8 +119,10 @@ def upgrade() -> None:
         sa.Column("specs", postgresql.JSONB(), server_default=sa.text("'{}'::jsonb"), nullable=False),
         sa.Column("is_published", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column("is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False),
+        *_edited_columns(),
         _created(),
         _updated(),
+        *_edited_constraints("products"),
         sa.CheckConstraint(
             f"default_rate_paise is null or (default_rate_paise >= 0 and default_rate_paise <= {MAX_PAISE})",
             name=op.f("ck_products_rate_range"),
@@ -122,8 +150,10 @@ def upgrade() -> None:
         sa.Column("default_rate_paise", sa.BigInteger(), nullable=True),
         sa.Column("approx_grams_per_unit", sa.Integer(), nullable=True),
         sa.Column("sort_order", sa.Integer(), server_default=sa.text("0"), nullable=False),
+        *_edited_columns(),
         _created(),
         _updated(),
+        *_edited_constraints("product_variants"),
         sa.CheckConstraint(
             f"default_rate_paise is null or (default_rate_paise >= 0 and default_rate_paise <= {MAX_PAISE})",
             name=op.f("ck_product_variants_rate_range"),
@@ -154,28 +184,9 @@ def upgrade() -> None:
     op.create_index(
         "ix_product_variants_product_id", "product_variants", ["product_id", "sort_order"]
     )
-    op.create_table(
-        "product_images",
-        _uuid_pk(),
-        sa.Column("product_id", postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column("storage_path", sa.Text(), nullable=False),
-        sa.Column("alt_text", sa.Text(), server_default=sa.text("''"), nullable=False),
-        sa.Column("sort_order", sa.Integer(), server_default=sa.text("0"), nullable=False),
-        _created(),
-        sa.ForeignKeyConstraint(
-            ["product_id"],
-            ["products.id"],
-            name=op.f("fk_product_images_product_id_products"),
-            ondelete="CASCADE",
-        ),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_product_images")),
-    )
-    op.create_index("ix_product_images_product_id", "product_images", ["product_id", "sort_order"])
 
 
 def downgrade() -> None:
-    op.drop_index("ix_product_images_product_id", table_name="product_images")
-    op.drop_table("product_images")
     op.drop_index("ix_product_variants_product_id", table_name="product_variants")
     op.drop_table("product_variants")
     op.drop_index("ix_products_category_id", table_name="products")

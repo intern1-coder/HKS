@@ -45,6 +45,21 @@ pricing_basis = ENUM(*PRICING_BASES, name="pricing_basis", create_type=False)
 length_option = ENUM(*LENGTH_OPTIONS, name="length_option", create_type=False)
 
 
+EDITED_CHECK = "(edited and edited_at is not null) or (not edited and edited_at is null)"
+
+
+def _edited() -> Mapped[bool]:
+    return mapped_column(Boolean, server_default=text("false"), default=False)
+
+
+def _edited_at() -> Mapped[datetime | None]:
+    return mapped_column(DateTime(timezone=True))
+
+
+def _edited_by() -> Mapped[uuid.UUID | None]:
+    return mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
 def _id() -> Mapped[uuid.UUID]:
     return mapped_column(
         UUID(as_uuid=True),
@@ -56,6 +71,7 @@ def _id() -> Mapped[uuid.UUID]:
 
 class Category(Base):
     __tablename__ = "categories"
+    __table_args__ = (CheckConstraint(EDITED_CHECK, name="edited_consistent"),)
 
     id: Mapped[uuid.UUID] = _id()
     parent_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -64,9 +80,11 @@ class Category(Base):
     name: Mapped[str] = mapped_column(Text)
     slug: Mapped[str] = mapped_column(Text, unique=True)
     description: Mapped[str] = mapped_column(Text, server_default=text("''"), default="")
-    image_path: Mapped[str | None] = mapped_column(Text)
     sort_order: Mapped[int] = mapped_column(Integer, server_default=text("0"), default=0)
     is_published: Mapped[bool] = mapped_column(Boolean, server_default=text("false"), default=False)
+    edited: Mapped[bool] = _edited()
+    edited_at: Mapped[datetime | None] = _edited_at()
+    edited_by: Mapped[uuid.UUID | None] = _edited_by()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -77,6 +95,7 @@ class Product(Base):
     __tablename__ = "products"
     __table_args__ = (
         CheckConstraint(RATE_CHECK, name="rate_range"),
+        CheckConstraint(EDITED_CHECK, name="edited_consistent"),
         Index("ix_products_category_id", "category_id"),
     )
 
@@ -95,6 +114,9 @@ class Product(Base):
     )
     is_published: Mapped[bool] = mapped_column(Boolean, server_default=text("false"), default=False)
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"), default=True)
+    edited: Mapped[bool] = _edited()
+    edited_at: Mapped[datetime | None] = _edited_at()
+    edited_by: Mapped[uuid.UUID | None] = _edited_by()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -109,6 +131,7 @@ class ProductVariant(Base):
         CheckConstraint("size_mm is null or size_mm > 0", name="size_positive"),
         CheckConstraint("thickness_mm is null or thickness_mm > 0", name="thickness_positive"),
         CheckConstraint(SHEET_CHECK, name="sheet_positive"),
+        CheckConstraint(EDITED_CHECK, name="edited_consistent"),
         Index("ix_product_variants_product_id", "product_id", "sort_order"),
     )
 
@@ -124,20 +147,10 @@ class ProductVariant(Base):
     default_rate_paise: Mapped[int | None] = mapped_column(BigInteger)
     approx_grams_per_unit: Mapped[int | None] = mapped_column(Integer)
     sort_order: Mapped[int] = mapped_column(Integer, server_default=text("0"), default=0)
+    edited: Mapped[bool] = _edited()
+    edited_at: Mapped[datetime | None] = _edited_at()
+    edited_by: Mapped[uuid.UUID | None] = _edited_by()
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
-
-
-class ProductImage(Base):
-    __tablename__ = "product_images"
-    __table_args__ = (Index("ix_product_images_product_id", "product_id", "sort_order"),)
-
-    id: Mapped[uuid.UUID] = _id()
-    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"))
-    # Key inside the catalog bucket; the bytes live in S3, never in the database.
-    storage_path: Mapped[str] = mapped_column(Text)
-    alt_text: Mapped[str] = mapped_column(Text, server_default=text("''"), default="")
-    sort_order: Mapped[int] = mapped_column(Integer, server_default=text("0"), default=0)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

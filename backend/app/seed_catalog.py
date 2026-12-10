@@ -1,6 +1,6 @@
 """Load and validate the catalog seed file (local and preview data only).
 
-The file in scripts/data/sample_catalog.json is SAMPLE placeholder data until the owner's item
+The file in scripts/data/sample_catalog.json is DUMMY (SAMPLE) data until the owner's item
 list arrives (decision D38). Milestone A3 inserts it into the categories, products and
 product_variants tables; this module only checks that it follows the rules in docs/DATABASE.md
 and docs/BUSINESS_RULES.md (integer paise, integer grams, allowed units).

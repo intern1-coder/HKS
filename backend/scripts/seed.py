@@ -1,8 +1,8 @@
 """Seed local and preview data (never production).
 
-P0: checks the database connection and validates the SAMPLE catalog file.
+P0: checks the database connection and validates the DUMMY (SAMPLE) catalog file.
 A2 adds one synthetic user per role (local and test only), A3 inserts the catalog (sample
-placeholder data, local and test only), A4/A5 add quotations and a bill
+dummy data, local and test only), A4/A5 add quotations and a bill
 (docs/DATABASE.md "Seed").
 
 Usage: uv run python scripts/seed.py [--catalog path/to/catalog.json]
@@ -75,7 +75,9 @@ def main() -> int:
         f"{variants} variants ({args.catalog.name})"
     )
     if catalog.is_sample:
-        print("NOTE: this is the SAMPLE placeholder catalog (D38), not the owner's item list.")
+        print(
+            "NOTE: this is the DUMMY (SAMPLE) catalog (D38), not the owner's item list or prices."
+        )
 
     if not args.skip_db:
         print(f"Database OK: connected to {asyncio.run(check_database())}")

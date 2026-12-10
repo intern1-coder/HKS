@@ -55,6 +55,10 @@ async def make_product(
     return out
 
 
+def cat_edit_fields(row: dict[str, Any]) -> tuple[Any, Any]:
+    return row["edited_at"], row["edited_by"]
+
+
 def fields(resp: httpx.Response) -> set[str]:
     return {f["field"] for f in resp.json()["error"]["details"]["fields"]}
 
@@ -77,7 +81,8 @@ async def test_a3_01_editor_creates_category_and_product(
     )
     assert prod["is_active"] is True
     assert prod["variant_count"] == 2
-    assert prod["thumbnail_url"] is None
+    assert "thumbnail_url" not in prod and "images" not in prod
+    assert prod["edited"] is False and cat_edit_fields(prod) == (None, None)
     assert [v["label"] for v in prod["variants"]] == ["B", "A"]  # sort_order decides
     assert all(uuid.UUID(v["id"]) for v in prod["variants"])
     listed = (await c.get(f"/api/products?category={child['id']}")).json()
@@ -95,16 +100,9 @@ async def test_a3_02_a3_08_roles_without_catalog_edit_are_refused(
         c = await signed_in(f"{role}@example.test", role)
         calls = [
             await c.post("/api/categories", json={"name": "X", "slug": "x"}),
-            await c.patch(f"/api/categories/{cat['id']}", json={"name": "Y"}),
             await c.delete(f"/api/categories/{cat['id']}"),
             await c.post("/api/products", json=pipe(cat["id"], "other")),
-            await c.patch(f"/api/products/{prod['id']}", json={"name": "Y"}),
             await c.delete(f"/api/products/{prod['id']}"),
-            await c.post(
-                f"/api/products/{prod['id']}/images",
-                files={"file": ("a.jpg", b"x", "image/jpeg")},
-            ),
-            await c.delete(f"/api/images/{uuid.uuid4()}"),
             # the permission is checked before the body: an invalid body is still 403
             await c.post("/api/products", json={"nonsense": 1}),
         ]
@@ -347,9 +345,10 @@ async def test_a3_12_sizes_are_decimal_strings(api: Api, signed_in: SignedIn) ->
 
 
 async def test_a3_13_patch_product(api: Api, signed_in: SignedIn) -> None:
-    c = await signed_in("office@example.test", "office")
-    cat = await make_category(c)
-    prod = await make_product(c, cat["id"])
+    c = await signed_in("sales@example.test", "sales")
+    owner = await signed_in("owner@example.test", "owner")
+    cat = await make_category(owner)
+    prod = await make_product(owner, cat["id"])
     pid = prod["id"]
     resp = await c.patch(
         f"/api/products/{pid}",
@@ -365,6 +364,7 @@ async def test_a3_13_patch_product(api: Api, signed_in: SignedIn) -> None:
     assert (body["name"], body["is_published"], body["is_active"]) == ("Pipe 2", False, False)
     assert body["default_rate_paise"] == 27050 and isinstance(body["default_rate_paise"], int)
     assert len(body["variants"]) == 1  # the variants are untouched
+    assert body["edited"] is True and body["variants"][0]["edited"] is False
     public = (await c.get("/api/public/catalog")).json()
     assert [p for cat_ in public["categories"] for p in cat_["products"]] == []
     staff = (await c.get("/api/products")).json()
@@ -402,12 +402,8 @@ async def test_a3_14_delete_product_removes_its_children(api: Api, signed_in: Si
     c = await signed_in("office@example.test", "office")
     cat = await make_category(c)
     prod = await make_product(c, cat["id"], variants=[variant("a"), variant("b")])
-    await api.sql(
-        "insert into product_images (product_id, storage_path) values (:p, 'products/x/a.jpg')",
-        p=uuid.UUID(prod["id"]),
-    )
     assert (await c.delete(f"/api/products/{prod['id']}")).status_code == 204
-    for table in ("products", "product_variants", "product_images"):
+    for table in ("products", "product_variants"):
         assert await api.sql(f"select 1 from {table}") == []  # noqa: S608
     again = await c.delete(f"/api/products/{prod['id']}")
     assert (again.status_code, again.json()["error"]["code"]) == (404, "not_found")
@@ -509,7 +505,7 @@ async def test_a3_05_a3_15_search_and_pagination(api: Api, signed_in: SignedIn) 
 
 # ---- public catalog ------------------------------------------------------------------------------
 
-FORBIDDEN_KEY_PARTS = ("rate", "price", "paise", "grams", "specs", "is_active")
+FORBIDDEN_KEY_PARTS = ("rate", "price", "paise", "grams", "specs", "is_active", "edited", "image", "url")
 
 
 def keys(node: Any) -> set[str]:
@@ -555,128 +551,6 @@ async def test_a3_04_a3_19_public_catalog(api: Api, signed_in: SignedIn) -> None
         for slug in ("unpub", "inactive", "in-hidden", "does-not-exist"):
             resp = await anon.get(f"/api/public/products/{slug}")
             assert (resp.status_code, resp.json()["error"]["code"]) == (404, "not_found"), slug
-
-
-# ---- failures around storage ---------------------------------------------------------------------
-
-
-async def test_a3_17_upload_rejections_do_not_touch_storage(
-    api: Api, signed_in: SignedIn, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import app.storage as storage
-
-    def boom(*args: Any, **kwargs: Any) -> None:
-        raise AssertionError("a rejected upload reached S3")
-
-    monkeypatch.setattr(storage, "put_catalog_object", boom)
-    c = await signed_in("office@example.test", "office")
-    cat = await make_category(c)
-    prod = await make_product(c, cat["id"])
-    url = f"/api/products/{prod['id']}/images"
-    svg = b'<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>'
-    for name, data in (
-        ("a.jpg", b"this is not a picture"),
-        ("a.gif", b"GIF89a\x01\x00\x01\x00\x00\x00\x00;"),
-        ("a.svg", svg),
-        ("empty.jpg", b""),
-    ):
-        resp = await c.post(url, files={"file": (name, data, "image/jpeg")})
-        assert resp.status_code == 400, name
-        assert resp.json()["error"]["code"] == "validation_failed"
-        assert fields(resp) == {"file"}
-        assert "not a picture" not in resp.text
-    too_big = await c.post(
-        url, files={"file": ("big.jpg", b"\xff\xd8" + b"0" * (10 * 1024 * 1024), "image/jpeg")}
-    )
-    assert too_big.status_code == 400 and fields(too_big) == {"file"}
-    no_file = await c.post(url)
-    assert no_file.status_code == 400 and fields(no_file) == {"file"}
-    unknown = await c.post(
-        f"/api/products/{uuid.uuid4()}/images", files={"file": ("a.jpg", b"x", "image/jpeg")}
-    )
-    assert (unknown.status_code, unknown.json()["error"]["code"]) == (404, "not_found")
-    assert await api.sql("select 1 from product_images") == []
-
-
-async def test_a3_26_failed_put_leaves_no_row(
-    api: Api, signed_in: SignedIn, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import io
-
-    from PIL import Image
-
-    import app.storage as storage
-
-    def down(*args: Any, **kwargs: Any) -> None:
-        raise ConnectionError("storage is down")
-
-    monkeypatch.setattr(storage, "put_catalog_object", down)
-    c = await signed_in("office@example.test", "office")
-    cat = await make_category(c)
-    prod = await make_product(c, cat["id"])
-    buf = io.BytesIO()
-    Image.new("RGB", (40, 30), "red").save(buf, "JPEG")
-    quiet = httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=api.app, raise_app_exceptions=False),
-        base_url="http://test",
-        cookies=c.cookies,
-        headers=c.headers,
-    )
-    resp = await quiet.post(
-        f"/api/products/{prod['id']}/images",
-        files={"file": ("a.jpg", buf.getvalue(), "image/jpeg")},
-    )
-    assert resp.status_code == 500
-    assert await api.sql("select 1 from product_images") == []
-    await quiet.aclose()
-
-
-async def test_a3_26_failed_commit_removes_the_stored_file(
-    api: Api, signed_in: SignedIn, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import io
-
-    from PIL import Image
-    from sqlalchemy.ext.asyncio import AsyncSession
-
-    import app.storage as storage
-
-    stored: list[str] = []
-    removed: list[list[str]] = []
-    monkeypatch.setattr(storage, "put_catalog_object", lambda key, *_a, **_k: stored.append(key))
-    monkeypatch.setattr(storage, "delete_catalog_objects", lambda keys: removed.append(keys))
-    c = await signed_in("office@example.test", "office")
-    cat = await make_category(c)
-    prod = await make_product(c, cat["id"])
-    buf = io.BytesIO()
-    Image.new("RGB", (40, 30), "red").save(buf, "JPEG")
-
-    real_commit = AsyncSession.commit
-    calls = {"n": 0}
-
-    async def failing_commit(self: AsyncSession) -> None:
-        calls["n"] += 1
-        if any(type(o).__name__ == "ProductImage" for o in self.new):
-            raise RuntimeError("database went away")
-        await real_commit(self)
-
-    monkeypatch.setattr(AsyncSession, "commit", failing_commit)
-    quiet = httpx.AsyncClient(
-        transport=httpx.ASGITransport(app=api.app, raise_app_exceptions=False),
-        base_url="http://test",
-        cookies=c.cookies,
-        headers=c.headers,
-    )
-    resp = await quiet.post(
-        f"/api/products/{prod['id']}/images",
-        files={"file": ("a.jpg", buf.getvalue(), "image/jpeg")},
-    )
-    assert resp.status_code == 500
-    assert len(stored) == 1
-    assert removed == [stored]  # the object is deleted again
-    monkeypatch.undo()
-    assert await api.sql("select 1 from product_images") == []
-    await quiet.aclose()
 
 
 @pytest.mark.parametrize(
@@ -762,6 +636,10 @@ async def test_a3_31_nul_characters_are_a_400_not_a_500(api: Api, signed_in: Sig
         await c.post("/api/products", json=pipe(cat["id"], "nul-p2", variants=[variant(bad)])),
         await c.patch(f"/api/products/{prod['id']}", json={"description": bad}),
         await c.patch(f"/api/products/{prod['id']}", json={"grade": bad}),
+        await c.patch(
+            f"/api/products/{prod['id']}/variants/{prod['variants'][0]['id']}",
+            json={"label": bad},
+        ),
     ]
     for resp in calls:
         assert resp.status_code == 400, (resp.request.url, resp.text)

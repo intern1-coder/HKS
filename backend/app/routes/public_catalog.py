@@ -15,12 +15,10 @@ from app.db import get_session
 from app.errors import ApiError
 from app.models import Category as CategoryRow
 from app.models import Product as ProductRow
-from app.models import ProductImage as ImageRow
 from app.models import ProductVariant as VariantRow
-from app.routes.catalog_api import fmt_mm, image_out
+from app.routes.catalog_api import fmt_mm
 from app.routes.deps import PUBLIC, endpoint
 from app.schemas.catalog import (
-    ProductImage,
     PublicCatalog,
     PublicCategory,
     PublicProduct,
@@ -30,9 +28,7 @@ from app.schemas.catalog import (
 router = APIRouter(prefix="/public", tags=["public"])
 
 
-def _public_product(
-    p: ProductRow, category_slug: str, variants: list[VariantRow], images: list[ProductImage]
-) -> PublicProduct:
+def _public_product(p: ProductRow, category_slug: str, variants: list[VariantRow]) -> PublicProduct:
     return PublicProduct(
         slug=p.slug,
         name=p.name,
@@ -50,17 +46,13 @@ def _public_product(
             )
             for v in variants
         ],
-        images=images,
     )
 
 
-async def _children(
-    db: AsyncSession, product_ids: list[UUID]
-) -> tuple[dict[UUID, list[VariantRow]], dict[UUID, list[ProductImage]]]:
+async def _variants_of(db: AsyncSession, product_ids: list[UUID]) -> dict[UUID, list[VariantRow]]:
     variants: dict[UUID, list[VariantRow]] = defaultdict(list)
-    images: dict[UUID, list[ProductImage]] = defaultdict(list)
     if not product_ids:
-        return variants, images
+        return variants
     for v in (
         await db.execute(
             select(VariantRow)
@@ -69,15 +61,7 @@ async def _children(
         )
     ).scalars():
         variants[v.product_id].append(v)
-    for i in (
-        await db.execute(
-            select(ImageRow)
-            .where(ImageRow.product_id.in_(product_ids))
-            .order_by(ImageRow.sort_order, ImageRow.created_at, ImageRow.id)
-        )
-    ).scalars():
-        images[i.product_id].append(image_out(i))
-    return variants, images
+    return variants
 
 
 @endpoint(
@@ -113,7 +97,7 @@ async def get_public_catalog(db: Annotated[AsyncSession, Depends(get_session)]) 
             )
         ).scalars()
     )
-    variants, images = await _children(db, [p.id for p in products])
+    variants = await _variants_of(db, [p.id for p in products])
     by_category: dict[UUID, list[ProductRow]] = defaultdict(list)
     for p in products:
         by_category[p.category_id].append(p)
@@ -123,12 +107,8 @@ async def get_public_catalog(db: Annotated[AsyncSession, Depends(get_session)]) 
                 slug=c.slug,
                 name=c.name,
                 description=c.description,
-                image_path=c.image_path,
                 sort_order=c.sort_order,
-                products=[
-                    _public_product(p, c.slug, variants[p.id], images[p.id])
-                    for p in by_category[c.id]
-                ],
+                products=[_public_product(p, c.slug, variants[p.id]) for p in by_category[c.id]],
             )
             for c in cats
         ]
@@ -163,5 +143,5 @@ async def get_public_product(
     if found is None:
         raise ApiError(404, "not_found", "Product not found")
     product, category_slug = found
-    variants, images = await _children(db, [product.id])
-    return _public_product(product, category_slug, variants[product.id], images[product.id])
+    variants = await _variants_of(db, [product.id])
+    return _public_product(product, category_slug, variants[product.id])

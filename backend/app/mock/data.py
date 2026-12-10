@@ -17,7 +17,6 @@ from app.schemas.bills import Bill, BillLine, BillSummary
 from app.schemas.catalog import (
     Category,
     Product,
-    ProductImage,
     ProductSummary,
     PublicCatalog,
     PublicCategory,
@@ -85,9 +84,11 @@ CATEGORIES: list[Category] = [
         name=c.name,
         slug=c.slug,
         description=c.description,
-        image_path=None,
         sort_order=c.sort_order,
         is_published=c.is_published,
+        edited=False,
+        edited_at=None,
+        edited_by=None,
     )
     for c in _SEED.categories
 ]
@@ -108,6 +109,9 @@ def _product(p: SeedProduct) -> Product:
             default_rate_paise=v.default_rate_paise,
             approx_grams_per_unit=v.approx_grams_per_unit,
             sort_order=v.sort_order,
+            edited=False,
+            edited_at=None,
+            edited_by=None,
         )
         for v in p.variants
     ]
@@ -123,12 +127,13 @@ def _product(p: SeedProduct) -> Product:
         default_rate_paise=p.default_rate_paise,
         is_published=p.is_published,
         is_active=True,
-        thumbnail_url=None,
+        edited=False,
+        edited_at=None,
+        edited_by=None,
         variant_count=len(variants),
         description=p.description,
         specs=dict(p.specs),
         variants=variants,
-        images=[],
     )
 
 
@@ -147,16 +152,7 @@ PRODUCT_BY_SLUG: dict[str, Product] = {p.slug: p for p in PRODUCTS.values()}
 
 
 def product_summary(p: Product) -> ProductSummary:
-    return ProductSummary(**p.model_dump(exclude={"description", "specs", "variants", "images"}))
-
-
-def sample_image(product_id: UUID) -> ProductImage:
-    return ProductImage(
-        id=uid("image", str(product_id)),
-        url="https://example.test/sample/placeholder.jpg",
-        alt_text="Sample placeholder image",
-        sort_order=0,
-    )
+    return ProductSummary(**p.model_dump(exclude={"description", "specs", "variants"}))
 
 
 def public_catalog() -> PublicCatalog:
@@ -173,7 +169,6 @@ def public_catalog() -> PublicCatalog:
                 slug=c.slug,
                 name=c.name,
                 description=c.description,
-                image_path=c.image_path,
                 sort_order=c.sort_order,
                 products=products,
             )
@@ -200,7 +195,6 @@ def public_product(p: Product) -> PublicProduct:
             )
             for v in p.variants
         ],
-        images=p.images,
     )
 
 
@@ -297,7 +291,7 @@ def _lines(key: str) -> list[Line]:
     return [
         _line(key, 1, "ss-304-elbow-90", 0, "24"),
         _line(key, 2, "ss-304-round-pipe-mirror", 1, "10"),
-        _line(key, 3, "ss-304-pvd-gold-mirror-sheet", 0, "5"),
+        _line(key, 3, "ss-304-pvd-gold-sheet", 0, "5"),
     ]
 
 

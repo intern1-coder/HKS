@@ -36,8 +36,7 @@ def test_a0_10_with_mock_off_only_built_endpoints_are_served() -> None:
         "/api/categories/{category_id}",
         "/api/products",
         "/api/products/{product_id}",
-        "/api/products/{product_id}/images",
-        "/api/images/{image_id}",
+        "/api/products/{product_id}/variants/{variant_id}",
         "/api/public/catalog",
         "/api/public/products/{slug}",
     }

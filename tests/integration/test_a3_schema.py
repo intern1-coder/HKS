@@ -14,7 +14,7 @@ from test_a2_schema import PROD, _snapshot
 
 ROOT = BACKEND.parent
 SAMPLE = BACKEND / "scripts" / "data" / "sample_catalog.json"
-A3_TABLES = {"categories", "products", "product_variants", "product_images"}
+A3_TABLES = {"categories", "products", "product_variants"}
 
 
 async def test_a3_21_schema_up_down_up(test_engine: AsyncEngine, test_database_url: str) -> None:
@@ -34,13 +34,19 @@ async def test_a3_21_schema_up_down_up(test_engine: AsyncEngine, test_database_u
         ("uq_products_slug", "UNIQUE"),
         ("fk_products_category_id_categories", "FOREIGN KEY"),
         ("fk_product_variants_product_id_products", "FOREIGN KEY"),
-        ("fk_product_images_product_id_products", "FOREIGN KEY"),
         ("fk_categories_parent_id_categories", "FOREIGN KEY"),
         ("ck_products_rate_range", "CHECK"),
         ("ck_product_variants_rate_range", "CHECK"),
         ("ck_product_variants_grams_range", "CHECK"),
+        ("ck_categories_edited_consistent", "CHECK"),
+        ("ck_products_edited_consistent", "CHECK"),
+        ("ck_product_variants_edited_consistent", "CHECK"),
     ):
         assert expected in constraints, expected
+    for table in ("categories", "products", "product_variants"):
+        assert cols[(table, "edited")][0] == "boolean"
+        assert cols[(table, "edited_at")][0] == "timestamp with time zone"
+        assert cols[(table, "edited_by")][0] == "uuid"
     # numeric(7,2): precision and scale
     precision = await scalar(
         test_engine,
@@ -124,14 +130,17 @@ def _norm(name: str) -> str:
     return re.sub(r"\s+", " ", name.lower().replace("/", "&")).strip()
 
 
-async def test_a3_06_a3_22_seed_loads_the_sample_catalog(api: Api, test_database_url: str) -> None:
+async def test_a3_06_a3_22_seed_loads_the_dummy_catalog(api: Api, test_database_url: str) -> None:
     env = {"DATABASE_URL": test_database_url, "APP_ENV": "test"}
     first = _run(env)
     assert first.returncode == 0, first.stderr
-    assert "SAMPLE" in first.stdout
-    assert "Catalog inserted: 14 categories, 50 products, 119 variants" in first.stdout
-
     data = json.loads(SAMPLE.read_text(encoding="utf-8"))
+    n_products = len(data["products"])
+    n_variants = sum(len(p["variants"]) for p in data["products"])
+    assert "DUMMY" in first.stdout and "SAMPLE" in first.stdout
+    inserted = f"14 categories, {n_products} products, {n_variants} variants"
+    assert f"Catalog inserted: {inserted}" in first.stdout
+
     cats = await api.sql(
         "select name, slug, sort_order, is_published from categories order by sort_order"
     )
@@ -141,8 +150,8 @@ async def test_a3_06_a3_22_seed_loads_the_sample_catalog(api: Api, test_database
     assert [_norm(c[0]) for c in cats] == [_norm(d) for d in docs]  # A3-06
     assert [c[1] for c in cats] == [c["slug"] for c in data["categories"]]
 
-    assert (await api.sql("select count(*) from products"))[0][0] == 50
-    assert (await api.sql("select count(*) from product_variants"))[0][0] == 119
+    assert (await api.sql("select count(*) from products"))[0][0] == n_products
+    assert (await api.sql("select count(*) from product_variants"))[0][0] == n_variants
     rows = await api.sql(
         "select p.slug, p.default_rate_paise, p.specs, p.selling_unit::text, "
         "p.pricing_basis::text, "
@@ -160,7 +169,7 @@ async def test_a3_06_a3_22_seed_loads_the_sample_catalog(api: Api, test_database
         "v.sort_order from product_variants v join products p on p.id = v.product_id"
     )
     by_key = {(v[0], v[1]): v for v in variants}
-    assert len(by_key) == 119
+    assert len(by_key) == n_variants
     for p in data["products"]:
         for v in p["variants"]:
             r = by_key[(p["slug"], v["label"])]
@@ -177,10 +186,13 @@ async def test_a3_06_a3_22_seed_loads_the_sample_catalog(api: Api, test_database
                 assert r[col] == expected, (p["slug"], v["label"], key, r[col], v[key])
     assert all(isinstance(r[1], int | type(None)) for r in rows)
 
+    for table in ("categories", "products", "product_variants"):
+        assert await api.sql(f"select 1 from {table} where edited") == []  # noqa: S608
+
     again = _run(env)
     assert again.returncode == 0
     assert "Catalog inserted: 0 categories, 0 products, 0 variants" in again.stdout
-    assert (await api.sql("select count(*) from products"))[0][0] == 50
+    assert (await api.sql("select count(*) from products"))[0][0] == n_products
     assert (await api.sql("select count(*) from categories"))[0][0] == 14
 
 
@@ -190,7 +202,6 @@ async def test_a3_22_seed_refuses_staging_and_production(env_name: str) -> None:
         {
             **PROD,
             "APP_ENV": env_name,
-            "S3_PUBLIC_BASE_URL": "https://img.example.invalid/lakshmi-catalog",
             "DATABASE_URL": "postgresql+asyncpg://api_user:Zx81-not-a-real-password@localhost:1/x",
         }
     )
