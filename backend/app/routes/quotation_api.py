@@ -691,6 +691,16 @@ async def save_quotation(
                 "This quotation cannot be changed",
                 {"status": row.status},
             )
+        if row.status == "approved":
+            # An approved quotation stays approved when edited (D15), so it must still pass what
+            # confirm checked: at least one line, every line priced. Bills are made from it (A5).
+            if not lines:
+                raise _invalid("items", "an approved quotation needs at least one line")
+            for i, line in enumerate(lines):
+                if line["rate_paise"] == 0:
+                    raise _invalid(
+                        f"items.{i}.rate_paise", "must be above zero on an approved quotation"
+                    )
         if body.version != row.version:
             server = (await quotation_out(db, row)).model_dump(mode="json")
             raise ApiError(

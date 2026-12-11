@@ -74,7 +74,9 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
 - Allowed while the quotation has no bill draft or issued bill (`quotation_locked` otherwise).
   Changes made at billing time go into the bill draft, never back into the quotation [D49].
 - Editing `confirmed` → back to `draft`.
-- Editing `approved` → stays approved, `revision + 1`, event `revised` [D15].
+- Editing `approved` → stays approved, `revision + 1`, event `revised` [D15]. The save still needs at least
+  one line and every rate above zero, as confirm does (`400 validation_failed` otherwise). The PDF prints
+  "(Edited)" after the number [D41].
 - Every save sends the `version` it started from; a mismatch → `409 version_conflict`.
 - Every change writes a `quotation_events` row with before/after.
 

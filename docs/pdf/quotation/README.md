@@ -113,7 +113,7 @@ quotation (500 characters at most) leaves room for fewer rows.
 | no page numbers in the files | "Page x of y" in the bottom band when there is more than one page | D42, D59 |
 
 The footer icons are the vector paths of the references. Text positions match within 0.8 mm, apart from the name. Things the
-references never show are printed when a quotation has them: its own note, a line note, "Rev n" after the number.
+references never show are printed when a quotation has them: its own note, a line note, "(Edited)" after the number of an approved quotation that was edited (D41).
 
 ## Checked against our rules
 

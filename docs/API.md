@@ -102,7 +102,8 @@ Every signed-in user may edit. Send only the fields to change.
   `unlocked` or `locked` event. Sending the state it already has changes nothing. On a draft it is 409
   `invalid_transition`, on a billed or cancelled one 409 `quotation_locked`. While unlocked, editing a `confirmed`
   quotation returns it to `draft` and editing an `approved` one keeps its approval with `revision` + 1 (FR-51,
-  FR-52). Confirming and approving lock it again. `QUOTATION_EDIT_LOCK` (default `true`) is only the default of
+  FR-52); that save is 400 `validation_failed` if it leaves no lines (`items`) or a line with rate 0
+  (`items.N.rate_paise`). Confirming and approving lock it again. `QUOTATION_EDIT_LOCK` (default `true`) is only the default of
   quotations made from then on: with `false` they are not locked.
 - **Edited mark (D56).** A change made by saving sets `edited`, `edited_at` and `edited_by`. Confirm, approve and
   cancel are not edits. Saving and the status changes still need the permissions below (accountants read only).
