@@ -102,7 +102,7 @@ by "Make bill", then freely edited until issue (D49).
 **bill_events** (insert-only): `id, bill_id, actor_id, type` (`created`,`edited`,`weights_entered`,
 `issued`,`cancelled`,`discarded`), `payload jsonb, created_at`.
 
-**counters**: `series` (`quotation`,`bill`), `period` (calendar year such as `2026` for quotations, D36; also the calendar year for bills, D13), `next_value`; row-locked on allocation.
+**counters**: `series` (`quotation`,`bill`), `period` (calendar year such as `2026` for quotations, D36; `0` for bills, whose one series never resets, D13), `next_value`; row-locked on allocation.
 
 **enquiries**: `id, name, phone, town, email, message, status` (`new`,`contacted`,`converted`,
 `closed`), `assigned_to, staff_notes, quotation_id, ip_hash, read_at, created_at`.

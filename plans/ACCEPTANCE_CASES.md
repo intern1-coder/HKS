@@ -17,8 +17,8 @@ Each must pass end to end before go-live. Detailed per-milestone cases are in `t
 | Make bill, remove one line, add a new line, change a quantity | bill draft changed; quotation lines unchanged |
 | Issue a bill with an unweighed pipe line | 409 `weights_missing` listing the line |
 | Issue without the checked tick | 409 `not_checked` |
-| Issue a weighed, checked bill draft | bill `LE/INV/2026/001`, snapshot frozen; quotation `billed` and locked (edit → 409 `quotation_locked`) |
-| Walk-in: New bill, weigh, tick, issue | direct bill `LE/INV/…`, no quotation number |
+| Issue a weighed, checked bill draft | bill `LE/B/0001`, snapshot frozen; quotation `billed` and locked (edit → 409 `quotation_locked`) |
+| Walk-in: New bill, weigh, tick, issue | direct bill `LE/B/…`, no quotation number |
 | Owner cancels the bill with reason | bill kept as cancelled; quotation back to approved; next bill gets 002 |
 | Two devices save the same quotation | second save 409 `version_conflict`; conflict screen shows both |
 | Two quotations created at the same moment | different numbers, no gap or duplicate |

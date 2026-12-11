@@ -86,7 +86,7 @@ data, so a reprint is always identical.
 | Only "Lakshmi Enterprises", no tagline (D43) | name, address, phone; LE monogram | OK |
 | No images | text and vector icons only | OK |
 | Actual weights, no estimates | Qty column; no weighing note | OK (Qty shows kg.gm) |
-| Own number series (D13 was `LE/B/0001`) | `LE/INV/2026/001` | Adopted the template form (D13 updated) |
+| Own number series (D13) | `LE/INV/2026/001` | Not adopted: bills print `LE/B/0001`, never reset (D13, 2026-12-11) |
 | Indian digit grouping | two-page total shows `131,275.00` | Fixed to `1,31,275.00` |
 | Same parts on one and two pages | two-page has no amount in words and a different footer | Amount in words always; contact row on every page, Thank You! on the last (D45) |
 | Link to the quotation | no quotation number on the bill | "Quotation No." under Invoice Date when there is one (D46) |

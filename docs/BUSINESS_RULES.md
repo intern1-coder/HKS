@@ -90,7 +90,7 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
 - `canIssueBill`: bill status `draft`, ≥ 1 line, every per-kg line has an actual weight, request
   has `checked = true` and the current `version`.
 - On issue: number allocated, snapshot frozen, PDF stored; a linked quotation becomes `billed`.
-- Bill number: own series `LE/INV/<YYYY>/<NNN>` [D13], allocated inside the transaction.
+- Bill number: own series `LE/B/<NNNN>` [D13], never reset, allocated inside the transaction.
 - The bill stores a frozen **snapshot** (customer, lines, weights, totals, settings text). Its PDF
   is rendered only from the snapshot.
 - Owner cancels an issued bill with a reason → bill `cancelled` (kept); a linked quotation goes
@@ -103,8 +103,8 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
 
 - Quotation: `LE/QTN/<YYYY>/<NNN>` as in the owner's template [D36], calendar year, resets on
   1 January; three digits, growing to four after 999.
-- Bill: `LE/INV/<YYYY>/<NNN>` as in the invoice template [D13], calendar year, resets on 1 January.
-- The year comes from the IST date of allocation: a number allocated at 23:59 IST on 31 December
+- Bill: `LE/B/<NNNN>` [D13], one series that never resets; four digits, growing to five after 9999.
+- The quotation year comes from the IST date of allocation: a number allocated at 23:59 IST on 31 December
   takes that year; one allocated at 00:00 IST on 1 January starts the new year at `001`.
 - Numbers allocated with a locked counter row per series and period: no duplicates under
   concurrency; gaps allowed only for deleted quotations.

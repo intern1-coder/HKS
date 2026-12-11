@@ -43,13 +43,13 @@ Not needed: staff take the items out in front of the customer and bill what is t
 Full layout, colours, fonts and checks are in `docs/pdf/bill/README.md`, next to the two
 templates. Summary: titled **INVOICE** (internal bill, not a GST invoice); header with
 "Lakshmi Enterprises", address, phone and the LE monogram (no tagline, D43); Billed To with
-Invoice No. `LE/INV/2026/001`, Invoice Date and Quotation No. (not on direct bills, D46/D47); table `#`, Item description (name + size line),
+Invoice No. `LE/B/0001`, Invoice Date and Quotation No. (not on direct bills, D46/D47); table `#`, Item description (name + size line),
 Unit, Qty, Rate (INR), Amount (INR); last page: Subtotal, Total, amount in words (Indian system),
 "Thank You!"; contact row on every page (D45); "Page x of y" on multi-page bills.
 
 Rendered **only from the bill snapshot** at issue and stored in S3 (`pdf_key`); the issued PDF
 never changes. Actual weights and final amounts only, never "estimate". Cancelled bills carry a
-light-grey "CANCELLED" watermark. File name `Invoice-LE-INV-2026-001.pdf`.
+light-grey "CANCELLED" watermark. File name `Invoice-LE-B-0001.pdf`.
 
 ## 4. CSV for accountants
 
