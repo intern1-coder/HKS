@@ -199,6 +199,8 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 | A4-71 | FR-41 | int | Quotations of 6, 7 and 8 lines; 7 lines with a discount and round off | 6 and 7 lines, with or without discount and round off: the one-page layout; 8 lines: the title-case layout over two pages | Pass | 2026-12-10 (API image): `integration/test_a4_pdf.py::test_a4_71_the_layout_follows_the_fit` |
 | A4-72 | FR-41 | int | Measure the boxes of both rendered layouts against the two reference PDFs | name box, rule, strip, table head, row height, totals box, footer line and band are each within 1.5 mm of the reference | Pass | 2026-12-10 (API image): `integration/test_a4_pdf.py::test_a4_72_the_layout_matches_the_references` |
 | A4-73 | FR-41 | int | A line sold in `rft` | unit printed `ft` (D59); "rft" nowhere | Pass | 2026-12-10 (API image): `integration/test_a4_pdf.py::test_a4_73_running_feet_are_printed_as_ft` |
+| A4-74 | FR-52 | int | Unlocked approved quotation: save with no lines; save with a line at rate 0; then a priced edit | 400 `validation_failed` on `items`, then on `items.1.rate_paise`; still approved, revision 0, same version, no `revised` event; the priced edit gives revision 1 | Pass | 2026-12-11 (PostgreSQL 16, Pango on host): `integration/test_a4_quotations.py::test_a4_74_an_unlocked_approved_quotation_keeps_priced_lines` |
+| A4-75 | FR-41 | int | PDF of an approved quotation with `revision` 0, then 2 | no mark at 0; "LE/QTN/2026/001 (Edited)" at 2; "Rev" nowhere (D41) | Pass | 2026-12-11 (PostgreSQL 16, Pango on host): `integration/test_a4_pdf.py::test_a4_75_an_edited_approved_quotation_says_edited` |
 
 ## A5 Bills
 | ID | FR | Type | Steps | Expected | Result | Evidence |

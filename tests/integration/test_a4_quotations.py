@@ -625,6 +625,27 @@ async def test_a4_66_unlock_an_approved_quotation(api: Api, signed_in: SignedIn)
     assert await lock_events(c, q) == [("unlocked", False), ("locked", True)]
 
 
+async def test_a4_74_an_unlocked_approved_quotation_keeps_priced_lines(
+    api: Api, signed_in: SignedIn
+) -> None:
+    c = await signed_in("sales@example.test")
+    q, sent = await reach(c, "approved")
+    opened = (await toggle(c, q, False)).json()
+    resp = await put(c, again(opened, sent, items=[]), q["id"])
+    assert fields(resp) == ["items"]
+    resp = await put(c, again(opened, sent, items=[line(), line(rate_paise=0)]), q["id"])
+    assert fields(resp) == ["items.1.rate_paise"]
+    after = await get(c, q)
+    assert (after["status"], after["revision"], after["version"]) == (
+        "approved",
+        0,
+        opened["version"],
+    )
+    assert "revised" not in [e["type"] for e in await events(c, q)]
+    got = (await put(c, again(opened, sent, notes="priced"), q["id"])).json()
+    assert (got["status"], got["revision"]) == ("approved", 1)
+
+
 async def test_a4_67_one_event_per_toggle(api: Api, signed_in: SignedIn) -> None:
     c = await signed_in("sales@example.test")
     office = await signed_in("office@example.test", "office")

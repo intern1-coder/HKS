@@ -442,6 +442,17 @@ def test_a4_73_running_feet_are_printed_as_ft() -> None:
 
 
 @renders
+def test_a4_75_an_edited_approved_quotation_says_edited() -> None:
+    data = fixture("quotation-6-lines")
+    plain = flat(pages(render_quotation(Quotation.model_validate(data)))[0])
+    assert "(Edited)" not in plain and "Rev" not in plain
+    data["revision"] = 2
+    text = flat(pages(render_quotation(Quotation.model_validate(data)))[0])
+    assert f"{data['number']} (Edited)" in text
+    assert "Rev" not in text
+
+
+@renders
 def test_a4_59_large_numbers_are_not_broken() -> None:
     data = fixture("quotation-6-lines")
     big = [(10_000_000, 100_000_000), (99_999_999_900, 10**12), (10**12, 10**12)]
