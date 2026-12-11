@@ -1,0 +1,86 @@
+{# Pieces both quotation layouts share; each layout passes its own wording. #}
+{% macro heading(company_name, title) %}
+  <div class="brand">{{ company_name }}</div>
+  <div class="title">{{ title }}</div>
+{% endmacro %}
+
+{% macro customer(q, company, date, words) %}
+  <div class="customer">
+    <div class="label">{{ words.to }}</div>
+    <div class="name{% if q.customer.name|length > 75 %} longest{% elif q.customer.name|length > 30 %} long{% endif %}">{{ q.customer.name }}</div>
+    <div class="muted phone-line">Phone: {{ q.customer.phone }}</div>
+    <div class="muted">Town/City: {{ q.customer.town }}</div>
+  </div>
+  <div class="meta-label first-meta">Quotation No</div>
+  <div class="meta-value first-meta">{{ q.number }}{% if q.revision %} (Edited){% endif %}</div>
+  <div class="meta-label second-meta">Quotation Date</div>
+  <div class="meta-value second-meta">{{ date }}</div>
+  <div class="rule"></div>
+  <div class="strip"></div>
+  <div class="strip-text by"><b>{{ words.by }}</b></div>
+  <div class="strip-text who">{{ q.salesperson.name }}</div>
+  <div class="strip-text office"><b>Office Contact: {{ company.phone }}</b></div>
+{% endmacro %}
+
+{% macro table(page, words, index) %}
+<table class="lines" id="p{{ index }}">
+  <thead>
+    <tr>
+      <th class="number">#</th>
+      <th class="description">{{ words.description }}</th>
+      <th class="size">{{ words.size }}</th>
+      <th class="unit">{{ words.unit }}</th>
+      <th class="quantity">{{ words.quantity }}</th>
+      <th class="rate">{{ words.rate }}</th>
+      <th class="amount">{{ words.amount }}</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in page %}
+    <tr>
+      <td class="number">{{ r.number }}</td>
+      <td class="description">{{ r.description }}{% if r.note %}<div class="muted small">{{ r.note }}</div>{% endif %}</td>
+      <td class="size">{{ r.size }}</td>
+      <td class="unit">{{ r.unit }}</td>
+      <td class="quantity{% if r.quantity|length > 7 %} tight{% endif %}">{{ r.quantity }}</td>
+      <td class="rate{% if r.rate|length > 15 %} tight{% endif %}">{{ r.rate }}</td>
+      <td class="amount">{{ r.amount }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro closing(q, company, money, words) %}
+<div class="closing">
+  <div class="totals">
+    <div class="line"><b>{{ words.subtotal }}</b><span>₹ {{ money.subtotal }}</span></div>
+    <div class="total"><b>{{ words.total }}</b><span>₹ {{ money.total }}</span></div>
+  </div>
+  <div class="note">
+    <b>{{ words.note }}</b>
+    {% for part in company.note %}<div class="muted">{{ part }}</div>{% endfor %}
+    {% if q.notes %}<div class="muted own">{{ q.notes }}</div>{% endif %}
+  </div>
+  <div class="terms">
+    <h2>Terms &amp; Conditions</h2>
+    <ul>{% for term in company.terms %}<li>{{ term }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro footer(company) %}
+  <div class="footer-rule"></div>
+  {# The footer icons are the vector paths of the reference PDFs, in their own points. #}
+  <svg class="icon" style="left:14.92mm;top:256.78mm" viewBox="42.3 727.89 14.7 15.4" width="5.19mm" height="5.43mm"><g fill="none" stroke="#414143"><path stroke-width="1.9" d="M46 730.89C44.3 733.19 48.4 738.99 52.4 740.89C53.1 741.29 54 739.59 55 738.59L52.6 736.09C50.3 735.69 49.2 734.49 49.3 733.89L51.7 731.59L49.7 729.89"/></g></svg>
+  <svg class="icon" style="left:78.67mm;top:255.37mm" viewBox="223 723.89 16 22" width="5.64mm" height="7.76mm"><g fill="none" stroke="#414143"><path stroke-width="1.15" d="M231 743.89C229 740.39 225 736.39 225 732.89C225 728.39 227.9 725.89 231 725.89C234.1 725.89 237 728.39 237 732.89C237 736.39 233 740.39 231 743.89"/><path stroke-width="1.15" d="M233 732.69C233 731.59 232.1 730.69 231 730.69C229.9 730.69 229 731.59 229 732.69C229 733.79 229.9 734.69 231 734.69C232.1 734.69 233 733.79 233 732.69"/></g></svg>
+  <svg class="icon" style="left:145.17mm;top:257.14mm" viewBox="411.5 728.89 19 14" width="6.70mm" height="4.94mm"><g fill="none" stroke="#414143"><path stroke-width="1.25" d="M413.5 730.89H428.5V740.89H413.5Z"/><path stroke-width="1.25" d="M414.1 731.49L421 736.29L427.9 731.49"/></g></svg>
+  <div class="text phone-label"><b>Phone</b></div>
+  <div class="text phone-value">{{ company.phone }}</div>
+  <div class="text address-label"><b>Address</b></div>
+  <div class="text address-first muted">{{ company.address[0] }}</div>
+  <div class="text address-second muted">{{ company.address[1] }}</div>
+  <div class="text email-label"><b>Email</b></div>
+  <div class="text email-value muted">{{ company.email }}</div>
+  <div class="band"></div>
+{% endmacro %}

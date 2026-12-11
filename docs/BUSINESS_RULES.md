@@ -36,7 +36,7 @@ Quotation totals:
 - `subtotal = Σ line amounts`
 - `total = subtotal − discount + round_off`; `round_off` brings the total to the nearest rupee
   (−50 to +50 paise) when "round off" is on.
-- `has_estimates = any per_kg line without actual weight`. Shown as "Estimate" on screen and PDF.
+- `has_estimates = any per_kg line without actual weight`. Shown as "Estimate" on screen and on the bill preview; the quotation PDF does not print it (D59).
 - Taxes: rates include all taxes. No GST lines, tax percentages or GSTIN anywhere [D11, D12].
 
 ## 3. Quotation statuses
@@ -68,10 +68,15 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
 
 ## 4. Editing
 
+- **A confirmed or approved quotation is locked** (`quotation_locked`). Anyone with the quotation edit
+  permission may unlock it, edit it and lock it again; every lock and unlock is logged. Confirming and approving
+  lock it again. The rules below apply to confirmed and approved quotations while unlocked. See D58.
 - Allowed while the quotation has no bill draft or issued bill (`quotation_locked` otherwise).
   Changes made at billing time go into the bill draft, never back into the quotation [D49].
 - Editing `confirmed` → back to `draft`.
-- Editing `approved` → stays approved, `revision + 1`, event `revised` [D15].
+- Editing `approved` → stays approved, `revision + 1`, event `revised` [D15]. The save still needs at least
+  one line and every rate above zero, as confirm does (`400 validation_failed` otherwise). The PDF prints
+  "(Edited)" after the number [D41].
 - Every save sends the `version` it started from; a mismatch → `409 version_conflict`.
 - Every change writes a `quotation_events` row with before/after.
 

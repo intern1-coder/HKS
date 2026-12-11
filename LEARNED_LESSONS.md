@@ -90,6 +90,47 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 
 ## Errors and fixes (L)
 
+### L-018 · PDF table runs over the footer when every row has a rule
+- Tags: `#pdf`
+- Error: `assert (330.70866141732284 + 607.7480314960629) <= 933.5433070866143`
+- Where: A4-29, quotation PDF pages with 16 rows
+- Root cause: with collapsed borders the 0.1 mm rule under each row adds to its height, 1.6 mm over 16 rows.
+- Fix: take the rules (and cell padding) off the room before dividing it by the rows (`_shrunk_mm`).
+- Prevent: A4-29 (nothing crosses the footer)
+
+### L-017 · A text-extraction test passes although the PDF cuts the text off
+- Tags: `#pdf` `#pytest`
+- Error: none; a long customer name was visibly cut at `SRI VENKATESHWARA ENGINEERING AND F` while tests could pass
+- Where: quotation PDF (A4), found by review
+- Root cause: `overflow: hidden` only clips what is drawn; the clipped text stays in the PDF and `pypdf` returns it.
+- Fix: no clipping; wrap long names in a smaller size. Check where the WeasyPrint boxes land, not only the text.
+- Prevent: A4-60 (box positions), A4-59 (whole numbers as words)
+
+### L-016 · A concurrency test that cannot fail: every request shared one customer
+- Tags: `#pytest` `#postgres`
+- Error: none; A4-09 passed with a counter that had no lock
+- Where: quotation numbering (A4), found by review
+- Root cause: all 20 saves upserted the same customer row first, so they queued before reaching the counter.
+- Fix: give each parallel request its own phone. Make sure a race test shares only the thing under test.
+- Prevent: A4-09
+
+### L-015 · WeasyPrint draws a fixed footer in the wrong place on page 2
+- Tags: `#pdf`
+- Error: none; footer values were drawn over the table header on later pages and missing on page 1
+- Where: quotation PDF template (A4)
+- Root cause: in a `position: fixed` box, a table, a box placed with `bottom`, or a later line of a nested block is
+  misplaced when the box is repeated.
+- Fix: place the footer with `top`, and give every line its own absolutely placed block.
+- Prevent: A4-28 and A4-29 render several pages; look at a rendered multi-page PDF after changing the template.
+
+### L-014 · The 2 s PDF timing test fails only in the full suite
+- Tags: `#pdf` `#pytest`
+- Error: `assert (11567.945586748 - 11565.873792612) < 2`
+- Where: `tests/integration/test_a4_pdf.py` (A4-35), API image on Docker Desktop
+- Root cause: one timing swings between 1 and 3 s when the machine is busy; multi-page PDFs were also laid out twice.
+- Fix: plan the pages before layout (one pass) and time the median of five renders.
+- Prevent: A4-35
+
 ### L-013 · The app does not start after the seed catalog changes: KeyError on a product slug
 - Date: 2026-12-10 · Milestone: A3 · Tags: #api #pytest
 - Error / symptom: `KeyError: 'ss-304-pvd-gold-mirror-sheet'` on import of `app.main` (and so in `export_openapi.py` and every test)
@@ -142,7 +183,7 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 - Root cause: those tests run `alembic downgrade base` and `upgrade head`, which drops and recreates the enum types with new OIDs, while the session-wide test engine keeps pooled asyncpg connections that cached the old type OIDs
 - Fix: `await test_engine.dispose()` at the end of every test that runs migrations, so the pool reconnects with fresh type information
 - Prevention: the comment and the dispose call in both tests; any new test that downgrades or upgrades the schema must do the same
-- Seen again:
+- Seen again: 2026-12-10 (A4-56, A4-70)
 
 ### L-007 · SeaweedFS buckets missing in CI; list_buckets empty
 - Date: 2026-12-08 · Milestone: P0 · Tags: #docker #seaweedfs #s3 #ci

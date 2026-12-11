@@ -92,14 +92,32 @@ async def test_a2_23_models_match_the_migration(api: Api, test_engine: AsyncEngi
     assert found == [], f"models and migration differ: {found}"
 
 
+async def _bare_quotation(api: Api, quotation_id: uuid.UUID, user_id: uuid.UUID) -> None:
+    customer = uuid.uuid4()
+    await api.sql(
+        "insert into customers (id, name, phone, town) values (:i, 'Sample', '+919000000000', 'X')",
+        i=customer,
+    )
+    await api.sql(
+        "insert into quotations (id, number, customer_id, customer_name, customer_phone, "
+        "customer_town, status, salesperson_id, subtotal_paise, discount_paise, round_off, "
+        "round_off_paise, total_paise, has_estimates, quoted_at) values (:q, 'LE/QTN/2026/900', "
+        ":c, 'Sample', '+919000000000', 'X', 'draft', :u, 0, 0, false, 0, 0, false, now())",
+        q=quotation_id,
+        c=customer,
+        u=user_id,
+    )
+
+
 async def test_a2_24_quotation_events_are_insert_only(api: Api) -> None:
     user = await api.make_user("owner@example.test", "owner")
-    event_id = uuid.uuid4()
+    event_id, quotation_id = uuid.uuid4(), uuid.uuid4()
+    await _bare_quotation(api, quotation_id, user.id)  # events belong to a quotation from A4
     await api.sql(
         "insert into quotation_events (id, quotation_id, actor_id, type, payload) "
         "values (:i, :q, :a, 'created', '{\"note\": \"first\"}')",
         i=event_id,
-        q=uuid.uuid4(),
+        q=quotation_id,
         a=user.id,
     )
     assert len(await api.sql("select 1 from quotation_events")) == 1
@@ -108,7 +126,7 @@ async def test_a2_24_quotation_events_are_insert_only(api: Api) -> None:
     with pytest.raises(DBAPIError, match="quotation_event_type"):
         await api.sql(
             "insert into quotation_events (quotation_id, actor_id, type) values (:q, :a, 'bogus')",
-            q=uuid.uuid4(),
+            q=quotation_id,
             a=user.id,
         )
     # an actor with events cannot be deleted

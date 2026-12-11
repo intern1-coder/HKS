@@ -47,6 +47,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D54 | **Development phase is local only.** All development and testing run on the developer's machine (Docker Compose stack, `npm run dev`, the automated tests) and in CI. Nothing about hosting, branch previews or deployment is set up, tested or required now. Hosting is chosen, set up and tested on the real hosts in a later **deployment phase** (see "Deferred to deployment phase" below). Host names in the docs (Vercel, Render, Supabase and others) are **examples, not decisions**. | devvvv, 2026-12-08 |
 | D56 | **Editing the catalog is open to every signed-in user** (owner, sales, office, accountant): categories, products and sizes, including rates. Each changed row is marked `edited` with time and user. Creating and deleting stay `catalog.edit`. | owner, 2026-12-09 |
 | D57 | **No product images.** Image upload, storage, tables and API are removed from the catalog; the gallery in the app and website is dropped until the owner asks again. | owner, 2026-12-09 |
+| D41 | **An approved quotation that was edited prints "(Edited)" after its number** on the PDF, never "Rev N". The `revision` count is still stored and returned by the API. | owner, 2026-12-08 |
 
 ## Open (owner to answer; default is what we build)
 
@@ -63,8 +64,9 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D26 | Number of staff devices, Android vs iPhone, iOS versions (iPhone needs iOS 16.4+ for notifications) | Mixed fleet | TESTING |
 | D32 | Website rendering: pre-render the Vite site's public pages at build time (recommended), or a separate light static site (e.g. Astro)? A plain Vite single-page app is weak for search engines. | Pre-render at build time (ADR 0005) | Phase C |
 | D38 | Units and item list: the developer will supply the exact item list and units; the template's items and units (including `ft`) are placeholders | Units pcs, sheets, kg as planned; no `ft` until the list arrives. Until then the seed uses the **DUMMY** catalog `backend/scripts/data/sample_catalog.json` (made-up example data, not the shop's items or prices) | BUSINESS_RULES §2, PRODUCT_CATALOG |
-| D41 | After an approved quotation is edited, show "Rev N" next to the number on the PDF? | "Rev N" only when N ≥ 1 | EXPORTS §1 |
 | D27 | Office contact numbers, address and terms printed on quotations and bills | Owner provides; editable in Settings | settings |
+| D58 | Should confirmed or approved quotations be locked against edits? | Locked by default, with a lock and unlock action on each quotation for users who may edit quotations, every change logged (asked 2026-12-10). `QUOTATION_EDIT_LOCK` is only the default of new quotations | BUSINESS_RULES §4, API |
+| D59 | **The quotation PDF follows the owner's two reference PDFs exactly** (one page, and two pages or more): their contact details, note and three terms; no "Estimate" wording and no discount or round-off rows on the PDF; `rft` is printed `ft`; the customer block and Quoted By are on every page. The tagline stays removed (D43). Replaces, for the quotation PDF only, the D52 note wording, the dropped delivery term, the D27 placeholders and the estimate mark of BUSINESS_RULES §2. Stored data is unchanged. | owner, 2026-12-10 |
 | D55 | Precision of millimetre sizes: `docs/DATABASE.md` says integer mm, but the dummy catalog has 1.2 mm sheets and 19.05 mm pipes. | The API sends `size_mm` and `thickness_mm` as decimal strings with at most 2 decimals; A3 built `numeric(7,2)` (up to 99999.99). | DATABASE §product_variants, API |
 
 ## Deferred to deployment phase

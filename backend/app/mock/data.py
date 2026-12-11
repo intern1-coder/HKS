@@ -272,6 +272,7 @@ def _line(key: str, position: int, slug: str, variant_index: int, quantity: str)
         product_id=p.id,
         variant_id=v.id,
         description=f"{p.name} {v.label}",
+        size_label=v.label,
         unit=p.selling_unit,
         quantity=quantity,
         length_option=v.length_option,
@@ -332,6 +333,7 @@ def _quotation(
         revision=revision,
         version=version,
         status=status,
+        locked=status != "draft",
         customer=snapshot(customer),
         salesperson=SALES_REF,
         items=lines,
@@ -352,6 +354,9 @@ def _quotation(
         expires_in_days=expires_in_days,
         bill_id=bill_id,
         can_make_bill=status == "approved" and bill_id is None,
+        edited=False,
+        edited_at=None,
+        edited_by=None,
     )
 
 
@@ -391,6 +396,11 @@ def quotation_summary(q: Quotation) -> QuotationSummary:
         has_estimates=q.has_estimates,
         salesperson_name=q.salesperson.name,
         quoted_at=q.quoted_at,
+        approved_at=q.approved_at,
+        bill_number=None,
+        edited=q.edited,
+        edited_at=q.edited_at,
+        edited_by=q.edited_by,
         expires_in_days=q.expires_in_days,
     )
 
@@ -430,7 +440,9 @@ def _bill_lines(key: str, *, weighed: bool) -> list[BillLine]:
                 amount = 0
         out.append(
             BillLine(
-                **line.model_dump(exclude={"estimated_grams", "amount_paise", "is_estimate"}),
+                **line.model_dump(
+                    exclude={"estimated_grams", "amount_paise", "is_estimate", "size_label"}
+                ),
                 actual_grams=actual,
                 amount_paise=amount,
             )

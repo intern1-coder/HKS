@@ -1,4 +1,5 @@
-"""Customers, quotations and the quotation PDF (mock data; the real rules arrive in A4)."""
+"""Customers, quotations and the quotation PDF (mock data). The real routes are in
+`quotation_api.py`."""
 
 from datetime import date
 from typing import Annotated
@@ -11,10 +12,12 @@ from app.mock import data
 from app.mock.auth import has_permission
 from app.mock.files import sample_pdf
 from app.routes.deps import endpoint, principal
+from app.schemas.common import QuotationStatus
 from app.schemas.misc import CustomerDetail, CustomerPage
 from app.schemas.quotations import (
     CancelRequest,
     CustomerSnapshot,
+    LockRequest,
     Quotation,
     QuotationEvent,
     QuotationIn,
@@ -23,7 +26,7 @@ from app.schemas.quotations import (
 )
 
 router = APIRouter(tags=["quotations"])
-Page = Annotated[int, Query(ge=1)]
+Page = Annotated[int, Query(ge=1, le=1_000_000)]
 PageSize = Annotated[int, Query(ge=1, le=100)]
 
 
@@ -53,7 +56,7 @@ def _conflict(server: Quotation) -> ApiError:
 )
 async def list_customers(
     phone: Annotated[str | None, Query(description="Phone, +91XXXXXXXXXX")] = None,
-    q: Annotated[str | None, Query(description="Search in name and town")] = None,
+    q: Annotated[str | None, Query(description="Search in name and town", max_length=100)] = None,
     page: Page = 1,
     page_size: PageSize = 25,
 ) -> CustomerPage:
@@ -102,13 +105,15 @@ async def get_customer(customer_id: UUID) -> CustomerDetail:
 )
 async def list_quotations(
     status: Annotated[
-        str | None, Query(description="draft, confirmed, approved, billed, cancelled")
+        QuotationStatus | None, Query(description="draft, confirmed, approved, billed, cancelled")
     ] = None,
     from_: Annotated[date | None, Query(alias="from")] = None,
     to: date | None = None,
     salesperson: UUID | None = None,
-    town: str | None = None,
-    q: Annotated[str | None, Query(description="Search number, customer name, phone")] = None,
+    town: Annotated[str | None, Query(max_length=100)] = None,
+    q: Annotated[
+        str | None, Query(description="Search number, customer name, phone", max_length=100)
+    ] = None,
     page: Page = 1,
     page_size: PageSize = 25,
 ) -> QuotationPage:
@@ -183,7 +188,7 @@ async def save_quotation(quotation_id: UUID, body: QuotationIn, response: Respon
         return data.Q_DRAFT.model_copy(
             update={"id": quotation_id, "number": "LE/QTN/2026/006", "version": 1, "customer": snap}
         )
-    if current.status in ("billed", "cancelled") or current.bill_id is not None:
+    if current.locked or current.bill_id is not None:
         raise ApiError(409, "quotation_locked", "This quotation cannot be changed")
     if body.version != current.version:
         raise _conflict(current)
@@ -203,7 +208,8 @@ def _transition(q: Quotation, allowed: tuple[str, ...], to: str, **stamp: object
             f"A {q.status} quotation cannot become {to}",
             {"from": q.status, "to": to},
         )
-    return q.model_copy(update={"status": to, "version": q.version + 1, **stamp})
+    update = {"status": to, "version": q.version + 1, "locked": True, **stamp}
+    return q.model_copy(update=update)
 
 
 @endpoint(
@@ -276,6 +282,33 @@ async def cancel_quotation(
         cancelled_at=data.ts(7, 12),
         can_make_bill=False,
     )
+
+
+@endpoint(
+    router,
+    "POST",
+    "/quotations/{quotation_id}/lock",
+    perm="quotations.edit",
+    errors=(409,),
+    response_model=Quotation,
+    operation_id="lock_quotation",
+)
+async def lock_quotation(quotation_id: UUID, body: LockRequest) -> Quotation:
+    """Lock or unlock a confirmed or approved quotation. Confirming and approving lock it again."""
+    q = _get(quotation_id)
+    if q.status in ("billed", "cancelled"):
+        raise ApiError(409, "quotation_locked", "This quotation cannot be changed")
+    if q.status == "draft":
+        wanted = "locked" if body.locked else "unlocked"
+        raise ApiError(
+            409,
+            "invalid_transition",
+            f"A draft quotation cannot become {wanted}",
+            {"from": q.status, "to": wanted},
+        )
+    if q.locked == body.locked:
+        return q
+    return q.model_copy(update={"locked": body.locked, "version": q.version + 1})
 
 
 @endpoint(

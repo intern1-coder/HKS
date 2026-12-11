@@ -699,6 +699,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quotations/{quotation_id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock Quotation
+         * @description Lock or unlock a confirmed or approved quotation. Confirming and approving lock it again.
+         */
+        post: operations["lock_quotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quotations/{quotation_id}/pdf": {
         parameters: {
             query?: never;
@@ -1584,6 +1604,8 @@ export interface components {
             sheet_length_mm: number | null;
             /** Sheet Width Mm */
             sheet_width_mm: number | null;
+            /** Size Label */
+            size_label: string | null;
             /** Thickness Mm */
             thickness_mm: string | null;
             /**
@@ -1597,6 +1619,9 @@ export interface components {
         /**
          * LineIn
          * @description One quotation line as typed by staff: inputs only. Amounts are computed by the server.
+         *
+         *     With `variant_id` the sizes may be left out: they are filled from the catalog, and a value that
+         *     differs from the catalog is refused.
          */
         LineIn: {
             /** Description */
@@ -1624,7 +1649,7 @@ export interface components {
             quantity: string;
             /**
              * Rate Paise
-             * @description Whole paise (100 paise = 1 rupee)
+             * @description 0 means not priced yet; such a line cannot be confirmed
              */
             rate_paise: number;
             /** Sheet Length Mm */
@@ -1640,6 +1665,14 @@ export interface components {
             unit: "pcs" | "sheet" | "length" | "kg" | "sqft" | "rft" | "job";
             /** Variant Id */
             variant_id?: string | null;
+        };
+        /** LockRequest */
+        LockRequest: {
+            /**
+             * Locked
+             * @description true to refuse edits, false to allow them
+             */
+            locked: boolean;
         };
         /** LoginRequest */
         LoginRequest: {
@@ -1977,6 +2010,21 @@ export interface components {
              * @description Whole paise (100 paise = 1 rupee)
              */
             discount_paise: number;
+            /**
+             * Edited
+             * @description True once the row was changed after creation
+             */
+            edited: boolean;
+            /**
+             * Edited At
+             * @description When it was last changed (UTC)
+             */
+            edited_at: string | null;
+            /**
+             * Edited By
+             * @description Who last changed it
+             */
+            edited_by: string | null;
             /** Enquiry Id */
             enquiry_id: string | null;
             /**
@@ -1995,6 +2043,11 @@ export interface components {
             internal_notes: string | null;
             /** Items */
             items: components["schemas"]["Line"][];
+            /**
+             * Locked
+             * @description True while a save with changes would be refused with `quotation_locked`
+             */
+            locked: boolean;
             /** Notes */
             notes: string | null;
             /** Number */
@@ -2051,7 +2104,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "created" | "edited" | "confirmed" | "approved" | "revised" | "billed" | "bill_cancelled" | "cancelled" | "pdf_generated";
+            type: "created" | "edited" | "confirmed" | "approved" | "revised" | "billed" | "bill_cancelled" | "cancelled" | "pdf_generated" | "locked" | "unlocked";
         };
         /** QuotationIn */
         QuotationIn: {
@@ -2097,12 +2150,31 @@ export interface components {
         };
         /** QuotationSummary */
         QuotationSummary: {
+            /** Approved At */
+            approved_at: string | null;
+            /** Bill Number */
+            bill_number: string | null;
             /** Customer Name */
             customer_name: string;
             /** Customer Phone */
             customer_phone: string;
             /** Customer Town */
             customer_town: string;
+            /**
+             * Edited
+             * @description True once the row was changed after creation
+             */
+            edited: boolean;
+            /**
+             * Edited At
+             * @description When it was last changed (UTC)
+             */
+            edited_at: string | null;
+            /**
+             * Edited By
+             * @description Who last changed it
+             */
+            edited_by: string | null;
             /** Expires In Days */
             expires_in_days: number | null;
             /** Has Estimates */
@@ -4593,7 +4665,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description draft, confirmed, approved, billed, cancelled */
-                status?: string | null;
+                status?: ("draft" | "confirmed" | "approved" | "billed" | "cancelled") | null;
                 from?: string | null;
                 to?: string | null;
                 salesperson?: string | null;
@@ -5139,6 +5211,80 @@ export interface operations {
             };
             /** @description not_found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    lock_quotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Mock API only: answer with this documented error code (for example `version_conflict`). */
+                "x-mock-error"?: string | null;
+            };
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quotation"];
+                };
+            };
+            /** @description validation_failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description csrf_failed, forbidden_role or password_change_required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -13,18 +13,21 @@ The full layout, colours, fonts and field sources are in `docs/pdf/quotation/REA
 next to the two template PDFs. Summary:
 
 - Header on every page: charcoal box with the company name only (no tagline); "QUOTATION" on the right.
-- Customer block (name, phone, town) with Quotation No and Quotation Date; "Quoted by" strip with
-  the salesperson and office contact.
+- Every page of a quotation: customer block (name, phone, town) with Quotation No and Quotation Date;
+  "Quoted by" strip with the salesperson and office contact (D59).
 - Table: `#`, Item description, Size / length, Unit, Qty, Rate (₹), Amount (₹); header repeats
   on every page, rows striped, a row never splits, numbering continues across pages.
-- Last page only: Sub Total, (Discount, Round off when not zero), TOTAL box, Note, Terms.
+- Last page only: Sub Total, TOTAL box, Note, the quotation's own notes, Terms. Internal notes are never
+  printed. A quotation prints no discount row, round-off row or "Estimate" wording (D59); TOTAL is the stored
+  total, so with a discount or round off it differs from Sub Total.
+- Company phone, address, email, note and terms are those of the owner's reference PDFs (D59); editable in A6.
 - Footer on every page: phone, address, email, charcoal band.
-- Page count follows the lines automatically: about 6 to 7 lines fit on one page; more lines flow
-  to a second page (about 12 lines per continuing page). "Page x of y" on multi-page PDFs, in the bottom band (D42).
+- Two layouts, chosen by fit: one page (capital headings) or several (title case; 12 rows on page 1, up to 16 on each
+  later page, totals on the last). See `docs/pdf/quotation/README.md`. "Page x of y" on multi-page PDFs (D42).
 - Per-kg lines (pipes, rods): kg only (D37). Size / length shows size and length option; Qty
   shows the estimated kg until weighed, then the actual kg.gm.
 - Style of the one-page template for every quotation: CAPITAL headings, short item names such as
-  `SS Pipe` (D39). Items and units in the templates are placeholders until the item list (D38). The note reads "Pipe and rod amounts are final after weighing (kg.gm) when the bill is made." (D52).
+  `SS Pipe` (D39). Items and units in the templates are placeholders until the item list (D38). The quotation's note reads "Pipe and rod amounts are finalized after weighing at delivery." (D59).
 - File name `Quotation-LE-QTN-2026-001.pdf`. Rendered on demand from current data; available
   from `confirmed` onward (FR-32).
 - Offline: no PDF. The confirmation screen is marked "PROVISIONAL, number pending" and the PDF

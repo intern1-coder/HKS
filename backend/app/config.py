@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import ValidationError
+from pydantic import ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     # Session cookie `Secure` flag: on wherever the site is served over HTTPS, off for local HTTP.
     # (D54)
     cookie_secure: bool = False
+    # Whether new quotations are locked once confirmed or approved. Each one can be unlocked and
+    # locked again; this is only the default (D58).
+    quotation_edit_lock: bool = True
     # Key for the HMAC hashes of session and CSRF tokens. Empty means the development default,
     # which staging and production refuse.
     session_secret: str = ""
@@ -39,6 +42,12 @@ class Settings(BaseSettings):
     s3_secret_access_key: str = ""
     s3_bucket_catalog: str = "lakshmi-catalog"
     s3_bucket_private: str = "lakshmi-private"
+
+    @field_validator("quotation_edit_lock", mode="before")
+    @classmethod
+    def _unset_means_locked(cls, value: object) -> object:
+        """`.env.example` is copied with empty values."""
+        return True if value == "" else value
 
     @property
     def session_key(self) -> bytes:

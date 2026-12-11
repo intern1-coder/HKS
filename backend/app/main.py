@@ -2,7 +2,7 @@
 
 With `MOCK_API=true` every endpoint of docs/API.md is served from fixed sample data (milestone A0)
 so the front ends can be built against the real contract. Without it only `/api/health` exists
-plus the real endpoints built so far (A2: sign-in, `/me` and users; A3: catalog).
+plus the real endpoints built so far (A2: sign-in, `/me` and users; A3: catalog; A4: quotations).
 """
 
 from collections.abc import Awaitable, Callable
@@ -23,6 +23,7 @@ from app.routes import (
     catalog_api,
     public,
     public_catalog,
+    quotation_api,
     quotations,
     system,
     users,
@@ -80,8 +81,8 @@ def create_app(mock: bool | None = None) -> FastAPI:
     app.include_router(system.health_router, prefix="/api")
     if not use_mock:
         # Real endpoints, as far as the milestones have built them (A2: sign-in and users;
-        # A3: catalog and public catalog).
-        for real_module in (auth, users, catalog_api, public_catalog):
+        # A3: catalog and public catalog; A4: customers and quotations).
+        for real_module in (auth, users, catalog_api, public_catalog, quotation_api):
             app.include_router(real_module.router, prefix="/api")
     if use_mock:
         for module in (system, catalog, quotations, bills, admin, public):

@@ -1,0 +1,120 @@
+/* Layout of docs/pdf/quotation/README.md. Fonts are bundled, never taken from the server. */
+@font-face { font-family: "Carlito"; src: url("../fonts/Carlito-Regular.ttf"); }
+@font-face { font-family: "Carlito"; font-weight: bold; src: url("../fonts/Carlito-Bold.ttf"); }
+@font-face { font-family: "Tinos"; src: url("../fonts/Tinos-Regular.ttf"); }
+@font-face { font-family: "Tinos"; font-weight: bold; src: url("../fonts/Tinos-Bold.ttf"); }
+
+/* Every page is one block with everything placed on it (render.py plans the pages). The positions
+   are those of the reference PDFs in docs/pdf/quotation. */
+@page { size: A4 portrait; margin: 0; }
+
+body { margin: 0; font: 7.8pt/1.35 "Carlito"; color: #414143; font-variant-ligatures: none; }
+.muted { color: #6f6f72; }
+.small { font-size: 7pt; }
+
+.page { position: relative; width: 210mm; height: 297mm; break-after: page; }
+.page:last-child { break-after: auto; }
+.content { position: absolute; top: 87.5mm; left: 14.8mm; width: 180.4mm; }
+
+.brand {
+  position: absolute; top: 8mm; left: 14.8mm; width: 58mm; height: 25.4mm;
+  background: #414143; color: #fff; font-weight: bold; font-size: 11pt;
+  line-height: 25.4mm; text-align: center; white-space: nowrap;
+}
+.title { position: absolute; top: 14.6mm; right: 15.8mm; font-size: 27pt; font-weight: bold; line-height: 1; padding-top: 1mm; }
+
+.customer { position: absolute; top: 46.2mm; left: 14.8mm; width: 103mm; height: 26mm; line-height: 1.2; overflow-wrap: anywhere; }
+.customer .label { font-size: 7.4pt; font-weight: bold; color: #6f6f72; }
+/* A long name wraps in a smaller size instead of being cut off. */
+.customer .name { font-size: 16.2pt; font-weight: bold; margin: 2mm 0 1.9mm; }
+.customer .name.long { font-size: 11pt; margin: 0.3mm 0; }
+.customer .name.longest { font-size: 8.6pt; margin: 0.3mm 0; }
+.customer .muted { font-size: 8.4pt; line-height: 1.68; }
+.meta-label, .meta-value { position: absolute; white-space: nowrap; }
+.meta-label { left: 120.7mm; font-size: 8.4pt; color: #6f6f72; }
+.meta-value { right: 15mm; font-size: 8.8pt; font-weight: bold; }
+.many .meta-value { right: auto; left: 151.8mm; }
+.first-meta { top: 48.6mm; }
+.second-meta { top: 56.4mm; }
+.rule { position: absolute; top: 71.8mm; left: 14.8mm; width: 180.4mm; border-top: 0.3mm solid #d8d8da; }
+.strip {
+  position: absolute; top: 74.8mm; left: 14.8mm; width: 180.4mm; height: 8.8mm;
+  background: #f5f5f5; border-top: 0.2mm solid #d8d8da; border-bottom: 0.2mm solid #d8d8da;
+  box-sizing: border-box;
+}
+.strip-text { position: absolute; top: 77.6mm; white-space: nowrap; font-size: 8.3pt; }
+.by { left: 18.6mm; }
+.who { left: 37.3mm; }
+.office { right: 18.6mm; }
+
+.lines { width: 180.4mm; table-layout: fixed; border-collapse: collapse; }
+.lines th {
+  height: 9mm; padding: 1.2mm 2mm 0; color: #fff;
+  font-size: 7.4pt; font-weight: bold; text-align: left; white-space: nowrap;
+}
+/* render.py gives the row height; the templates take the 1 mm padding and the rule off it. */
+.lines td { padding: 1mm 2mm 0; vertical-align: middle; overflow-wrap: anywhere; }
+/* The header fill is on the group, not the cells, so no seams show between them. */
+.lines thead { background: #414143; }
+.lines tbody tr { border-bottom: 0.1mm solid #e4e4e6; }
+.lines tbody tr:nth-child(even) { background: #efeff0; }
+.lines tbody tr:last-child { border-bottom: 0.3mm solid #d8d8da; }
+/* Column widths exclude the padding on each side. */
+.number { width: 5.2mm; }
+.lines th.number, .lines td.number { padding-left: 3mm; padding-right: 1mm; }
+.lines th.number { padding-left: 3.6mm; padding-right: 0.4mm; }
+.description { width: 43mm; }
+.lines th.description, .lines td.description { padding-right: 0.6mm; }
+.lines td.description { font-size: 7.4pt; }
+.size { width: 35.2mm; }
+.lines td.size { font-size: 7pt; }
+/* The one-page reference sets its rows a little larger. */
+.one .lines td { font-size: 7.95pt; }
+.one .lines td.description { font-size: 7.7pt; }
+.one .lines td.size { font-size: 7pt; }
+.many .lines td.size { font-size: 6.8pt; }
+.one .lines td.tight, .many .lines td.tight { font-size: 6.4pt; }
+.lines .unit { width: 14mm; text-align: center; padding-left: 1mm; padding-right: 1mm; }
+.lines .quantity { width: 11mm; text-align: center; padding-left: 0.2mm; padding-right: 1.8mm; }
+.lines .rate { width: 21mm; text-align: right; }
+.lines .amount { width: 28mm; text-align: right; padding-right: 2.4mm; }
+/* Numbers and units are never broken; a very long one is printed smaller. */
+.lines td.unit, .lines td.quantity, .lines td.rate, .lines td.amount { white-space: nowrap; overflow-wrap: normal; }
+.lines td.tight { font-size: 6.4pt; padding-left: 0.5mm; padding-right: 0.5mm; }
+
+.closing { display: flow-root; font-size: 7.8pt; }
+.totals { float: right; width: 77mm; margin-top: 6.5mm; font-size: 8.9pt; }
+.totals .line, .totals .total { display: flex; justify-content: space-between; align-items: center; padding: 0 3.6mm; }
+.totals .line b { font-size: 8.8pt; }
+.totals .line { height: 10mm; border-bottom: 0.3mm solid #d8d8da; }
+.totals .total { height: 10.4mm; margin-top: 1.7mm; background: #414143; color: #fff; font-weight: bold; font-size: 10pt; }
+.totals .total b { font-size: 9pt; padding-left: 1.1mm; }
+.note { float: left; width: 98mm; margin-top: 10.9mm; padding-left: 0.7mm; line-height: 1.66; }
+.note .muted { font-size: 8pt; }
+.note b { position: relative; top: -0.7mm; font-size: 8.4pt; }
+.note .own { overflow-wrap: anywhere; }
+.terms { clear: both; padding: 13.8mm 0 0 0.7mm; }
+.terms h2 { margin: 0 0 2.3mm; font: bold 10pt/1.2 "Tinos"; }
+.terms ul { margin: 0; padding: 0; list-style: none; color: #6f6f72; line-height: 1.7; }
+.terms li::before { content: "•"; display: inline-block; width: 3.4mm; padding-left: 0.4mm; color: #414143; }
+/* The two-page reference stacks the totals above the note. */
+.many .totals { margin-top: 2mm; }
+.many .total { margin-top: 2.3mm; }
+.many .note { float: none; clear: both; width: 120mm; margin: 0; padding-top: 4mm; }
+.many .terms { padding-top: 6.3mm; }
+.one .terms ul { line-height: 1.66; }
+
+.footer-rule { position: absolute; top: 247mm; left: 0; width: 210mm; border-top: 0.3mm solid #d8d8da; }
+.icon { position: absolute; }
+.text { position: absolute; white-space: nowrap; }
+.phone-label { top: 253.1mm; left: 23.6mm; font-size: 8.3pt; }
+.phone-value { top: 259.6mm; left: 23.6mm; font-size: 8.6pt; }
+.address-label { top: 252.5mm; left: 87.1mm; font-size: 7pt; }
+.address-first { top: 257.3mm; left: 87mm; font-size: 7.4pt; }
+.address-second { top: 261.9mm; left: 87mm; font-size: 7.4pt; }
+.email-label { top: 253.6mm; left: 154.5mm; font-size: 7pt; }
+.email-value { top: 259.8mm; left: 154.5mm; font-size: 7.4pt; }
+.band { position: absolute; top: 269.5mm; left: 0; width: 210mm; height: 27.5mm; background: #414143; }
+.many .band { top: 271.8mm; height: 25.2mm; }
+.one .title { right: 17.2mm; }
+.number-of { position: absolute; top: 287mm; right: 15mm; color: #fff; font-size: 8pt; }

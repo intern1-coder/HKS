@@ -8,12 +8,13 @@ This file is how the next developer or Claude session knows where things stand.
 
 | Step | Milestone | State | Next |
 |---|---|---|---|
-| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D41, D10, D16 open; hosting (D22, D23, D28, D33) deferred to the deployment phase (D54); bill format D31 received | Answer D36–D41 |
+| 0 | Decisions with owner | D30 (quotation format) and D34 (PDFs) decided; D36, D37, D39, D40, D42 answered; D38 (item list), D10, D16 open; D41 answered ("(Edited)"); hosting (D22, D23, D28, D33) deferred to the deployment phase (D54); bill format D31 received | Answer D36–D41 |
 | 1 | P0 Foundations | Built and independently re-tested on `p0/setup` (2026-12-08): 13 of 15 cases Pass, P0-09 and P0-12 deferred to the deployment phase (D54). D53 / ADR 0008 accepted | Developer: run the branch locally, then merge; next A0 on `p1/mock-api` |
 | 2 | A0 Contract and mock API | Built on `p1/mock-api` (2026-12-09): 15 of 15 cases Pass; CI green (run 48256284275, all three jobs); two independent reviews, second approved | Developer: run the branch locally, then merge. Next: A1 on `p2/auth-shell`, cut from `p1/mock-api` |
 | 3a | A1 Backend skeleton | Built on `p2/auth-shell` (2026-12-09): 6 of 6 cases Pass locally; verifier approved | Developer: confirm scope, then A2 |
 | 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
+| 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 75 cases Pass (A4-74, A4-75 added 2026-12-11 in the PR 12 review); final review of the whole branch approved it, with open findings | Developer: answer the questions in the A4 entries, run locally, merge. Next A5 or B4 |
 
 ## Branch chain
 
@@ -36,6 +37,112 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-11 — A4: pre-merge review of PR 12 (`p4/quotations` at `54ca50d`)
+
+Review of the whole branch before merge. CI on `54ca50d` green (backend, frontend, docker). Two findings fixed:
+1. **Finding 1 of the final review fixed.** Saving an unlocked approved quotation with no lines or a line at rate
+   0 is now 400 `validation_failed` (`items`, `items.N.rate_paise`), the same rule confirm applies. Before, such a
+   quotation stayed approved with `can_make_bill: true` and a total of 0. Case A4-74 (FR-52).
+2. **D41 answered by the owner on 2026-12-08** (noted under P0 below, never recorded in the register): the PDF
+   prints "(Edited)" after the number of an approved quotation that was edited, not "Rev N". D41 moved to
+   Accepted; `revision` is still stored and returned. Case A4-75 (FR-41).
+
+Not blocking, left open: Kannada text prints as empty boxes (finding 2). English is the agreed language (D21),
+the owner has not asked for Kannada, and adding a Kannada font is a contained change for a later branch.
+Findings 3 to 8 stay open as listed below.
+
+Commands (cloud container, PostgreSQL 16 from Compose on port 55432, Pango on the host):
+- `uv run ruff check . ../tests`, `uv run ruff format --check . ../tests`, `uv run mypy app`,
+  `uv run python scripts/export_openapi.py --check`: passed, contract unchanged.
+- `REQUIRE_PDF=1 uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"`: 467 passed before the
+  fixes; A4-74 and A4-75 failed before the fix and passed after; full run after: **469 passed**, 4 deselected.
+
+## 2026-12-10 — A4: final review of the whole branch (`p4/quotations` at `660c5f9`)
+
+Independent `verifier` (fresh context): **approved**, no blockers. Its runs: API image with `REQUIRE_PDF=1`
+467 passed, 4 deselected; `s3`/`live` 4 passed; ruff, mypy, OpenAPI, client, lint, typecheck passed; Vitest 7.
+One earlier run, with the CPU also busy rendering, showed one failure at the position of the 40-line timing
+test (A4-35); the clean rerun passed. Not run by the reviewer: the Windows run and e2e (no screens changed).
+
+Open findings, none fixed, for the developer and owner:
+1. An unlocked approved quotation can be saved with no lines or a rate of 0 and stays approved.
+2. Kannada text prints as empty boxes on the PDF (no font has the glyphs).
+3. A 500-character note made of very wide letters, with 16 lines, pushes the terms over the footer.
+4. One line with a 500-character description and a 500-character note, all wide letters, is taller than a page.
+5. A 120-character name and 80-character town, all wide letters, overflow the customer block.
+6. Approve takes no `version`, so it can approve content changed since the user read it.
+7. The PDF route holds the share lock while it renders (3.7 s for 200 lines), so saves wait.
+8. Line breaks typed in notes are not kept on the PDF.
+
+## 2026-12-10 — A4: PDF laid out as the two reference PDFs (branch `p4/quotations`, not pushed)
+
+Two templates, chosen by fit; differences from the references are listed in `docs/pdf/quotation/README.md`.
+Superseded the same day by D59 (`660c5f9`): the final code and its results are in the A4 entry below.
+
+## 2026-12-10 — A4: PDF rows per page and a lock on each quotation (branch `p4/quotations`, not pushed)
+
+- **PDF (`ae487f3`):** 12 rows on page 1, 16 on each later page (`ROWS_ON_LATER_PAGES`, the owner may tune 15 to 18),
+  no customer block after page 1; totals on a new page when they do not fit.
+- **Lock (D58):** `quotations.locked`, migration 0005, `POST /quotations/{id}/lock`, `locked` and `unlocked` events.
+  `QUOTATION_EDIT_LOCK` is now only the default of new quotations.
+
+| Command (final code) | Result |
+|---|---|
+| ruff, format, mypy, `uv lock --check`, OpenAPI, client, lint, typecheck, Vitest | passed; Vitest 7 |
+| host `pytest -m "not s3 and not live"` | 422 passed, 32 skipped (no Pango on Windows), 4 deselected |
+| the same in the API image with `REQUIRE_PDF=1` | 454 passed, 4 deselected, none skipped |
+| Compose stack, `pytest -m "s3 or live"`, a PDF rendered in the `api` container | 4 passed; `%PDF-1.7` |
+
+Not reviewed by the verifier. The first run had two failures (the mock walk did not call the new route; a migration
+test hit L-008), fixed before the figures above.
+
+## 2026-12-10 — A4 Quotations (branch `p4/quotations`, cut from `main` after A3, #11)
+
+FR IDs: FR-03, FR-20 to FR-26, FR-31, FR-32, FR-40 to FR-42, FR-50 to FR-53, FR-60, FR-61, FR-80, FR-82, FR-112,
+FR-113, NFR-03 to NFR-05, NFR-07, NFR-08 (server side). Decisions: D10 default, D35, D36, D37, D56 (marks only), D58.
+
+### Change
+- `backend/app/domain/quotation.py` (money, weights, totals, numbers, phones, statuses), migration 0004
+  (customers, counters, quotations, quotation_items; events gain their foreign key), real customer and quotation
+  routes, quotation PDF (`backend/app/pdf`, WeasyPrint, bundled Carlito and Tinos).
+- **Edit lock (D58, default on):** confirmed and approved quotations refuse edits. `QUOTATION_EDIT_LOCK=false`
+  gives FR-51 and FR-52.
+- **PDF (owner, 2026-12-10, D59):** two layouts matching the owner's one-page and two-page references, chosen by
+  fit: one page up to 7 ordinary lines; else 12 rows on page 1 and up to 16 on each later page, header and customer
+  block on every page, totals on the last. Differences left: no tagline (name centred, D43) and "Page x of y".
+- The CI backend job installs Pango and sets `REQUIRE_PDF=1`; the docker job renders a PDF in the API image.
+
+### Commands and results (final code)
+| Command | Result |
+|---|---|
+| `uv run ruff check . ../tests`, `ruff format --check . ../tests`, `uv run mypy app scripts`, `uv lock --check` | passed; 89 files formatted; mypy 52 files |
+| `uv run python scripts/export_openapi.py --check`; `npm run check:api`, `lint`, `typecheck` | up to date; exit 0 |
+| `npm test` | Vitest 7 passed |
+| `uv run pytest ../tests/unit ../tests/integration -m "not s3 and not live"` (Windows, db on 55432) | 428 passed, 39 skipped (PDF rendering: no Pango on Windows), 4 deselected |
+| the same inside the API image with `REQUIRE_PDF=1` | 467 passed, 4 deselected, none skipped |
+| Compose stack up, `uv run pytest ../tests/integration -m "s3 or live"`, render a PDF in the `api` container | 4 passed; `%PDF-1.7` |
+
+Review: independent `verifier` (fresh context) **rejected** the first version: numbers and units broken on the PDF,
+long names cut off, `size_label` lost after a product delete, a concurrency test that could not fail, row heights
+ignoring the size column, empty `QUOTATION_EDIT_LOCK` stopping startup, free-text sheets without sizes. Fixed
+(cases A4-59 to A4-64) and the commands above run after the fixes. The fixes were **not** reviewed again.
+
+### Cases
+A4: 73 Pass, 0 Fail. The lock toggle (D58) and the D59 PDF changes were **not** reviewed by an independent verifier.
+
+### For the developer and owner (open)
+- **Is the edit lock right?** With it on, a wrong item on a confirmed quotation needs an unlock first.
+- Confirm takes no `version`: a second device can save between the screen the customer saw and Done.
+- Editing an old draft writes its customer name and town over newer ones in the customer record.
+- The PDF prints no discount or round-off row (D59): with either one, TOTAL differs from Sub Total with nothing
+  on the page to explain it.
+- Company contacts on the PDF are now the real ones of the references (D59); settings in A6.
+- A rate of 0 counts as "not priced" and blocks confirm.
+- Approve is not refused after 15 days; the purge job (A6) removes unapproved ones.
+- Files outside the backend lane list: `.github/workflows/ci.yml`, `.env.example`,
+  `frontend/shared/src/api/schema.d.ts` (generated).
+- Sample quotations are not in `scripts/seed.py` yet.
 
 ## 2026-12-10 — A3 follow-up: edit catalog, product images removed, dummy catalog (branch `p3/catalog`)
 
