@@ -25,13 +25,23 @@ from app.db import get_session
 from app.domain import quotation as rules
 from app.domain.permissions import has_permission
 from app.errors import ApiError
-from app.models import Counter, Product, ProductVariant, QuotationEvent, QuotationItem, User
+from app.models import (
+    Bill,
+    BillItem,
+    Counter,
+    Product,
+    ProductVariant,
+    QuotationEvent,
+    QuotationItem,
+    User,
+)
 from app.models import Customer as CustomerRow
 from app.models import Quotation as QuotationRow
 from app.pdf.render import render_quotation
 from app.routes.catalog_api import fmt_mm
 from app.routes.deps import current_user, endpoint
 from app.schemas import quotations as schemas
+from app.schemas.bills import BillLineIn, BillSummary
 from app.schemas.common import QuotationStatus, Ref
 from app.schemas.misc import CustomerDetail, CustomerPage
 
@@ -51,6 +61,11 @@ HEADER_FIELDS = (
     "notes",
     "internal_notes",
 )
+
+
+# A line as sent and as stored, on a quotation or a bill.
+Lines = schemas.LineIn | BillLineIn
+Stored = QuotationItem | BillItem
 
 
 def clock() -> datetime:
@@ -94,9 +109,60 @@ async def _names(db: AsyncSession, ids: Sequence[UUID | None]) -> dict[UUID, str
     return {row[0]: row[1] for row in found}
 
 
-def _is_locked(row: QuotationRow) -> bool:
-    """Billed and cancelled always; confirmed and approved while their lock is on; drafts never."""
-    if row.status in ("billed", "cancelled"):
+async def live_bill(db: AsyncSession, quotation_id: UUID) -> tuple[UUID, str | None] | None:
+    """(id, number) of the quotation's draft or issued bill, if it has one."""
+    found = await db.execute(
+        select(Bill.id, Bill.number).where(
+            Bill.quotation_id == quotation_id, Bill.status.in_(("draft", "issued"))
+        )
+    )
+    one = found.first()
+    return (one[0], one[1]) if one else None
+
+
+async def _bill_numbers(db: AsyncSession, ids: Sequence[UUID]) -> dict[UUID, str]:
+    found = await db.execute(
+        select(Bill.quotation_id, Bill.number).where(
+            Bill.quotation_id.in_(ids), Bill.status == "issued"
+        )
+    )
+    return {row[0]: row[1] for row in found if row[0] is not None and row[1] is not None}
+
+
+async def bill_summaries(
+    db: AsyncSession, where: Sequence[Any], offset: int = 0, limit: int | None = None
+) -> list[BillSummary]:
+    """Bills newest first, with the number of the quotation each was made from."""
+    found = await db.execute(
+        select(Bill, QuotationRow.number)
+        .outerjoin(QuotationRow, QuotationRow.id == Bill.quotation_id)
+        .where(*where)
+        .order_by(Bill.created_at.desc(), Bill.id)
+        .offset(offset)
+        .limit(limit)
+    )
+    return [
+        BillSummary(
+            id=b.id,
+            number=b.number,
+            quotation_number=quotation_number,
+            status=b.status,
+            source="quotation" if b.quotation_id else "direct",
+            customer_name=b.customer_name,
+            customer_phone=b.customer_phone,
+            customer_town=b.customer_town,
+            total_paise=b.total_paise,
+            created_at=b.created_at,
+            issued_at=b.issued_at,
+        )
+        for b, quotation_number in found
+    ]
+
+
+def _is_locked(row: QuotationRow, has_bill: bool) -> bool:
+    """Billed, cancelled and with a bill: always. Confirmed and approved while their lock is on;
+    drafts never."""
+    if row.status in ("billed", "cancelled") or has_bill:
         return True
     return row.status in ("confirmed", "approved") and row.locked
 
@@ -126,13 +192,14 @@ def _line_out(item: QuotationItem) -> schemas.Line:
 
 async def quotation_out(db: AsyncSession, row: QuotationRow) -> schemas.Quotation:
     names = await _names(db, [row.salesperson_id, row.approved_by])
+    bill = await live_bill(db, row.id)
     return schemas.Quotation(
         id=row.id,
         number=row.number,
         revision=row.revision,
         version=row.version,
         status=row.status,
-        locked=_is_locked(row),
+        locked=_is_locked(row, bill is not None),
         customer=schemas.CustomerSnapshot(
             customer_id=row.customer_id,
             name=row.customer_name,
@@ -159,15 +226,17 @@ async def quotation_out(db: AsyncSession, row: QuotationRow) -> schemas.Quotatio
         billed_at=row.billed_at,
         cancelled_at=row.cancelled_at,
         expires_in_days=rules.expires_in_days(row.status, row.quoted_at, clock()),
-        bill_id=None,  # bills arrive in A5
-        can_make_bill=row.status == "approved",
+        bill_id=bill[0] if bill else None,
+        can_make_bill=row.status == "approved" and bill is None,
         edited=row.edited,
         edited_at=row.edited_at,
         edited_by=row.edited_by,
     )
 
 
-def _summary_out(row: QuotationRow, salesperson: str) -> schemas.QuotationSummary:
+def _summary_out(
+    row: QuotationRow, salesperson: str, bill_number: str | None
+) -> schemas.QuotationSummary:
     return schemas.QuotationSummary(
         id=row.id,
         number=row.number,
@@ -180,7 +249,7 @@ def _summary_out(row: QuotationRow, salesperson: str) -> schemas.QuotationSummar
         salesperson_name=salesperson,
         quoted_at=row.quoted_at,
         approved_at=row.approved_at,
-        bill_number=None,
+        bill_number=bill_number,
         expires_in_days=rules.expires_in_days(row.status, row.quoted_at, clock()),
         edited=row.edited,
         edited_at=row.edited_at,
@@ -286,10 +355,12 @@ async def get_customer(customer_id: UUID, db: Db) -> CustomerDetail:
         .where(QuotationRow.customer_id == row.id)
         .order_by(QuotationRow.quoted_at.desc(), QuotationRow.number.desc())
     )
+    rows = found.all()
+    numbers = await _bill_numbers(db, [q.id for q, _ in rows])
     return CustomerDetail(
         **_customer_out(row).model_dump(),
-        quotations=[_summary_out(q, name) for q, name in found],
-        bills=[],
+        quotations=[_summary_out(q, name, numbers.get(q.id)) for q, name in rows],
+        bills=await bill_summaries(db, [Bill.customer_id == row.id]),
     )
 
 
@@ -354,8 +425,10 @@ async def list_quotations(
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
+    rows = found.all()
+    numbers = await _bill_numbers(db, [row.id for row, _ in rows])
     return schemas.QuotationPage(
-        items=[_summary_out(row, name) for row, name in found],
+        items=[_summary_out(row, name, numbers.get(row.id)) for row, name in rows],
         page=page,
         page_size=page_size,
         total=total,
@@ -451,12 +524,12 @@ def _log(
     )
 
 
-def _catalog_value(line: schemas.LineIn, name: str) -> Any:
+def _catalog_value(line: Lines, name: str) -> Any:
     value = getattr(line, name)
     return Decimal(value) if name == "thickness_mm" and value is not None else value
 
 
-def _unchanged_reference(line: schemas.LineIn, old: QuotationItem | None) -> bool:
+def _unchanged_reference(line: Lines, old: Stored | None) -> bool:
     """True when the line points at the same product and size as stored, with the same values.
     Such a line stays as it was quoted, whatever happened to the catalog since."""
     if old is None or line.product_id is None:
@@ -470,22 +543,23 @@ def _unchanged_reference(line: schemas.LineIn, old: QuotationItem | None) -> boo
     return all(_catalog_value(line, name) in (None, getattr(old, name)) for name in CATALOG_FIELDS)
 
 
-def _same_sizes(line: schemas.LineIn, old: QuotationItem) -> bool:
+def _same_sizes(line: Lines, old: Stored) -> bool:
     """The unit, basis and any sizes sent are those of the stored line."""
     return (old.unit, old.pricing_basis) == (line.unit, line.pricing_basis) and all(
         _catalog_value(line, name) in (None, getattr(old, name)) for name in CATALOG_FIELDS
     )
 
 
-def _lost_its_product(line: schemas.LineIn, old: QuotationItem) -> bool:
+def _lost_its_product(line: Lines, old: Stored) -> bool:
     """A line quoted from a product that has since been deleted, sent back as it now reads."""
     return line.product_id is None and old.product_id is None and _same_sizes(line, old)
 
 
-async def _line_values(
-    db: AsyncSession, index: int, line: schemas.LineIn, old: QuotationItem | None
+async def checked_line(
+    db: AsyncSession, index: int, line: Lines, old: Stored | None
 ) -> dict[str, Any]:
-    """The column values of one line, checked against the catalog and the unit rules."""
+    """The columns a quotation line and a bill line share, checked against the catalog and the
+    unit rules. Weights and amounts are the caller's."""
 
     def bad(name: str, message: str) -> ApiError:
         return _invalid(f"items.{index}.{name}", message)
@@ -543,7 +617,31 @@ async def _line_values(
     if sizes["thickness_mm"] is not None and sizes["thickness_mm"] <= 0:
         raise bad("thickness_mm", "must be above zero")
 
-    quantity = Decimal(line.quantity)
+    return {
+        "id": line.id,
+        "position": index + 1,
+        "product_id": product_id,
+        "variant_id": variant_id,
+        "description": line.description,
+        "size_label": size_label,
+        "unit": line.unit,
+        "quantity": Decimal(line.quantity),
+        **sizes,
+        "pricing_basis": line.pricing_basis,
+        "rate_paise": line.rate_paise,
+        "note": line.note,
+    }
+
+
+async def _line_values(
+    db: AsyncSession, index: int, line: schemas.LineIn, old: QuotationItem | None
+) -> dict[str, Any]:
+    """The column values of one quotation line."""
+
+    def bad(name: str, message: str) -> ApiError:
+        return _invalid(f"items.{index}.{name}", message)
+
+    values = await checked_line(db, index, line, old)
     grams = line.estimated_grams
     if line.pricing_basis == "per_unit":
         if grams is not None:
@@ -555,26 +653,15 @@ async def _line_values(
         grams = weight
     if grams is not None and grams > 10**9:
         raise bad("quantity", "is too large")
-    amount = rules.line_amount(line.pricing_basis, quantity, line.rate_paise, grams)
+    amount = rules.line_amount(line.pricing_basis, values["quantity"], line.rate_paise, grams)
     if amount > rules.MAX_PAISE:
         raise bad("rate_paise", "the line amount is too large")
     return {
-        "id": line.id,
-        "position": index + 1,
-        "product_id": product_id,
-        "variant_id": variant_id,
-        "description": line.description,
-        "size_label": size_label,
-        "unit": line.unit,
-        "quantity": quantity,
-        **sizes,
-        "pricing_basis": line.pricing_basis,
-        "rate_paise": line.rate_paise,
+        **values,
         "estimated_grams": grams,
         "amount_paise": amount,
         # Quotations never carry an actual weight (D49), so every per-kg line is an estimate.
         "is_estimate": line.pricing_basis == "per_kg",
-        "note": line.note,
     }
 
 
@@ -684,7 +771,7 @@ async def save_quotation(
         )
         if same_header and same_lines:
             return await quotation_out(db, row)
-        if _is_locked(row):
+        if _is_locked(row, await live_bill(db, quotation_id) is not None):
             raise ApiError(
                 409,
                 "quotation_locked",
@@ -878,8 +965,8 @@ async def cancel_quotation(
             "Only the owner can cancel an approved quotation",
             {"permission": "quotations.cancel_approved"},
         )
-    if row.status == "billed":
-        raise ApiError(409, "quotation_locked", "This quotation has a bill", {"status": "billed"})
+    if row.status == "billed" or await live_bill(db, quotation_id) is not None:
+        raise ApiError(409, "quotation_locked", "This quotation has a bill", {"status": row.status})
     if "cancelled" not in rules.TRANSITIONS[row.status]:
         raise _refused_transition(row.status, "cancelled")
     row.cancelled_at = clock()
@@ -903,7 +990,7 @@ async def lock_quotation(
     row = await _locked(db, quotation_id)
     if row is None:
         raise _not_found()
-    if row.status in ("billed", "cancelled"):
+    if row.status in ("billed", "cancelled") or await live_bill(db, quotation_id) is not None:
         raise ApiError(
             409, "quotation_locked", "This quotation cannot be changed", {"status": row.status}
         )

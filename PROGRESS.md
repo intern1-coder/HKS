@@ -15,6 +15,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 3b | A2 Auth, roles, users, change password | Built on `backend/a2-auth` (2026-12-09): 37 of 37 cases Pass; three reviews, findings fixed | Developer: run locally, merge. Next A3 (`p3/catalog`) or B1/B2 |
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
 | 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 75 cases Pass (A4-74, A4-75 added 2026-12-11 in the PR 12 review); final review of the whole branch approved it, with open findings | Developer: answer the questions in the A4 entries, run locally, merge. Next A5 or B4 |
+| 6 | A5 Bills | Built on `p5/bills` (2026-12-17): 45 of 45 cases Pass; independent `verifier` review approved the code, no blockers | Developer: answer the questions in the A5 entry, run locally, merge. Next B5 or A6 |
 
 ## Branch chain
 
@@ -37,6 +38,48 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-17 — A5: bills (`p5/bills`)
+
+What was built (FR-70 to FR-79, backend only): make a bill draft from an approved quotation, or a direct bill with no
+quotation; edit the draft (lines, quantities, rates, discount, round off); enter the real weight in grams for per-kg
+lines; issue the bill after the "items checked" tick; cancel an issued bill (owner, with a reason); the bill PDF in the
+owner's own format (D31), with no GST wording (D12). Bill numbers are one series `LE/B/0001`, `LE/B/0002`, ... that never
+resets at the new year (D13); a failed issue takes no number, so there are no gaps. An issued bill is a frozen copy: a
+later change to the catalog or the quotation cannot change it. A bill draft locks its quotation; issuing sets the
+quotation to `billed`; cancelling the bill sets it back to `approved`. Migration `0006_bills`, `docs/API.md`,
+`docs/DATABASE.md`, `docs/openapi.json` and the typed client schema were updated on this branch.
+
+Cases: A5-01 to A5-45 all **Pass** (evidence per case in `tests/cases/PHASE_A_BACKEND.md`). `traceability.csv` FR-70 to
+FR-79 moved to In progress with the A5 evidence; B5 cases and A6-07 (the 15-day purge, built in A6) are not run.
+
+Commands and results (PostgreSQL 16 and SeaweedFS from Compose on host port 55432 because Windows refuses port 5432;
+`TEST_DATABASE_URL` pointed at it):
+- `uv run ruff check . ../tests`, `uv run ruff format --check . ../tests`, `uv run mypy app`,
+  `uv run python scripts/export_openapi.py --check`: clean, contract up to date.
+- `uv run pytest ../tests/unit`: 218 passed.
+- `uv run pytest ../tests/integration -m "not s3 and not live"` on Windows: 256 passed, 61 skipped (all PDF cases:
+  Pango is not installed on this Windows host).
+- The PDF cases (`test_a4_pdf.py`, `test_a5_pdf.py`) run inside a throwaway container from the API image (it has
+  Pango, the repo mounted, a venv outside the repo): 86 passed.
+- `uv run pytest ../tests/integration -m "s3 or live"`: 5 passed.
+- `npm run check:api`, `npm run lint`, `npm run typecheck`, `npm test`: passed (Vitest 7).
+- Not run: e2e (no screens changed), the phone checks (no staff screens yet; B5).
+
+Independent review (money and bill code, `.claude/rules/git-workflow.md`): a `verifier` in a fresh context read the
+code and approved it with no blockers. It confirmed integer paise and grams only, server-side totals, the number series,
+the frozen snapshot, one live bill per quotation, the lock and unlock rules, role checks, migration 0006 up and down, no
+tax words on the PDF, and that `docs/API.md` matches `docs/openapi.json`. Its non-blocking findings, left open for the
+developer and owner:
+1. Discarding a bill returns 404 before the permission check, so a user who may not discard can tell whether a bill id
+   exists (`backend/app/routes/bill_api.py`, discard route). Low risk: ids are random UUIDs.
+2. The bill PDF is stored in S3 before the database commit. If the commit fails, an unused file stays under
+   `bills/<id>/`. Harmless (the key is unique, the number is not reused); a cleanup job could remove them later.
+3. Downgrading migration 0006 puts billed quotations back to `approved` but does not restore their `locked` flag.
+   This matters only when rolling back with real bills stored.
+4. The A6 purge must skip issued and cancelled bills when it is built (rule recorded here so it is not forgotten).
+
+Questions for the developer: none new. Next: B5 (staff app bill screens) or A6 (purge job, dashboard, settings).
 
 ## 2026-12-11 — A4: pre-merge review of PR 12 (`p4/quotations` at `54ca50d`)
 

@@ -94,7 +94,7 @@ issue), `pdf_key` (S3 key of the stored PDF), `cancelled_at, cancelled_by, cance
 unique index: one `draft` or `issued` bill per quotation. A quotation with any bill is excluded
 from the purge; bill drafts older than 15 days are purged.
 
-**bill_items**: `id, bill_id, position, product_id null, variant_id null, description, unit,
+**bill_items**: `id, bill_id, position, product_id null, variant_id null, description, size_label null, unit,
 quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
 pricing_basis, rate_paise, actual_grams, amount_paise, note`. Copied from the quotation's lines
 by "Make bill", then freely edited until issue (D49).

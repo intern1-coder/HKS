@@ -60,12 +60,15 @@ def test_a3_28_real_app_lists_health_a2_and_a3_operations_only() -> None:
     a4 = {k for k in real if k.endswith(("_quotation", "_quotations", "_customer", "_customers"))}
     a4 |= {"list_quotation_events", "get_quotation_pdf"} & set(real)
     assert len(a4) == 11
+    a5 = {k for k in real if k.endswith(("_bill", "_bills", "_bill_pdf"))}
+    assert len(a5) == 8
     assert set(real) == {
         "health",
         *OPERATIONS,
         *CATALOG_OPERATIONS,
         *PUBLIC_CATALOG_OPERATIONS,
         *a4,
+        *a5,
     }
     mock = _operations(create_app(mock=True))
     assert len(mock) > len(real)

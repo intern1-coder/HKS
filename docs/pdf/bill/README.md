@@ -78,6 +78,19 @@ data, so a reprint is always identical.
 | Billed to | the quotation's customer at issue |
 | Lines, Subtotal, Total, amount in words | snapshot lines and totals with actual weights |
 
+## Two layouts, chosen by fit
+
+`backend/app/pdf/bill.py` plans the pages; positions are measured from the two templates.
+
+- **One page** (the one-page template) when the lines, totals and amount in words fit above the contact list: about
+  12 ordinary lines. Up to 8 rows are as tall as the template's (12.6 mm); more rows are set smaller.
+- **Otherwise** every page has the header, customer and table head of page 1. A full page holds **18 rows**. The
+  totals, amount in words and "Thank You!" are on the last page only; every page has the contact row and
+  "Page x of y". A last page with few rows uses the larger rows of the template's second page.
+
+Where the printed PDF differs from the templates: the number is `LE/B/<NNNN>` (D13); amounts use Indian grouping; the
+amount in words is printed on multi-page bills too (FR-75); "Page x of y" (D42).
+
 ## Checked against our bill rules
 
 | Rule | Template | Result |

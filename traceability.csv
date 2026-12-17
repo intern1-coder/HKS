@@ -29,16 +29,16 @@ FR-61,Make bill on approved quotations; no delivery list (D48),Must,A4/B5,"A4-21
 FR-62,(Removed: no loading slip; D48),—,—,n/a,Removed,
 FR-63,(Moved to FR-72: weights in the bill),—,—,n/a,Removed,
 FR-64,(Removed: no delivery step; D48),—,—,n/a,Removed,
-FR-70,Make bill only from approved quotations (bill draft),Must,A5/B5,"A5-01,A5-04,A5-08,B5-06",Not started,
-FR-71,Bill draft editable (D49); bill confirmation with items-checked tick,Must,A5/B5,"A5-02,A5-05,A5-14,B5-04,B5-05,B5-07",Not started,
-FR-72,Actual kg.gm weights in the bill; all per-kg lines weighed before issue,Must,A5/B5,"A5-03,A5-06,A5-17,B5-02,B5-03,B5-08",Not started,
-FR-73,Bill number at issue (yearly reset) and frozen snapshot,Must,A5/B5,"A5-07,A5-27,A5-11,A5-12,B5-09",Not started,
-FR-74,Issued bill sets quotation billed and locks it; owner cancels bill with reason,Must,A5/B5,"A5-09,A5-10,A5-19,B5-10,B5-11",Not started,
-FR-75,Bill PDF in its own format (D31); no GST (D12),Must,A5/B5,"A5-13,A5-15,A5-16,A5-18,A5-19,A5-26,B5-09,B5-12",Not started,
-FR-76,Direct bill without a quotation (D47),Must,A5/B5,"A5-21,A5-22,B5-13",Not started,
-FR-77,Direct bill needs weights and bill confirmation,Must,A5/B5,"A5-23,A5-24,B5-13",Not started,
-FR-78,Bills list with Direct filter; unissued drafts purged after 15 days,Must,A5/A6/B5,"A5-25,A6-07,B5-14",Not started,
-FR-79,Sale ends at bill issue; no delivery step (D48),Must,A5,"A5-24,A4-21",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
+FR-70,Make bill only from approved quotations (bill draft),Must,A5/B5,"A5-01,A5-04,A5-08,B5-06",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-71,Bill draft editable (D49); bill confirmation with items-checked tick,Must,A5/B5,"A5-02,A5-05,A5-14,B5-04,B5-05,B5-07",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-72,Actual kg.gm weights in the bill; all per-kg lines weighed before issue,Must,A5/B5,"A5-03,A5-06,A5-17,B5-02,B5-03,B5-08",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-73,Bill number at issue (one series, no yearly reset; D13) and frozen snapshot,Must,A5/B5,"A5-07,A5-27,A5-11,A5-12,B5-09",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-74,Issued bill sets quotation billed and locks it; owner cancels bill with reason,Must,A5/B5,"A5-09,A5-10,A5-19,B5-10,B5-11",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-75,Bill PDF in its own format (D31); no GST (D12),Must,A5/B5,"A5-13,A5-15,A5-16,A5-18,A5-19,A5-26,B5-09,B5-12",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-76,Direct bill without a quotation (D47),Must,A5/B5,"A5-21,A5-22,B5-13",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-77,Direct bill needs weights and bill confirmation,Must,A5/B5,"A5-23,A5-24,B5-13",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); B5 cases not run"
+FR-78,Bills list with Direct filter; unissued drafts purged after 15 days,Must,A5/A6/B5,"A5-25,A6-07,B5-14",In progress,"A5 cases Pass 2026-12-17 (tests/unit/test_a5_rules.py, tests/integration/test_a5_*.py); A6-07 and B5 cases not run"
+FR-79,Sale ends at bill issue; no delivery step (D48),Must,A5,"A5-24,A4-21",In progress,"A4 and A5 cases Pass (A4 2026-12-10, A5 2026-12-17; tests/unit/test_a[45]_rules.py, tests/integration/test_a[45]_*.py); B4 and B5 cases not run"
 FR-80,Quotation list with filters and search,Must,A4/B4,"A4-20,B4-16,A4-54",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"
 FR-81,List row content,Must,B4,"B4-18",Not started,
 FR-82,Actions from the list incl. tick button,Must,B4,"B4-13,B4-19,A4-51",In progress,"A4 cases Pass 2026-12-10 (tests/unit/test_a4_rules.py, tests/integration/test_a4_*.py); B4 cases not run"

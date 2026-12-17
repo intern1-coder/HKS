@@ -113,8 +113,8 @@ def _operations(mock: bool) -> dict[tuple[str, str], dict[str, Any]]:
 
 def test_a4_real_routes_have_the_contract_of_the_mock() -> None:
     mock, real = _operations(True), _operations(False)
-    # "Make bill" is A5: the only quotation route the real app does not have yet.
-    assert set(mock) - set(real) == {("post", "/api/quotations/{quotation_id}/bill")}
+    # "Make bill" is real from A5: every quotation route of the mock is in the real app.
+    assert set(mock) - set(real) == set()
     assert set(real) <= set(mock)
     for key, operation in real.items():
         other = mock[key]

@@ -20,14 +20,25 @@ from app.schemas.common import (
     UtcDateTime,
     check_quantity,
 )
-from app.schemas.quotations import CustomerIn, CustomerSnapshot
+from app.schemas.quotations import (
+    MAX_LINES,
+    CustomerIn,
+    CustomerSnapshot,
+    Money,
+    Required,
+    Weight,
+    Words,
+    _ServerValuesDropped,
+)
 
 
-class BillLineIn(Schema):
+class BillLineIn(_ServerValuesDropped):
+    """One bill line as typed by staff: inputs only. Amounts are computed by the server."""
+
     id: UUID
     product_id: UUID | None = None
     variant_id: UUID | None = None
-    description: str = Field(min_length=1)
+    description: Required = Field(min_length=1, max_length=500)
     unit: SellingUnit
     quantity: Quantity
     length_option: LengthOption | None = None
@@ -35,11 +46,15 @@ class BillLineIn(Schema):
     sheet_length_mm: int | None = None
     thickness_mm: Millimetres | None = None
     pricing_basis: PricingBasis
-    rate_paise: Paise
-    actual_grams: Grams | None = Field(
+    rate_paise: Money
+    actual_grams: Weight | None = Field(
         default=None, description="Weighed on the day (per-kg lines)"
     )
-    note: str | None = None
+    note: Words | None = Field(default=None, max_length=500)
+
+    @classmethod
+    def server_values(cls) -> tuple[str, ...]:
+        return ("amount_paise", "position", "size_label")
 
     @model_validator(mode="after")
     def _quantity_fits_the_unit(self) -> Self:
@@ -53,6 +68,7 @@ class BillLine(Out):
     product_id: UUID | None
     variant_id: UUID | None
     description: str
+    size_label: str | None
     unit: SellingUnit
     quantity: Quantity
     length_option: LengthOption | None
@@ -66,21 +82,27 @@ class BillLine(Out):
     note: str | None
 
 
-class BillIn(Schema):
+class BillIn(_ServerValuesDropped):
     version: int | None = Field(default=None, ge=1)
     customer: CustomerIn
-    items: list[BillLineIn]
-    discount_paise: Paise = 0
+    items: list[BillLineIn] = Field(max_length=MAX_LINES)
+    discount_paise: Money = 0
     round_off: bool = False
+
+    @classmethod
+    def server_values(cls) -> tuple[str, ...]:
+        return ("subtotal_paise", "total_paise", "round_off_paise")
 
 
 class IssueBillRequest(Schema):
     version: int = Field(ge=1)
-    checked: bool = Field(description="The staff member confirmed the items were checked")
+    checked: bool = Field(
+        strict=True, description="The staff member confirmed the items were checked"
+    )
 
 
 class CancelBillRequest(Schema):
-    reason: str = Field(min_length=1)
+    reason: Required = Field(min_length=1, max_length=500)
 
 
 class Bill(Out):
@@ -122,3 +144,25 @@ class BillSummary(Out):
 
 class BillPage(PageMeta):
     items: list[BillSummary]
+
+
+class CompanySnapshot(Out):
+    name: str
+    phone: str
+    address: tuple[str, str]
+    email: str
+
+
+class BillSnapshot(Out):
+    """Everything an issued bill prints, frozen at issue. Stored as `bills.snapshot`."""
+
+    company: CompanySnapshot
+    number: str
+    issued_at: UtcDateTime
+    quotation_number: str | None
+    customer: CustomerSnapshot
+    items: list[BillLine]
+    subtotal_paise: Paise
+    discount_paise: Paise
+    round_off_paise: SignedPaise
+    total_paise: Paise

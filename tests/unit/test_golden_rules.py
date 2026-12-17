@@ -91,9 +91,9 @@ def test_a0_04_weight_cases(case: dict[str, Any]) -> None:
 
 
 def number(series: str, when: datetime, last: int) -> str:
-    year = when.astimezone(IST).year
-    code = {"quotation": "QTN", "bill": "INV"}[series]
-    return f"LE/{code}/{year}/{last + 1:03d}"
+    if series == "bill":
+        return f"LE/B/{last + 1:04d}"
+    return f"LE/QTN/{when.astimezone(IST).year}/{last + 1:03d}"
 
 
 @pytest.mark.parametrize("case", load("numbering")["cases"], ids=lambda c: c["id"])
@@ -101,10 +101,8 @@ def test_a0_04_numbering_cases(case: dict[str, Any]) -> None:
     raw = case.get("allocated_at_ist") or case["allocated_at_utc"]
     when = datetime.fromisoformat(raw.replace("Z", "+00:00"))
     assert when.tzinfo is not None
-    assert (
-        number(case["series"], when.astimezone(UTC), case["last_number_of_that_year"])
-        == case["expected"]
-    )
+    last = case["last_number_of_that_year"]
+    assert number(case["series"], when.astimezone(UTC), last) == case["expected"]
 
 
 def test_a0_04_the_acceptance_cases_from_the_plan_are_present() -> None:

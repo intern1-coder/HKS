@@ -1,0 +1,165 @@
+/* Layout of docs/pdf/bill/README.md. Fonts are bundled, never taken from the server. */
+@font-face { font-family: "Carlito"; src: url("../fonts/Carlito-Regular.ttf"); }
+@font-face { font-family: "Carlito"; font-weight: bold; src: url("../fonts/Carlito-Bold.ttf"); }
+@font-face { font-family: "Tinos"; src: url("../fonts/Tinos-Regular.ttf"); }
+@font-face { font-family: "Tinos"; font-weight: bold; src: url("../fonts/Tinos-Bold.ttf"); }
+
+@page { size: A4 portrait; margin: 0; }
+
+body { margin: 0; font: 8pt/1.35 "Carlito"; color: #414143; font-variant-ligatures: none; }
+.muted { color: #6f6f72; }
+.small { font-size: 6.5pt; }
+
+.page { position: relative; width: 210mm; height: 297mm; break-after: page; }
+.page:last-child { break-after: auto; }
+.page > div, .page > svg { position: absolute; }
+
+/* Page furniture */
+.vline { left: 28.7mm; top: 6.4mm; height: 228.6mm; border-left: 0.35mm solid #414143; }
+.side-title {
+  left: -26.8mm; top: 115.3mm; width: 80mm; height: 18mm; line-height: 18mm; text-align: center;
+  font-size: 54pt; font-weight: bold; transform: rotate(-90deg);
+}
+.block-dark { left: 4.1mm; top: 235mm; width: 18.9mm; height: 45mm; background: #414143; }
+.block-light { left: 4.1mm; top: 283mm; width: 18.9mm; height: 9mm; background: #e4e4e5; }
+.bar { left: 28.7mm; top: 294.6mm; width: 181.3mm; height: 2.4mm; background: #414143; }
+
+/* Header */
+.company { left: 36.4mm; top: 12mm; font-size: 15pt; font-weight: bold; }
+.company-line { left: 36.4mm; font-size: 8pt; color: #6f6f72; white-space: nowrap; }
+.first-line { top: 21.7mm; }
+.second-line { top: 26.2mm; }
+.third-line { top: 30.8mm; }
+.logo { left: 173.7mm; top: 8.4mm; width: 26.1mm; height: 26.1mm; background: #414143; color: #fff; text-align: center; }
+.logo div { position: absolute; }
+.logo-border { left: 1.6mm; top: 1.6mm; width: 22.6mm; height: 22.6mm; border: 0.2mm solid #fff; }
+.logo-letters { left: 0; top: 7.5mm; width: 26.1mm; font: bold 25pt/1 "Tinos"; }
+.logo-rule { left: 6mm; top: 17.6mm; width: 14.1mm; border-top: 0.25mm solid #fff; }
+.logo-name { left: 0; top: 19.8mm; width: 26.1mm; font-size: 5.8pt; font-weight: bold; }
+.head-rule { left: 36.4mm; top: 46.4mm; width: 163.4mm; border-top: 0.3mm solid #d8d8da; }
+
+/* Billed to and invoice details */
+.billed { left: 36.4mm; top: 51.5mm; width: 86mm; line-height: 1.5; overflow-wrap: anywhere; font-size: 8.6pt; }
+.billed-label { font: bold 10.5pt/1.3 "Tinos"; }
+.billed-name { font: bold 14pt/1.2 "Tinos"; margin: 2.2mm 0 1.3mm; }
+.billed .muted { line-height: 1.72; }
+.billed-name.long { font-size: 10.5pt; }
+.billed-name.longest { font-size: 8.6pt; }
+.meta-label, .meta-value { white-space: nowrap; }
+.meta-label { left: 128.9mm; font-size: 8pt; color: #6f6f72; }
+.meta-value { left: 148.5mm; font-size: 8.6pt; font-weight: bold; }
+.meta-1 { top: 53.8mm; }
+.meta-2 { top: 60.8mm; }
+.meta-3 { top: 67.8mm; }
+.meta-rule { left: 128.9mm; top: 69.2mm; width: 70.9mm; border-top: 0.3mm solid #d8d8da; }
+.meta-rule.lower { top: 74.6mm; }
+
+/* Items table and closing */
+.content { left: 36.4mm; top: 85mm; width: 163.4mm; }
+.lines { width: 163.4mm; table-layout: fixed; border-collapse: collapse; }
+.lines thead { background: #414143; }
+.lines th { height: 6.6mm; padding: 1.6mm 2mm 0; color: #fff; font-size: 7.6pt; text-align: left; white-space: nowrap; }
+.lines td { padding: 0.4mm 2mm; vertical-align: middle; overflow-wrap: anywhere; line-height: 1.35; }
+.lines tbody tr { border-bottom: 0.1mm solid #e4e4e5; }
+.lines tbody tr:nth-child(even) { background: #efeff0; }
+.lines tbody tr:last-child { border-bottom: 0.3mm solid #d8d8da; }
+.item-name { font: bold 7pt/1.35 "Tinos"; }
+.item .small { font-size: 5.3pt; }
+.compact .lines td { font-size: 6.7pt; }
+.tall .lines td, .roomy .lines td { padding-top: 0.8mm; padding-bottom: 0; }
+/* Margins, not positioning: a positioned name would be read after the other cells of its row. */
+.roomy .item-name { margin: 0.6mm 0 -0.6mm; }
+.tall .lines td { font-size: 8pt; }
+.tall .item-name { font-size: 8.5pt; }
+.tall .item .small { margin-top: 1.1mm; font-size: 7.2pt; }
+.roomy .lines td { font-size: 7.35pt; }
+.roomy .item-name { font-size: 7.8pt; }
+.roomy .item .small { margin: 2.8mm 0 -1mm; font-size: 6.2pt; }
+.one .lines th { height: 8.6mm; padding-top: 1.2mm; }
+/* Column widths exclude the 2 mm padding on each side. */
+.number { width: 5.5mm; }
+.item { width: 52.7mm; }
+.unit { width: 12mm; }
+.quantity { width: 12mm; }
+.rate { width: 26.4mm; }
+.amount { width: 32.8mm; }
+.lines th.quantity, .lines td.quantity { padding-left: 1mm; padding-right: 1mm; }
+.lines td.unit, .lines td.quantity, .lines td.rate, .lines td.amount { white-space: nowrap; overflow-wrap: normal; }
+.lines th.number, .lines td.number, .lines th.unit, .lines td.unit,
+.lines th.quantity, .lines td.quantity { text-align: center; }
+.lines th.rate, .lines td.rate, .lines th.amount, .lines td.amount { text-align: right; }
+.lines td.amount { font-weight: bold; }
+.lines td.tight { font-size: 6.6pt; padding-left: 0.6mm; padding-right: 0.6mm; }
+
+.closing { padding-top: 2.7mm; }
+.many .closing { padding-top: 7mm; }
+.sums { width: 163.4mm; table-layout: fixed; border-collapse: collapse; }
+.sums td { padding: 0; vertical-align: top; }
+.words { width: 97mm; }
+.words-label { padding-left: 0.7mm; margin-top: 12.9mm; font-size: 7.4pt; font-weight: bold; color: #6f6f72; }
+/* No italic Tinos is bundled, so the slant is made. */
+.words-text { margin-top: 1.5mm; padding: 0 4mm 0 0.7mm; font: 8.5pt/1.4 "Tinos"; transform: skewX(-10deg); }
+.totals { width: 66.4mm; }
+.sum, .grand { position: relative; height: 6mm; line-height: 6mm; font-size: 8.8pt; }
+.sum { height: 8.6mm; }
+.sum-name { position: absolute; left: 5mm; }
+.sum-value { position: absolute; right: 3.6mm; white-space: nowrap; }
+.grand .sum-name { left: 5.7mm; font-size: 9.2pt; }
+.grand .sum-value { right: 4.5mm; }
+.sum:nth-last-child(2) { border-bottom: 0.3mm solid #d8d8da; }
+.grand { margin-top: 1.5mm; height: 10mm; line-height: 10mm; background: #414143; color: #fff; font-weight: bold; font-size: 10.3pt; }
+.thanks { margin-top: 6mm; text-align: center; font: 29pt/1.2 "Tinos"; transform: skewX(-10deg); }
+.roomy .thanks { margin-top: 21.8mm; }
+.roomy .thanks-line { margin-top: 1.9mm; }
+.thanks-line { text-align: center; font-size: 8.8pt; transform: skewX(-10deg); }
+
+/* Contact details, on every page (D45): a row on longer bills, a list on a one-page bill. */
+.footer-rule { left: 36.4mm; top: 246mm; width: 163.4mm; border-top: 0.3mm solid #d8d8da; }
+.contact { white-space: nowrap; font-size: 6pt; color: #6f6f72; }
+.phone-label, .address-label, .email-label { top: 251.5mm; font-size: 7.5pt; font-weight: bold; color: #414143; }
+.phone-label, .phone-value { left: 44.5mm; }
+.phone-value { top: 256.8mm; font-size: 7.2pt; }
+.address-label, .address-first, .address-second { left: 94.8mm; }
+.address-first { top: 257.2mm; }
+.address-second { top: 260.4mm; }
+.email-label, .email-value { left: 161.6mm; }
+.email-value { top: 257.4mm; font-size: 5.8pt; }
+.phone-icon { left: 37mm; top: 255mm; }
+.address-icon { left: 87mm; top: 253.8mm; }
+.email-icon { left: 152.5mm; top: 255.3mm; }
+
+/* The foot of the last page sits a little lower on the two-page template. */
+.last .footer-rule { top: 249.6mm; }
+.last .phone-label, .last .address-label, .last .email-label { top: 255mm; }
+.last .phone-value { top: 260.3mm; }
+.last .address-first { top: 260.7mm; }
+.last .address-second { top: 263.9mm; }
+.last .email-value { top: 260.9mm; }
+.last .phone-icon { top: 258.5mm; }
+.last .address-icon { top: 257.3mm; }
+.last .email-icon { top: 258.8mm; }
+
+/* The one-page template */
+.one .footer-rule { top: 225.2mm; }
+.one .contact-title { left: 37.5mm; top: 228.4mm; font: bold 10.5pt/1.3 "Tinos"; color: #414143; }
+.one .phone-icon { left: 37.2mm; top: 237.6mm; }
+.one .address-icon { left: 37.2mm; top: 247.8mm; }
+.one .email-icon { left: 36.8mm; top: 263.2mm; }
+.one .phone-label, .one .phone-value, .one .address-label, .one .address-first, .one .address-second,
+.one .email-label, .one .email-value { left: 45.2mm; }
+.one .phone-label { top: 235mm; font-size: 7.8pt; }
+.one .phone-value { top: 239.4mm; font-size: 8.4pt; }
+.one .address-label { top: 246.3mm; font-size: 7.8pt; }
+.one .address-first { top: 250.6mm; font-size: 7.6pt; }
+.one .address-second { top: 254.4mm; font-size: 7.6pt; }
+.one .email-label { top: 260.7mm; font-size: 7.8pt; }
+.one .email-value { top: 265.2mm; font-size: 8pt; }
+.side-thanks, .side-thanks-line { left: 125mm; width: 78mm; text-align: center; transform: skewX(-10deg); }
+.side-thanks { top: 237.9mm; font: 25pt/1.2 "Tinos"; }
+.side-thanks-line { top: 250.3mm; font-size: 8.2pt; }
+
+.page-number { right: 11mm; top: 289.5mm; font-size: 7pt; color: #6f6f72; }
+.watermark {
+  left: 20mm; top: 130mm; width: 180mm; text-align: center; transform: rotate(-35deg);
+  font-size: 80pt; font-weight: bold; color: #9a9a9d; opacity: 0.3;
+}

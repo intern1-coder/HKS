@@ -52,6 +52,9 @@ async def sessions(
 @pytest.fixture
 async def api(sessions: async_sessionmaker[AsyncSession]) -> AsyncIterator[Api]:
     for table in (
+        "bill_events",
+        "bill_items",
+        "bills",
         "quotation_events",
         "quotation_items",
         "quotations",
