@@ -93,9 +93,10 @@ async def test_a6_02_approved_billed_and_billed_before_are_never_deleted(
     sales_cancel = await c.post(f"/api/bills/{bill['id']}/cancel", json={"reason": "SAMPLE"})
     assert sales_cancel.status_code == 403
     owner = await signed_in(OWNER, "owner")
-    assert (
-        await owner.post(f"/api/bills/{bill['id']}/cancel", json={"reason": "SAMPLE"})
-    ).status_code == 200
+    owner_cancel = await owner.post(f"/api/bills/{bill['id']}/cancel", json={"reason": "SAMPLE"})
+    assert owner_cancel.status_code == 200, owner_cancel.text
+    assert owner_cancel.json()["status"] == "cancelled"
+    assert (await owner.get(f"/api/bills/{bill['id']}")).json()["status"] == "cancelled"
     cancelled_with_bill = again["id"]
     await api.sql("update quotations set status = 'cancelled' where id = :i", i=cancelled_with_bill)
     everything = await left(api)
