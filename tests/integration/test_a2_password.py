@@ -133,9 +133,11 @@ async def test_a2_33_forced_change_blocks_every_other_route(api: Api) -> None:
         await user.get("/api/users"),
         await user.post("/api/users", json={}),
         await user.patch(f"/api/users/{uid}", json={"full_name": "X"}),
-        await user.get("/api/dashboard"),  # a route that does not exist yet is simply 404
+        await user.get("/api/enquiries"),  # a route that does not exist yet is simply 404
+        await user.get("/api/dashboard"),
+        await user.get("/api/settings"),
     ]
-    for r in blocked[:3]:
+    for r in (*blocked[:3], *blocked[4:]):
         assert r.status_code == 403, r.text
         assert r.json()["error"]["code"] == "password_change_required"
     assert blocked[3].status_code == 404

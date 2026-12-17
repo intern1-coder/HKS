@@ -108,18 +108,18 @@ by "Make bill", then freely edited until issue (D49).
 `closed`), `assigned_to, staff_notes, quotation_id, ip_hash, read_at, created_at`.
 **enquiry_items**: `id, enquiry_id, product_id null, text, quantity_note`.
 
-**settings** (one row): company name, address, phones, quotation terms, bill terms,
-auto-delete days (15), logo path.
+**settings** (one row, `id` always 1; migration 0007 seeds it with the company details and terms printed today): company name, address, phones, quotation terms, bill terms,
+auto-delete days (fixed at 15 until D60 is answered), logo path, `updated_at`, `updated_by`.
 
 **push_subscriptions**: `id, user_id, endpoint unique, p256dh, auth, device_label`.
 
-**job_runs**: `id, job, started_at, finished_at, rows_affected, error`.
+**job_runs**: `id, job, started_at, finished_at, rows_affected, error` (index on `job, started_at`; a failed run has `error` and no `rows_affected`).
 
 ## Jobs (Procrastinate, in `backend/app/workers`)
 
 | Task | Schedule (IST) | What |
 |---|---|---|
-| `purge_unapproved_quotations` | periodic, daily 02:00 | delete per `BUSINESS_RULES.md` §7 in one transaction; write a `job_runs` row |
+| `purge_unapproved_quotations` | periodic, daily 02:00 IST (cron `30 20 * * *` in UTC) | delete per `BUSINESS_RULES.md` §7 in one transaction; write a `job_runs` row |
 | `weekly_export` | periodic, Sunday 03:00 | CSV of approved/billed quotations and issued bills to the private S3 bucket |
 | `notify_new_enquiry` | on enquiry insert | Web Push to owner and office subscriptions |
 | `rebuild_website` | on catalog publish change (debounced) | trigger the website's pre-render build hook (D32) |

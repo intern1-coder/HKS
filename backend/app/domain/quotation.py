@@ -97,3 +97,8 @@ def expires_in_days(status: str, quoted_at: datetime, now: datetime) -> int | No
         return None
     left = quoted_at + timedelta(days=KEEP_DAYS) - now
     return max(0, -(-left // timedelta(days=1)))
+
+
+def is_expired(status: str, quoted_at: datetime, now: datetime) -> bool:
+    """True once the 15 days have passed and the nightly purge may delete it (FR-85, D19)."""
+    return status not in ("approved", "billed") and quoted_at + timedelta(days=KEEP_DAYS) < now

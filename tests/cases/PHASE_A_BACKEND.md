@@ -254,13 +254,18 @@ Seed users: `owner@example.test`, `sales@example.test`, `office@example.test`,
 ## A6 Jobs, dashboard, settings
 | ID | FR | Type | Steps | Expected | Result | Evidence |
 |---|---|---|---|---|---|---|
-| A6-01 | FR-85 | int | Seed drafts 16 d and 14 d old, confirmed 16 d, cancelled 16 d; run the `purge_unapproved_quotations` task | 16-day draft, confirmed, cancelled deleted; 14-day kept; `job_runs` count 3 | Not run | |
-| A6-02 | FR-86 | int | Approved 30 d, billed 30 d, quotation with a cancelled bill 30 d; run purge | none deleted | Not run | |
-| A6-07 | FR-78 | int | Bill draft 16 d old (from a quotation) and direct bill draft 16 d old; issued bill 30 d; run purge | both drafts deleted, quotation stays approved; issued bill kept | Not run | |
-| A6-06 | FR-85 | int | Run the purge task twice | second run deletes 0; no error | Not run | |
-| A6-03 | FR-87 | unit | `daysUntilExpiry` at 12, 13, 15, 16 days | 3, 2, 0, expired | Not run | |
-| A6-04 | — | int | GET `/api/dashboard` | counts match seed | Not run | |
-| A6-05 | — | int | PATCH settings as sales | 403; as owner → saved | Not run | |
+| A6-01 | FR-85 | int | Seed drafts 16 d and 14 d old, confirmed 16 d, cancelled 16 d; run the `purge_unapproved_quotations` task | 16-day draft, confirmed, cancelled deleted; 14-day kept; `job_runs` count 3 | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_01_old_unapproved_quotations_are_deleted, integration/test_a6_ops.py::test_a6_01_the_edge_is_fifteen_days` |
+| A6-02 | FR-86 | int | Approved 30 d, billed 30 d, quotation with a cancelled bill 30 d; run purge | none deleted | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_02_approved_billed_and_billed_before_are_never_deleted` |
+| A6-07 | FR-78 | int | Bill draft 16 d old (from a quotation) and direct bill draft 16 d old; issued bill 30 d; run purge | both drafts deleted, quotation stays approved; issued bill kept | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_07_old_bill_drafts_go_but_issued_bills_stay` |
+| A6-06 | FR-85 | int | Run the purge task twice | second run deletes 0; no error | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_06_a_second_run_deletes_nothing` |
+| A6-03 | FR-87 | unit | `daysUntilExpiry` at 12, 13, 15, 16 days | 3, 2, 0, expired | Pass | 2026-12-17 (PostgreSQL 16 Compose): `unit/test_a6_rules.py::test_a6_03_days_until_expiry, _approved_and_billed_never_expire, _the_fifteenth_day_is_not_yet_expired` |
+| A6-04 | — | int | GET `/api/dashboard` | counts match seed | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_04_the_dashboard_counts, integration/test_a6_ops.py::test_a6_04_who_may_read_the_dashboard` |
+| A6-05 | — | int | PATCH settings as sales | 403; as owner → saved | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_05_only_the_owner_changes_settings, _bad_settings_are_refused, _settings_guards` |
+| A6-08 | — | int | PATCH settings with the values it already has | 200; the saved row and its `updated_at` are unchanged | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_08_the_same_settings_again_change_nothing` |
+| A6-09 | FR-85 | int | Run the purge when its delete fails halfway | nothing is deleted; one `job_runs` row with the error and no `rows_affected`; the error reaches the worker | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_09_a_failed_run_deletes_nothing_and_is_recorded` |
+| A6-10 | FR-85 | unit | The periodic schedule of the purge task | one periodic task `purge_unapproved_quotations`, cron `30 20 * * *` (02:00 IST, read in UTC) | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_10_the_purge_is_scheduled_daily_at_two_ist` |
+| A6-11 | — | int | Delete the settings row; GET `/settings` as sales; without a session | 200 with a fresh default row; 401 without a session | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_11_the_settings_row_comes_back_if_it_is_missing` |
+| A6-12 | NFR-04 | int | Migration 0007: downgrade and upgrade on the `_test` database | same schema after upgrade; downgrade drops settings, job_runs and every `procrastinate_*` table, function and type; the seeded settings row is back | Pass | 2026-12-17 (PostgreSQL 16 Compose): `integration/test_a6_ops.py::test_a6_12_the_ops_migration` |
 
 ## A7 Enquiries, push, exports
 | ID | FR | Type | Steps | Expected | Result | Evidence |

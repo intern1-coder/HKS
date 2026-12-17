@@ -6,7 +6,7 @@ Everything this project learned, in one file, so a new session reads one place:
 - **L-nnn: errors and their fixes**, every error met during development with its fix, so the same
   error is never debugged twice. Rules: `.claude/rules/lessons-learned.md`.
 
-IDs are never renumbered; new ones continue each sequence (next: LL-004, L-010).
+IDs are never renumbered; new ones continue each sequence (next: LL-004, L-022).
 
 **Before debugging:** search this file for the error text or a keyword, for example
 `grep -n -i "asyncpg" LEARNED_LESSONS.md`, or search for a tag like `#alembic`.
@@ -89,6 +89,33 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 - Applies to: `docs/API.md`, `docs/DATABASE.md` (A3 settles the column), `frontend/shared` client.
 
 ## Errors and fixes (L)
+
+### L-021 · Models and migration "differ" because of Procrastinate tables and an unindexed model
+- Date: 2026-12-17 · Milestone: A6 · Tags: #alembic #procrastinate #sqlalchemy
+- Error / symptom: `AssertionError: models and migration differ: [('remove_index', Index('idx_procrastinate_jobs_worker_not_null', ...`, then `('remove_index', Index('ix_job_runs_job_started_at', ...`
+- Where: `tests/integration/test_a2_schema.py::test_a2_23_models_match_the_migration` and `test_a3_schema.py::test_a3_21_...`
+- Root cause: Migration 0007 installs the Procrastinate tables, which have no ORM models, so `compare_metadata` reports them as extra. The `job_runs` index was in the migration but not in the model.
+- Fix: `ignore_procrastinate` in `app/db.py` is the `include_object` of `alembic/env.py` and of both schema tests; the model got `Index("ix_job_runs_job_started_at", ...)`.
+- Prevention: the two schema tests above; every new index goes in the model and the migration.
+- Seen again:
+
+### L-020 · Downgrade leaves a Procrastinate type, so the next upgrade fails
+- Date: 2026-12-17 · Milestone: A6 · Tags: #alembic #procrastinate #postgres
+- Error / symptom: `asyncpg.exceptions.DuplicateObjectError: type "procrastinate_lock_mode" already exists`
+- Where: `uv run alembic upgrade head` right after `alembic downgrade -1` from 0007_settings_jobs
+- Root cause: the downgrade dropped two named enum types, but the Procrastinate schema also makes `procrastinate_lock_mode` (enum) and `procrastinate_job_to_defer_v2` (composite).
+- Fix: the downgrade drops every `procrastinate_*` table, function and enum or composite type by name pattern (`DROP_PROCRASTINATE` in `0007_settings_jobs.py`). If a database is already half-cleaned: `drop type if exists procrastinate_lock_mode, procrastinate_job_to_defer_v2 cascade;`
+- Prevention: `test_a6_12_the_ops_migration` (downgrade, check nothing named procrastinate is left, upgrade, same schema).
+- Seen again:
+
+### L-019 · Applying the Procrastinate schema from an Alembic migration
+- Date: 2026-12-17 · Milestone: A6 · Tags: #alembic #procrastinate #sqlalchemy
+- Error / symptom: the schema is about 23 000 characters of SQL with `$$` function bodies; `op.execute` through the asyncpg dialect refuses several statements in one call.
+- Where: `backend/alembic/versions/0007_settings_jobs.py`
+- Root cause: SQLAlchemy prepares each statement; asyncpg cannot prepare a multi-statement string. Splitting on `;` breaks the `$$` bodies.
+- Fix: send the whole text to the driver connection: `await_only(op.get_bind().connection.driver_connection.execute(SchemaManager.get_schema()))`.
+- Prevention: `test_a6_12_the_ops_migration` runs the migration up, down and up on the `_test` database.
+- Seen again:
 
 ### L-018 · PDF table runs over the footer when every row has a rule
 - Tags: `#pdf`

@@ -16,6 +16,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
 | 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 75 cases Pass (A4-74, A4-75 added 2026-12-11 in the PR 12 review); final review of the whole branch approved it, with open findings | Developer: answer the questions in the A4 entries, run locally, merge. Next A5 or B4 |
 | 6 | A5 Bills | Built on `p5/bills` (2026-12-17): 45 of 45 cases Pass; independent `verifier` review approved the code, no blockers | Developer: answer the questions in the A5 entry, run locally, merge. Next B5 or A6 |
+| 7 | A6 Jobs, dashboard, settings | Built on `p6/dashboard-settings` (2026-12-17): A6-01 to A6-12 Pass; no independent review (no money code); the next-morning UAT check is not done | Developer: answer D60, run the worker locally, do the A6 UAT row, merge. Next B5 or B6 |
 
 ## Branch chain
 
@@ -38,6 +39,29 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-17 — A6: purge job, dashboard, settings (`p6/dashboard-settings`)
+
+Built (FR-85 to FR-87, backend only): a Procrastinate job `purge_unapproved_quotations` every day at 02:00 IST that
+deletes draft, confirmed and cancelled quotations older than 15 days and bill drafts older than 15 days, never an
+approved or billed quotation, a quotation with any bill, or an issued or cancelled bill; one `job_runs` row per run
+(count, or the error; a failed run deletes nothing). Real `GET /dashboard` and `GET/PATCH /settings` (owner only to
+change). Migration `0007_settings_jobs` (settings, job_runs, the Procrastinate schema).
+
+Decision made with a safe default, flagged: **D60** (docs/00-decisions.md). `auto_delete_days` is stored but the
+delete stays at 15 days (a different value is 400), and the PDFs do not read Settings yet. `new_enquiries` is 0 until A7.
+
+Cases: A6-01 to A6-12 Pass (evidence in `tests/cases/PHASE_A_BACKEND.md`). Errors fixed: L-019 to L-021.
+Existing tests changed because dashboard and settings are now real: A0-10, A3-28, A2-33, A2-23, A3-21.
+
+Commands (PostgreSQL 16 and SeaweedFS from Compose on port 55432):
+- ruff check and format, `mypy app`, `export_openapi.py --check`, `npm run check:api`, lint, typecheck, Vitest: clean.
+- unit and integration `-m "not s3 and not live"` on Windows: 495 passed, 61 skipped (PDF, no Pango here).
+- PDF cases and A6 in the API-image container (Pango, `REQUIRE_PDF=1`): 101 passed. `s3 or live`: 5 passed.
+- Worker started with `--profile worker`, task deferred by hand: status succeeded, one `job_runs` row.
+
+Not done: the A6 UAT row (a seeded 16-day-old draft gone next morning, needs the worker left running); seed data
+for quotations and bills; logo upload; PDFs reading Settings (D60); a verifier review.
 
 ## 2026-12-17 — A5: bills (`p5/bills`)
 

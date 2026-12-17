@@ -85,10 +85,12 @@ async def test_a3_21_models_match_the_migration(api: Api, test_engine: AsyncEngi
     from alembic.migration import MigrationContext
 
     import app.models  # noqa: F401
-    from app.db import Base
+    from app.db import Base, ignore_procrastinate
 
     def diff(sync_conn: Any) -> list[Any]:
-        ctx = MigrationContext.configure(sync_conn, opts={"compare_type": True})
+        ctx = MigrationContext.configure(
+            sync_conn, opts={"compare_type": True, "include_object": ignore_procrastinate}
+        )
         return list(compare_metadata(ctx, Base.metadata))
 
     async with test_engine.connect() as conn:
