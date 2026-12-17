@@ -13,7 +13,6 @@ KEEP_DAYS = 15
 MAX_PAISE = 10**12
 WHOLE_UNITS = ("pcs", "sheet", "length")
 TWO_DECIMAL_UNITS = ("sqft", "rft", "job")
-SERIES_CODE = {"quotation": "QTN", "bill": "INV"}
 # status: the statuses it may be moved to by confirm, approve and cancel (BUSINESS_RULES section 3)
 TRANSITIONS: dict[str, tuple[str, ...]] = {
     "draft": ("confirmed", "cancelled"),
@@ -77,7 +76,10 @@ def number_year(allocated_at: datetime) -> int:
 
 
 def document_number(series: str, year: int, sequence: int) -> str:
-    return f"LE/{SERIES_CODE[series]}/{year}/{sequence:03d}"
+    """Quotations restart every calendar year. Bills are one series that never resets (D13)."""
+    if series == "bill":
+        return f"LE/B/{sequence:04d}"
+    return f"LE/QTN/{year}/{sequence:03d}"
 
 
 def normalise_phone(text: str) -> str:

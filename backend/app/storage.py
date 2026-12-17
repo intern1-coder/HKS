@@ -19,3 +19,18 @@ def s3_client() -> "S3Client":
         aws_access_key_id=s.s3_access_key_id or None,
         aws_secret_access_key=s.s3_secret_access_key or None,
     )
+
+
+def put_pdf(key: str, data: bytes) -> None:
+    """Store a PDF in the private bucket."""
+    s3_client().put_object(
+        Bucket=get_settings().s3_bucket_private,
+        Key=key,
+        Body=data,
+        ContentType="application/pdf",
+    )
+
+
+def get_pdf(key: str) -> bytes:
+    found = s3_client().get_object(Bucket=get_settings().s3_bucket_private, Key=key)
+    return found["Body"].read()

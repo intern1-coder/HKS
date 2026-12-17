@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Invoice {{ bill.number }}</title>
+<link rel="stylesheet" href="bill.css">
+</head>
+<body>
+{% for style, page in pages %}
+<section class="page {{ style }}{% if pages|length == 1 %} one{% else %} many{% if loop.last %} last{% endif %}{% endif %}">
+  <div class="vline"></div>
+  <div class="side-title">INVOICE</div>
+  <div class="block-dark"></div>
+  <div class="block-light"></div>
+  <div class="bar"></div>
+
+  <div class="company">{{ company.name }}</div>
+  <div class="company-line first-line">{{ company.address[0] }}</div>
+  <div class="company-line second-line">{{ company.address[1] }}</div>
+  <div class="company-line third-line">Phone: {{ company.phone }}</div>
+  <div class="logo"><div class="logo-border"></div><div class="logo-letters">LE</div><div class="logo-rule"></div><div class="logo-name">{{ company.name }}</div></div>
+  <div class="head-rule"></div>
+
+  <div class="billed">
+    <div class="billed-label">Billed To:</div>
+    <div class="billed-name{% if bill.customer.name|length > 75 %} longest{% elif bill.customer.name|length > 30 %} long{% endif %}">{{ bill.customer.name }}</div>
+    <div class="muted">Phone: {{ bill.customer.phone }}</div>
+    <div class="muted">Town/City: {{ bill.customer.town }}</div>
+  </div>
+  <div class="meta-label meta-1">Invoice No.</div>
+  <div class="meta-value meta-1">{{ bill.number }}</div>
+  <div class="meta-label meta-2">Invoice Date</div>
+  <div class="meta-value meta-2">{{ date }}</div>
+  {% if bill.quotation_number %}
+  <div class="meta-label meta-3">Quotation No.</div>
+  <div class="meta-value meta-3">{{ bill.quotation_number }}</div>
+  {% endif %}
+  <div class="meta-rule{% if bill.quotation_number %} lower{% endif %}"></div>
+
+  <div class="content">
+    {% if page %}
+    <table class="lines">
+      <thead>
+        <tr>
+          <th class="number">#</th>
+          <th class="item">Item Description</th>
+          <th class="unit">Unit</th>
+          <th class="quantity">Qty</th>
+          <th class="rate">Rate (INR)</th>
+          <th class="amount">Amount (INR)</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r, height in page %}
+        <tr>
+          <td class="number" style="height: {{ "%.2f"|format(height - 0.8) }}mm">{{ r.number }}</td>
+          <td class="item"><div class="item-name">{{ r.description }}</div>{% if r.size %}<div class="muted small">{{ r.size }}</div>{% endif %}{% if r.note %}<div class="muted small">{{ r.note }}</div>{% endif %}</td>
+          <td class="unit">{{ r.unit }}</td>
+          <td class="quantity{% if r.quantity|length > 9 %} tight{% endif %}">{{ r.quantity }}</td>
+          <td class="rate{% if r.rate|length > 14 %} tight{% endif %}">{{ r.rate }}</td>
+          <td class="amount{% if r.amount|length > 16 %} tight{% endif %}">{{ r.amount }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    {% if loop.last %}
+    <div class="closing">
+      <table class="sums">
+        <tr>
+          <td class="words">
+            <div class="words-label">Amount in words</div>
+            <div class="words-text">{{ words }}</div>
+          </td>
+          <td class="totals">
+            <div class="sum"><span class="sum-name">Subtotal</span><span class="sum-value">₹ {{ subtotal }}</span></div>
+            {% if discount %}<div class="sum"><span class="sum-name">Discount</span><span class="sum-value">- ₹ {{ discount }}</span></div>{% endif %}
+            {% if round_off %}<div class="sum"><span class="sum-name">Round off</span><span class="sum-value">₹ {{ round_off }}</span></div>{% endif %}
+            <div class="grand"><span class="sum-name">Total</span><span class="sum-value">₹ {{ total }}</span></div>
+          </td>
+        </tr>
+      </table>
+      {% if pages|length > 1 %}
+      <div class="thanks">Thank You!</div>
+      <div class="thanks-line">We appreciate your business.</div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="footer-rule"></div>
+  {% if pages|length == 1 %}<div class="contact contact-title">Contact Details</div>{% endif %}
+  {# The footer icons are the vector paths of the owner's PDFs, in their own points. #}
+  <svg class="icon phone-icon" viewBox="42.3 727.89 14.7 15.4" width="5.19mm" height="5.43mm"><g fill="none" stroke="#414143"><path stroke-width="1.9" d="M46 730.89C44.3 733.19 48.4 738.99 52.4 740.89C53.1 741.29 54 739.59 55 738.59L52.6 736.09C50.3 735.69 49.2 734.49 49.3 733.89L51.7 731.59L49.7 729.89"/></g></svg>
+  <svg class="icon address-icon" viewBox="223 723.89 16 22" width="5.64mm" height="7.76mm"><g fill="none" stroke="#414143"><path stroke-width="1.15" d="M231 743.89C229 740.39 225 736.39 225 732.89C225 728.39 227.9 725.89 231 725.89C234.1 725.89 237 728.39 237 732.89C237 736.39 233 740.39 231 743.89"/><path stroke-width="1.15" d="M233 732.69C233 731.59 232.1 730.69 231 730.69C229.9 730.69 229 731.59 229 732.69C229 733.79 229.9 734.69 231 734.69C232.1 734.69 233 733.79 233 732.69"/></g></svg>
+  <svg class="icon email-icon" viewBox="411.5 728.89 19 14" width="6.70mm" height="4.94mm"><g fill="none" stroke="#414143"><path stroke-width="1.25" d="M413.5 730.89H428.5V740.89H413.5Z"/><path stroke-width="1.25" d="M414.1 731.49L421 736.29L427.9 731.49"/></g></svg>
+  <div class="contact phone-label">Phone</div>
+  <div class="contact phone-value">{{ company.phone }}</div>
+  <div class="contact address-label">Address</div>
+  <div class="contact address-first">{{ company.address[0] }}</div>
+  <div class="contact address-second">{{ company.address[1] }}</div>
+  <div class="contact email-label">Email</div>
+  <div class="contact email-value">{{ company.email }}</div>
+  {% if pages|length == 1 %}
+  <div class="side-thanks">Thank You!</div>
+  <div class="side-thanks-line">We appreciate your business.</div>
+  {% endif %}
+  {% if pages|length > 1 %}<div class="page-number">Page {{ loop.index }} of {{ pages|length }}</div>{% endif %}
+  {% if cancelled %}<div class="watermark">CANCELLED</div>{% endif %}
+</section>
+{% endfor %}
+</body>
+</html>

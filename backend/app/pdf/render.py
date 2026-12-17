@@ -15,6 +15,7 @@ from jinja2 import Environment, FileSystemLoader, Template
 
 from app.domain.quotation import IST
 from app.pdf.company import COMPANY
+from app.schemas.bills import BillLine
 from app.schemas.quotations import Line, Quotation
 
 PDF_DIR = Path(__file__).parent
@@ -70,7 +71,7 @@ def _sheet(width_mm: int, length_mm: int) -> str:
     return f"{width_mm} x {length_mm} mm"
 
 
-def size_text(line: Line) -> str:
+def size_text(line: Line | BillLine) -> str:
     parts: list[str] = []
     if line.size_label:
         parts.append(line.size_label)

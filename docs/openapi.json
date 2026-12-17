@@ -199,6 +199,7 @@
             "items": {
               "$ref": "#/components/schemas/BillLineIn"
             },
+            "maxItems": 200,
             "title": "Items",
             "type": "array"
           },
@@ -344,6 +345,17 @@
             ],
             "title": "Sheet Width Mm"
           },
+          "size_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Label"
+          },
           "thickness_mm": {
             "anyOf": [
               {
@@ -388,6 +400,7 @@
           "product_id",
           "variant_id",
           "description",
+          "size_label",
           "unit",
           "quantity",
           "length_option",
@@ -405,6 +418,7 @@
       },
       "BillLineIn": {
         "additionalProperties": false,
+        "description": "One bill line as typed by staff: inputs only. Amounts are computed by the server.",
         "properties": {
           "actual_grams": {
             "anyOf": [
@@ -422,6 +436,7 @@
             "title": "Actual Grams"
           },
           "description": {
+            "maxLength": 500,
             "minLength": 1,
             "title": "Description",
             "type": "string"
@@ -449,6 +464,7 @@
           "note": {
             "anyOf": [
               {
+                "maxLength": 500,
                 "type": "string"
               },
               {
@@ -699,6 +715,7 @@
         "additionalProperties": false,
         "properties": {
           "reason": {
+            "maxLength": 500,
             "minLength": 1,
             "title": "Reason",
             "type": "string"
@@ -5133,6 +5150,11 @@
             "schema": {
               "anyOf": [
                 {
+                  "enum": [
+                    "draft",
+                    "issued",
+                    "cancelled"
+                  ],
                   "type": "string"
                 },
                 {

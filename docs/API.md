@@ -116,6 +116,28 @@ Every signed-in user may edit. Send only the fields to change.
   `q` searches number, name and phone, with `%` and `_` literal. Rows carry `approved_at`, `bill_number` (null
   until A5) and the edited mark.
 
+## Bills (A5)
+
+Bills are internal, not GST invoices: rates include all taxes and there are no tax lines (D12).
+
+- **Make bill** (`POST /quotations/{id}/bill`) copies the lines of an `approved` quotation into a new draft, with its
+  discount and round off. Nothing is weighed yet, so per-kg lines are 0. 409 `bill_exists` (with `details.bill_id`)
+  or `invalid_transition`.
+- **Save** (`PUT /bills/{id}`) takes inputs only; the server computes every amount. Per-kg lines take `actual_grams`
+  (above 0); per-unit lines must not. A discount above the subtotal is refused once every weight is in; until then the
+  total is 0. Sending what is stored returns it unchanged; any other change needs the current `version`
+  (409 `version_conflict` with `details.server`). Only a draft can be saved. A bill made from a quotation keeps that
+  quotation's customer (400 `validation_failed` on `customer`).
+- **Issue** (`POST /bills/{id}/issue`) needs `version` and `checked: true` (else 409 `not_checked`), at least one
+  line, and a weight on every per-kg line (409 `weights_missing`, `details.item_ids`). In one transaction it takes the
+  next number `LE/B/<NNNN>` (one series, never reset, D13), freezes the snapshot, stores the PDF in the private bucket
+  and marks a linked quotation `billed`. A failed issue changes nothing and uses no number. An issued bill is never
+  edited.
+- **Cancel** (owner, issued bills only) needs a `reason`. The linked quotation goes back to `approved` and can be
+  billed again; the new bill gets a new number. Its PDF is then made again from the snapshot with a CANCELLED mark.
+- **Discard** (`DELETE`) removes a draft; its events are kept.
+- While a quotation has a draft or issued bill it is locked: edit, unlock and cancel are 409 `quotation_locked`.
+
 ## Mock mode (A0)
 
 With `MOCK_API=true` (the Docker Compose default) every endpoint below is served from **fixed
@@ -131,7 +153,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 - Sample ids are stable: one quotation per status, bills (draft with weights, draft without weights,
   issued, cancelled) and enquiries are listed by the list routes.
 - Without `MOCK_API` only the real endpoints exist: `/api/health` and, from A2, sign-in, sign-out, `/me` and
-  `/users` (same contract as the mock), the catalog (A3), customers and quotations (A4); the rest follow
+  `/users` (same contract as the mock), the catalog (A3), customers and quotations (A4), bills (A5); the rest follow
   milestone by milestone. The real ones need a
   user the owner created (`scripts/create_owner.py` for the first owner, `scripts/seed.py` for local sample users).
 

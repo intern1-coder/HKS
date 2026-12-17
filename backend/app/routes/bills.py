@@ -17,6 +17,7 @@ from app.schemas.bills import (
     CancelBillRequest,
     IssueBillRequest,
 )
+from app.schemas.common import BillStatus
 from app.schemas.quotations import CustomerSnapshot
 
 router = APIRouter(tags=["bills"])
@@ -134,7 +135,7 @@ async def issue_bill(bill_id: UUID, body: IssueBillRequest) -> Bill:
     return b.model_copy(
         update={
             "status": "issued",
-            "number": "LE/INV/2026/003",
+            "number": "LE/B/0003",
             "checked_confirmed": True,
             "issued_at": data.ts(7, 13),
             "issued_by": data.SALES_REF,
@@ -199,7 +200,7 @@ async def get_bill(bill_id: UUID) -> Bill:
     operation_id="list_bills",
 )
 async def list_bills(
-    status: Annotated[str | None, Query(description="draft, issued, cancelled")] = None,
+    status: Annotated[BillStatus | None, Query(description="draft, issued, cancelled")] = None,
     from_: Annotated[date | None, Query(alias="from")] = None,
     to: date | None = None,
     q: Annotated[str | None, Query(description="Search number and customer")] = None,

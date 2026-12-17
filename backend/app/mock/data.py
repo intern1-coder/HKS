@@ -440,9 +440,7 @@ def _bill_lines(key: str, *, weighed: bool) -> list[BillLine]:
                 amount = 0
         out.append(
             BillLine(
-                **line.model_dump(
-                    exclude={"estimated_grams", "amount_paise", "is_estimate", "size_label"}
-                ),
+                **line.model_dump(exclude={"estimated_grams", "amount_paise", "is_estimate"}),
                 actual_grams=actual,
                 amount_paise=amount,
             )
@@ -489,11 +487,11 @@ def _bill(
 
 
 B_ISSUED = _bill(
-    "issued", "issued", quotation=Q_BILLED, number="LE/INV/2026/001", weighed=True,
+    "issued", "issued", quotation=Q_BILLED, number="LE/B/0001", weighed=True,
     customer=CUSTOMERS[2], version=2, issued=True,
 )  # fmt: skip
 B_CANCELLED = _bill(
-    "cancelled", "cancelled", quotation=None, number="LE/INV/2026/002", weighed=True,
+    "cancelled", "cancelled", quotation=None, number="LE/B/0002", weighed=True,
     customer=CUSTOMERS[0], version=3, issued=True, cancelled=True,
 )  # fmt: skip
 B_READY = _bill(  # a direct bill draft that can be issued

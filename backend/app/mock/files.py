@@ -90,6 +90,6 @@ def sample_csv() -> bytes:
     rows = [
         CSV_HEADER,
         "2026-12-03,LE/QTN/2026/003,,Sample Customer One,Mysuru,SAMPLE SS Elbow 90,24,pcs,,85.00,2040.00,Sample Sales",
-        "2026-12-04,LE/QTN/2026/004,LE/INV/2026/001,Sample Customer Two,Mysuru,SAMPLE SS Pipe,10,length,180.250,245.00,44161.25,Sample Sales",
+        "2026-12-04,LE/QTN/2026/004,LE/B/0001,Sample Customer Two,Mysuru,SAMPLE SS Pipe,10,length,180.250,245.00,44161.25,Sample Sales",
     ]
     return ("\ufeff" + "\r\n".join(rows) + "\r\n").encode("utf-8")

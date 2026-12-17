@@ -68,7 +68,7 @@ then against the local Docker Compose stack. All start as `Not run`.
 | B5-06 | FR-70 | e2e | Draft / confirmed quotation | no "Make bill" button | Not run | |
 | B5-07 | FR-71 | e2e | Bill confirmation without tick | Issue button disabled | Not run | |
 | B5-08 | FR-72 | e2e | Bill draft with unweighed pipe → Done | line highlighted "weight needed"; cannot issue | Not run | |
-| B5-09 | FR-73/75 | e2e | Tick → Issue bill → PDF | bill no. `LE/INV/…`, Quotation No. shown, actual weights, final amounts, no "estimate", no images; quotation shows Billed | Not run | |
+| B5-09 | FR-73/75 | e2e | Tick → Issue bill → PDF | bill no. `LE/B/…`, Quotation No. shown, actual weights, final amounts, no "estimate", no images; quotation shows Billed | Not run | |
 | B5-10 | FR-74 | e2e | After issue, open the quotation's edit | edit disabled with "Billed: cancel bill to edit" | Not run | |
 | B5-11 | FR-74 | e2e | Owner cancels bill with reason | bill shows Cancelled (PDF watermark); quotation back to Approved with Make bill | Not run | |
 | B5-13 | FR-76/77 | e2e | Home → New bill → customer, pipe line with weight 180.250 kg, sheet line → Done → tick → Issue bill | bill PDF opens; no quotation number; no confirmation-for-customer or approve screens shown | Not run | |

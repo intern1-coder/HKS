@@ -1096,6 +1096,8 @@ export interface components {
             sheet_length_mm: number | null;
             /** Sheet Width Mm */
             sheet_width_mm: number | null;
+            /** Size Label */
+            size_label: string | null;
             /** Thickness Mm */
             thickness_mm: string | null;
             /**
@@ -1106,7 +1108,10 @@ export interface components {
             /** Variant Id */
             variant_id: string | null;
         };
-        /** BillLineIn */
+        /**
+         * BillLineIn
+         * @description One bill line as typed by staff: inputs only. Amounts are computed by the server.
+         */
         BillLineIn: {
             /**
              * Actual Grams
@@ -2746,7 +2751,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description draft, issued, cancelled */
-                status?: string | null;
+                status?: ("draft" | "issued" | "cancelled") | null;
                 from?: string | null;
                 to?: string | null;
                 /** @description Search number and customer */
