@@ -131,3 +131,13 @@ Alembic). Tasks are idempotent: running one twice gives the same result.
 
 `backend/scripts/seed.py`: one user per role (synthetic emails, development password from env),
 settings row, categories from `PRODUCT_CATALOG.md`, the dummy catalog, quotations in every status including one 16 days old (for the purge test), one bill.
+
+### Demo quotations and bills
+
+`backend/scripts/seed_demo.py` adds synthetic quotations and bills through the real API (local and test only; it refuses staging and production). Issuing a bill stores its PDF, so run it where Pango exists, in a throwaway container with the repo mounted (Compose stack running; add `-e DATABASE_URL=...` for another database):
+
+```powershell
+docker run --rm --network lakshmi_default -v "${PWD}:/repo" -w /repo/backend -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e DATABASE_URL=postgresql+asyncpg://lakshmi:lakshmi@db:5432/lakshmi -e S3_ENDPOINT_URL=http://s3:8333 -e S3_ACCESS_KEY_ID=local -e S3_SECRET_ACCESS_KEY=local --entrypoint sh lakshmi-api -c "uv sync -q; /tmp/venv/bin/python scripts/seed_demo.py"
+```
+
+It makes 7 quotations (draft, confirmed, approved, billed, approved with a bill draft, one whose bill was cancelled, and a draft whose 15 days started 16 days ago for the auto-delete), and bills (2 issued, 1 cancelled, 2 drafts, 2 of them direct). Customers are fake (`+91 98765 010xx`) and every line starts with SAMPLE. It signs in as its own user `demo-seeder@example.test` (owner, new random password every run, never shown). Run it twice and nothing is added. If a run stopped halfway, delete the quotations and customers with phone `+91987650100x` first.
