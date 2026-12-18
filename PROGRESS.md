@@ -16,7 +16,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
 | 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 75 cases Pass (A4-74, A4-75 added 2026-12-11 in the PR 12 review); final review of the whole branch approved it, with open findings | Developer: answer the questions in the A4 entries, run locally, merge. Next A5 or B4 |
 | 6 | A5 Bills | Built on `p5/bills` (2026-12-17): 45 of 45 cases Pass; independent `verifier` review approved the code, no blockers | Developer: answer the questions in the A5 entry, run locally, merge. Next B5 or A6 |
-| 7 | A6 Jobs, dashboard, settings | Built on `p6/dashboard-settings` (2026-12-17): A6-01 to A6-12 Pass; no independent review (no money code); the next-morning UAT check is not done | Developer: answer D60, run the worker locally, do the A6 UAT row, merge. Next B5 or B6 |
+| 7 | A6 Jobs, dashboard, settings | Built on `p6/dashboard-settings` (2026-12-17, D60 applied 2026-12-18): A6-01 to A6-22 Pass; no independent review (no money code); the next-morning UAT check is not done | Developer: run the worker locally, do the A6 UAT row, merge. Next B5 or B6 |
 
 ## Branch chain
 
@@ -48,7 +48,7 @@ approved or billed quotation, a quotation with any bill, or an issued or cancell
 (count, or the error; a failed run deletes nothing). Real `GET /dashboard` and `GET/PATCH /settings` (owner only to
 change). Migration `0007_settings_jobs` (settings, job_runs, the Procrastinate schema).
 
-Decision made with a safe default, flagged: **D60** (docs/00-decisions.md). `auto_delete_days` is stored but the
+Decision made with a safe default, flagged: **D60** (docs/00-decisions.md; the owner answered it on 2026-12-18, see the next entry, so the default below no longer applies). `auto_delete_days` is stored but the
 delete stays at 15 days (a different value is 400), and the PDFs do not read Settings yet. `new_enquiries` is 0 until A7.
 
 Cases: A6-01 to A6-12 Pass (evidence in `tests/cases/PHASE_A_BACKEND.md`). Errors fixed: L-019 to L-021.
@@ -62,6 +62,35 @@ Commands (PostgreSQL 16 and SeaweedFS from Compose on port 55432):
 
 Not done: the A6 UAT row (a seeded 16-day-old draft gone next morning, needs the worker left running); seed data
 for quotations and bills; logo upload; PDFs reading Settings (D60); a verifier review.
+
+## 2026-12-18 — A6 follow-up: owner's answer to D60 (`p6/dashboard-settings`)
+
+Owner decided D60 (docs/00-decisions.md, now Accepted):
+- `auto_delete_days` is editable in Settings, 1 to 365, default 15. The daily purge, `expires_in_days` on
+  quotations and the dashboard `expiring_soon` count all use it. The old "other than 15 gives 400" rule is gone;
+  the field must be a whole number, and the database has a check for 1 to 365. It has no effect on the PDFs.
+- The company details (name, address, phone, email) stay fixed. Settings gets four on/off switches
+  (`show_company_name`, `show_address`, `show_phone`, `show_email`, all on by default). The quotation PDF leaves
+  out what is switched off, using the switches at the moment the PDF is made. A bill keeps the switches it was
+  issued with (stored in its snapshot), so an issued bill never changes; snapshots from before read as all on.
+- Migration `0008_settings_display` (new file; 0007 untouched): four boolean columns and the 1 to 365 check.
+- API: `GET`/`PATCH /settings` carry the four switches; `docs/API.md`, `docs/DATABASE.md`,
+  `docs/BUSINESS_RULES.md` section 7, `docs/openapi.json` and `frontend/shared/src/api/schema.d.ts` (regenerated,
+  not hand-edited) are updated. The mock API returns the four switches as true.
+- Tests: A6-05 updated (30 is now accepted); new A6-13 to A6-22 (`tests/integration/test_a6_settings.py`).
+  Errors fixed: L-022, L-023.
+
+Commands (PostgreSQL 16 and SeaweedFS from Compose on port 55432):
+- `ruff check`, `ruff format --check`, `mypy app scripts/seed_demo.py`, `export_openapi.py --check`: clean.
+- `npm run check:api`, lint, typecheck, Vitest (7): pass.
+- Unit and integration `-m "not s3 and not live"` in the API-image container (Pango, `REQUIRE_PDF=1`): 570 passed
+  and 2 failed, both test set-up mistakes (L-023); after fixing them, A6 files in the container: 28 passed.
+  The same suite on Windows before that: 495 passed, 67 skipped (PDF), 10 failed because of the L-022 downgrade
+  and two test mistakes; all fixed and re-run.
+- `s3 or live` (API container rebuilt): 5 passed.
+
+Not done: the GST toggle (there is no GST on these documents, D12), logo upload, switching terms or notes on or
+off, the A6 UAT row (needs the worker left running overnight), the open A5 verifier findings listed above.
 
 ## 2026-12-17 — A5: bills (`p5/bills`)
 

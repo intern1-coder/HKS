@@ -1,9 +1,10 @@
-"""The 15-day auto-delete (docs/BUSINESS_RULES.md section 7, FR-85 to FR-87, D19).
+"""The auto-delete (docs/BUSINESS_RULES.md section 7, FR-85 to FR-87, D19, D60).
 
-One run is one transaction. It deletes quotations that were never approved (`draft`, `confirmed`
-or `cancelled`) whose `quoted_at` is more than 15 days old, and bill drafts created more than
-15 days ago. It never deletes an approved or billed quotation, a quotation that has any bill, or
-an issued or cancelled bill. Deleting a bill draft leaves its quotation approved. Running it
+The keep days come from Settings (`auto_delete_days`, 15 by default). One run is one transaction.
+It deletes quotations that were never approved (`draft`, `confirmed` or `cancelled`) whose
+`quoted_at` is older than the keep days, and bill drafts created more than the keep days ago.
+It never deletes an approved or billed quotation, a quotation that has any bill, or an issued or
+cancelled bill. Deleting a bill draft leaves its quotation approved. Running it
 twice gives the same result: the second run finds nothing left to delete.
 """
 
@@ -13,18 +14,19 @@ from sqlalchemy import delete, exists, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.domain.quotation import KEEP_DAYS
-from app.models import Bill, JobRun, Quotation
+from app.models import Bill, JobRun, Quotation, SettingsRow
 
 JOB = "purge_unapproved_quotations"
 PURGED_STATUSES = ("draft", "confirmed", "cancelled")
 
 
 async def purge(session: AsyncSession, now: datetime) -> tuple[int, int]:
-    """Delete what is past its 15 days; return (quotations deleted, bill drafts deleted).
+    """Delete what is past the keep days; return (quotations deleted, bill drafts deleted).
 
     The caller commits. Items and events go with their quotation or bill (cascade).
     """
-    cutoff = now - timedelta(days=KEEP_DAYS)
+    days = await session.scalar(select(SettingsRow.auto_delete_days)) or KEEP_DAYS
+    cutoff = now - timedelta(days=days)
     quotations = await session.execute(
         delete(Quotation)
         .where(

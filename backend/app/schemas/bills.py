@@ -151,6 +151,11 @@ class CompanySnapshot(Out):
     phone: str
     address: tuple[str, str]
     email: str
+    # What the owner chose to print when the bill was issued (D60); old snapshots print everything.
+    show_name: bool = True
+    show_address: bool = True
+    show_phone: bool = True
+    show_email: bool = True
 
 
 class BillSnapshot(Out):

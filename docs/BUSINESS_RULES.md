@@ -112,6 +112,8 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
 
 ## 7. 15-day auto-delete
 
+- The keep time is 15 days unless the owner changes `auto_delete_days` in Settings (1 to 365) [D60]. "15 days"
+  below means that saved number.
 - Daily at 02:00 IST: delete quotations with status `draft`, `confirmed` or `cancelled` where
   `quoted_at + 15 days < now()` [D19]. Items and events cascade.
 - Never deleted: `approved` or `billed` quotations, or any quotation with a bill.

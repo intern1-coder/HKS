@@ -92,7 +92,9 @@ customer_phone, customer_town, subtotal_paise, discount_paise, round_off_paise, 
 created_by, created_at, checked_confirmed bool, issued_at, issued_by, snapshot jsonb` (frozen at
 issue), `pdf_key` (S3 key of the stored PDF), `cancelled_at, cancelled_by, cancel_reason`. Partial
 unique index: one `draft` or `issued` bill per quotation. A quotation with any bill is excluded
-from the purge; bill drafts older than 15 days are purged.
+from the purge; bill drafts older than the keep days (15 by default, `settings.auto_delete_days`) are purged.
+The bill `snapshot.company` also stores the four print switches as they were at issue (old snapshots without
+them print everything).
 
 **bill_items**: `id, bill_id, position, product_id null, variant_id null, description, size_label null, unit,
 quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
@@ -109,7 +111,9 @@ by "Make bill", then freely edited until issue (D49).
 **enquiry_items**: `id, enquiry_id, product_id null, text, quantity_note`.
 
 **settings** (one row, `id` always 1; migration 0007 seeds it with the company details and terms printed today): company name, address, phones, quotation terms, bill terms,
-auto-delete days (fixed at 15 until D60 is answered), logo path, `updated_at`, `updated_by`.
+auto-delete days (`auto_delete_days`, default 15, check 1 to 365; migration 0008), four print switches
+`show_company_name`, `show_address`, `show_phone`, `show_email` (boolean, default true; migration 0008; they
+choose which fixed company details the PDFs print, D60), logo path, `updated_at`, `updated_by`.
 
 **push_subscriptions**: `id, user_id, endpoint unique, p256dh, auth, device_label`.
 

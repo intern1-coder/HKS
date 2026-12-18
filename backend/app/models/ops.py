@@ -4,6 +4,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -24,7 +25,10 @@ class SettingsRow(Base):
     """The one settings row: `id` is always 1 (a check constraint keeps it so)."""
 
     __tablename__ = "settings"
-    __table_args__ = (CheckConstraint("id = 1", name="single_row"),)
+    __table_args__ = (
+        CheckConstraint("id = 1", name="single_row"),
+        CheckConstraint("auto_delete_days between 1 and 365", name="auto_delete_days_range"),
+    )
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, default=1)
     company_name: Mapped[str] = mapped_column(Text)
@@ -33,6 +37,10 @@ class SettingsRow(Base):
     quotation_terms: Mapped[str] = mapped_column(Text)
     bill_terms: Mapped[str] = mapped_column(Text)
     auto_delete_days: Mapped[int] = mapped_column(Integer, server_default=text("15"))
+    show_company_name: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    show_address: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    show_phone: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    show_email: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
     logo_key: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_by: Mapped[uuid.UUID | None] = mapped_column(

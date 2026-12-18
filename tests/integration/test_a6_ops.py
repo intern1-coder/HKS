@@ -222,13 +222,14 @@ async def test_a6_05_bad_settings_are_refused(api: Api, signed_in: SignedIn) -> 
     for bad, field in (
         ({"company_name": ""}, "company_name"),
         ({"company_name": None}, "company_name"),
-        ({"auto_delete_days": 30}, "auto_delete_days"),
         ({"auto_delete_days": 0}, "auto_delete_days"),
+        ({"auto_delete_days": 366}, "auto_delete_days"),
+        ({"auto_delete_days": None}, "auto_delete_days"),
     ):
         resp = await owner.patch("/api/settings", json=bad)
         assert field in fields(resp), (bad, resp.text)
     assert (await owner.patch("/api/settings", json={"auto_delete_days": 15})).status_code == 200
-    assert (await owner.get("/api/settings")).json() == before
+    assert (await owner.get("/api/settings")).json() == before  # nothing was saved by the bad ones
 
 
 async def test_a6_05_settings_guards(api: Api, signed_in: SignedIn) -> None:

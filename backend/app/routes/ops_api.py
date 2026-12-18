@@ -2,8 +2,8 @@
 
 The dashboard counts what the Home screen shows. `new_enquiries` is 0 until the enquiries inbox
 exists (A7). Settings is one row; any signed-in staff user reads it, only the owner changes it.
-The 15-day auto-delete is fixed at 15 days (D19, BUSINESS_RULES section 7): `auto_delete_days` is
-stored and returned, but a value other than 15 is refused until the owner decides otherwise.
+`auto_delete_days` (1 to 365, default 15, D60) sets the auto-delete and the "expires in" count. The
+show_* switches choose which company details the PDFs print; the details themselves are fixed.
 """
 
 from datetime import datetime, timedelta
@@ -14,23 +14,16 @@ from sqlalchemy import ColumnElement, exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
-from app.domain.quotation import KEEP_DAYS
 from app.errors import ApiError
 from app.models import Bill, Quotation, SettingsRow
 from app.routes import quotation_api as quotations
 from app.routes.deps import current_user, endpoint
+from app.routes.settings_store import keep_days, settings_row
 from app.schemas.misc import DashboardCounts, Settings, SettingsPatch
 
 router = APIRouter(tags=["dashboard", "settings"])
 Db = Annotated[AsyncSession, Depends(get_session)]
 EXPIRING_DAYS = 3  # FR-87: "expires in N days" from N <= 3
-DEFAULTS = {
-    "company_name": "Lakshmi Enterprises",
-    "address": "Mysuru, Karnataka",
-    "phones": [],
-    "quotation_terms": "",
-    "bill_terms": "",
-}
 
 
 async def _count(db: AsyncSession, *conditions: ColumnElement[bool]) -> int:
@@ -49,6 +42,7 @@ async def _count(db: AsyncSession, *conditions: ColumnElement[bool]) -> int:
 async def get_dashboard(db: Db) -> DashboardCounts:
     """Counts for the Home screen."""
     now: datetime = quotations.clock()
+    days = await keep_days(db)
     live_bill = exists(
         select(Bill.id).where(Bill.quotation_id == Quotation.id, Bill.status != "cancelled")
     )
@@ -64,18 +58,9 @@ async def get_dashboard(db: Db) -> DashboardCounts:
         expiring_soon=await _count(
             db,
             Quotation.status.in_(("draft", "confirmed")),
-            Quotation.quoted_at <= now - timedelta(days=KEEP_DAYS - EXPIRING_DAYS),
+            Quotation.quoted_at <= now - timedelta(days=max(days - EXPIRING_DAYS, 0)),
         ),
     )
-
-
-async def _row(db: AsyncSession) -> SettingsRow:
-    row = await db.get(SettingsRow, 1)
-    if row is None:  # the migration seeds it; recreate it if it was ever removed
-        row = SettingsRow(id=1, **DEFAULTS)
-        db.add(row)
-        await db.flush()
-    return row
 
 
 def _out(row: SettingsRow) -> Settings:
@@ -86,6 +71,10 @@ def _out(row: SettingsRow) -> Settings:
         quotation_terms=row.quotation_terms,
         bill_terms=row.bill_terms,
         auto_delete_days=row.auto_delete_days,
+        show_company_name=row.show_company_name,
+        show_address=row.show_address,
+        show_phone=row.show_phone,
+        show_email=row.show_email,
         logo_url=None,
     )
 
@@ -101,7 +90,7 @@ def _out(row: SettingsRow) -> Settings:
 )
 async def get_settings(db: Db) -> Settings:
     """Company details and terms."""
-    row = await _row(db)
+    row = await settings_row(db)
     await db.commit()
     return _out(row)
 
@@ -116,17 +105,18 @@ async def get_settings(db: Db) -> Settings:
     real=True,
 )
 async def update_settings(body: SettingsPatch, request: Request, db: Db) -> Settings:
-    """Owner only. Send only the fields to change; the same values again change nothing."""
+    """Owner only. Send only the fields to change; the same values again change nothing.
+
+    `auto_delete_days` is 1 to 365 (the schema checks it). Terms and the `show_*` switches are saved
+    as sent.
+    """
     changes = body.model_dump(exclude_unset=True)
     for field, value in changes.items():
         if value is None:
             raise _invalid(field, "Cannot be empty")
-    days = changes.get("auto_delete_days")
-    if days is not None and days != KEEP_DAYS:
-        raise _invalid("auto_delete_days", f"Fixed at {KEEP_DAYS} days until the owner decides")
     if "phones" in changes:
         changes["phones"] = [p.strip() for p in changes["phones"] if p.strip()]
-    row = await _row(db)
+    row = await settings_row(db)
     changed = {k: v for k, v in changes.items() if getattr(row, k) != v}
     if changed:
         for field, value in changed.items():

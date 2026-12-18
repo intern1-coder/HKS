@@ -145,15 +145,19 @@ Bills are internal, not GST invoices: rates include all taxes and there are no t
   `new_enquiries` and `expiring_soon` (drafts and confirmed quotations with 3 days or fewer left, FR-87).
   `new_enquiries` is always 0 until the enquiries inbox exists (A7).
 - **Settings** (`GET /settings`, any signed-in staff; `PATCH /settings`, owner only) is one record: company name,
-  address, phones, quotation terms, bill terms and `auto_delete_days`. Send only the fields to change. A field set
-  to `null`, an empty company name, or a number other than 15 for `auto_delete_days` is 400 `validation_failed`
-  with the field named: the delete stays at 15 days until the owner decides otherwise (D19, D60). Saving the same
-  values again changes nothing. The logo is not stored yet, so `logo_url` is always `null`.
-- **The quotation and bill PDFs do not read Settings yet.** They keep the fixed company details and terms of the
-  owner's reference PDFs (D59). Which of the two wins is the open decision D60.
+  address, phones, quotation terms, bill terms, `auto_delete_days` and four print switches. Send only the fields
+  to change. A field set to `null`, an empty company name, or an `auto_delete_days` outside 1 to 365 (or not a
+  whole number) is 400 `validation_failed` with the field named. Saving the same values again changes nothing.
+  The logo is not stored yet, so `logo_url` is always `null`.
+- **`auto_delete_days`** (default 15, D60) is the keep time of the daily delete below, of `expires_in_days` on
+  quotations and of the dashboard `expiring_soon` count (3 days or fewer left). It does not change any PDF.
+- **Print switches** `show_company_name`, `show_address`, `show_phone`, `show_email` (default true) choose which of
+  the fixed company details the quotation and bill PDFs print. The details themselves are not editable. A
+  quotation PDF follows the switches at the moment it is made; a bill PDF follows the switches saved in its
+  snapshot when it was issued, so an issued bill never changes. Terms and notes are not affected.
 - **15-day delete** is a background job, not an endpoint: every day at 02:00 IST (20:30 UTC) it deletes quotations
-  in `draft`, `confirmed` or `cancelled` whose `quoted_at` is more than 15 days old, and bill drafts created more
-  than 15 days ago. It never deletes an approved or billed quotation, any quotation that has a bill, or an issued or
+  in `draft`, `confirmed` or `cancelled` whose `quoted_at` is older than `auto_delete_days` (15 unless the owner
+  changed it), and bill drafts created longer ago than that. It never deletes an approved or billed quotation, any quotation that has a bill, or an issued or
   cancelled bill; a deleted bill draft leaves its quotation `approved`. Each run writes one `job_runs` row with the
   number of rows deleted, or the error if it failed (nothing is deleted then). See `docs/BUSINESS_RULES.md` section 7.
 
@@ -206,7 +210,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
 | GET `/users` · POST · PATCH `/{id}` | `users.manage` | create with a temporary password (changed at first login), role, deactivate, reset password. A role change, deactivation or password reset ends that user's sessions; a reset also clears the lockout. Temporary and reset passwords must pass the password policy (12+ characters, no default or common words, not built from the email name): 400 `validation_failed` naming `temporary_password` or `reset_password`. 409 `owner_protected` when it would leave no active owner or an owner deactivates themselves |
-| GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms; `auto_delete_days` stays 15 (D60) |
+| GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms, `auto_delete_days` (1 to 365, default 15), PDF print switches (D60) |
 | POST `/push/subscriptions` · DELETE | any staff | Web Push subscription; DELETE takes `?endpoint=` |
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |
 | GET `/reports/summary?from&to&preset&group` | `reports.view` | FR-96 as JSON; `preset` = `this_week`, `last_week`, `this_month`, `last_month` (overrides `from`/`to`); `group` = `day` or `week` |

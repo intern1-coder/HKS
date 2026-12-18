@@ -91,14 +91,19 @@ def normalise_phone(text: str) -> str:
     return "+91" + found.group(1)
 
 
-def expires_in_days(status: str, quoted_at: datetime, now: datetime) -> int | None:
-    """Whole days left before the 15-day delete; None for statuses that are never deleted."""
+def expires_in_days(
+    status: str, quoted_at: datetime, now: datetime, keep_days: int = KEEP_DAYS
+) -> int | None:
+    """Whole days left before the auto-delete (15 by default, D60).
+
+    None for statuses that are never deleted.
+    """
     if status in ("approved", "billed"):
         return None
-    left = quoted_at + timedelta(days=KEEP_DAYS) - now
+    left = quoted_at + timedelta(days=keep_days) - now
     return max(0, -(-left // timedelta(days=1)))
 
 
-def is_expired(status: str, quoted_at: datetime, now: datetime) -> bool:
-    """True once the 15 days have passed and the nightly purge may delete it (FR-85, D19)."""
-    return status not in ("approved", "billed") and quoted_at + timedelta(days=KEEP_DAYS) < now
+def is_expired(status: str, quoted_at: datetime, now: datetime, keep_days: int = KEEP_DAYS) -> bool:
+    """True once the keep days (15 by default) have passed and the nightly purge may delete it."""
+    return status not in ("approved", "billed") and quoted_at + timedelta(days=keep_days) < now
