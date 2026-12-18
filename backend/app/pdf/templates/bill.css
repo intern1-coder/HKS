@@ -30,6 +30,7 @@ body { margin: 0; font: 8pt/1.35 "Carlito"; color: #414143; font-variant-ligatur
 .first-line { top: 21.7mm; }
 .second-line { top: 26.2mm; }
 .third-line { top: 30.8mm; }
+.logo-image { position: absolute; left: 173.7mm; top: 8.4mm; width: 26.1mm; height: 26.1mm; object-fit: contain; }
 .logo { left: 173.7mm; top: 8.4mm; width: 26.1mm; height: 26.1mm; background: #414143; color: #fff; text-align: center; }
 .logo div { position: absolute; }
 .logo-border { left: 1.6mm; top: 1.6mm; width: 22.6mm; height: 22.6mm; border: 0.2mm solid #fff; }

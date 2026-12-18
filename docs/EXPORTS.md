@@ -23,7 +23,10 @@ next to the two template PDFs. Summary:
 - Company phone, address, email, note and terms are those of the owner's reference PDFs (D59); editable in A6.
 - Footer on every page: phone, address, email, charcoal band.
 - Two layouts, chosen by fit: one page (capital headings) or several (title case; 12 rows on page 1, up to 16 on each
-  later page, totals on the last). See `docs/pdf/quotation/README.md`. "Page x of y" on multi-page PDFs (D42).
+  later page, totals on the last). See `docs/pdf/quotation/README.md`. "Page X of N" on every page, a single page
+  too (D42, D61). The row counts are the constants `ROWS_ON_PAGE_1` and `ROWS_ON_LATER_PAGES` in
+  `backend/app/pdf/layout.py` (D61).
+- Logo: the header has a slot for it; no logo file exists yet, so nothing is printed (D61).
 - Per-kg lines (pipes, rods): kg only (D37). Size / length shows size and length option; Qty
   shows the estimated kg until weighed, then the actual kg.gm.
 - Style of the one-page template for every quotation: CAPITAL headings, short item names such as
@@ -45,7 +48,7 @@ templates. Summary: titled **INVOICE** (internal bill, not a GST invoice); heade
 "Lakshmi Enterprises", address, phone and the LE monogram (no tagline, D43); Billed To with
 Invoice No. `LE/B/0001`, Invoice Date and Quotation No. (not on direct bills, D46/D47); table `#`, Item description (name + size line),
 Unit, Qty, Rate (INR), Amount (INR); last page: Subtotal, Total, amount in words (Indian system),
-"Thank You!"; contact row on every page (D45); "Page x of y" on multi-page bills.
+"Thank You!"; contact row on every page (D45); "Page X of N" on every page, a single page too (D61). A bill follows the same row counts as the quotation: 12 rows on page 1, up to 16 on later pages (`backend/app/pdf/layout.py`); the totals, amount in words and "Thank You!" are on the last page only.
 
 Rendered **only from the bill snapshot** at issue and stored in S3 (`pdf_key`); the issued PDF
 never changes. Actual weights and final amounts only, never "estimate". Cancelled bills carry a

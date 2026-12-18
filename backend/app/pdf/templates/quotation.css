@@ -117,4 +117,5 @@ body { margin: 0; font: 7.8pt/1.35 "Carlito"; color: #414143; font-variant-ligat
 .band { position: absolute; top: 269.5mm; left: 0; width: 210mm; height: 27.5mm; background: #414143; }
 .many .band { top: 271.8mm; height: 25.2mm; }
 .one .title { right: 17.2mm; }
+.logo-image { position: absolute; top: 8mm; left: 78mm; height: 25.4mm; max-width: 40mm; object-fit: contain; }
 .number-of { position: absolute; top: 287mm; right: 15mm; color: #fff; font-size: 8pt; }

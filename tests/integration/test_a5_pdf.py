@@ -88,27 +88,30 @@ def test_a5_15_the_one_page_bill() -> None:
         assert part in text, part
     assert row_numbers(text, 6) == [1, 2, 3, 4, 5, 6]
     assert "Stainless Steel and HPL Sheets" not in text
-    assert "Quotation No" not in text and "Page 1" not in text
+    assert "Quotation No" not in text and "Page 1 of 1" in text  # D61
     in_order(text, "Rupees", "Contact Details", "Phone", "Address", "Email", "Thank You!")
 
 
 @renders
-def test_a5_16_the_two_page_bill() -> None:
-    first, second = pages(render_bill(snapshot(24)))
-    for text in (first, second):
+def test_a5_16_the_multi_page_bill() -> None:
+    first, second, third = pages(render_bill(snapshot(24)))
+    for text in (first, second, third):
         for part in ("Billed To:", "Item Description", "INVOICE", "LE/B/0001", *CONTACT):
             assert part in text, part
-    assert row_numbers(first, 18) == list(range(1, 19))
-    in_order(second, "19", "SS Gate Handle", "24", "SS Wall Bracket")
+    # Page 1 holds 12 rows; the totals need the last page (D61), which here takes the 24th line.
+    assert row_numbers(first, 12) == list(range(1, 13))
+    assert all(f"{n:02d}" in second.split() for n in range(13, 24))
+    assert "24" not in second.split()
+    in_order(third, "24", "SS Wall Bracket")
     for part in ("Total", "Rupees", "Thank You!"):
-        assert part in second and part not in first
-    assert "₹ 1,31,275.00" in second
-    assert "Rupees One Lakh Thirty-One Thousand Two Hundred Seventy-Five Only" in second
-    assert "Page 1 of 2" in first and "Page 2 of 2" in second
+        assert part in third and part not in first and part not in second
+    assert "₹ 1,31,275.00" in third
+    assert "Rupees One Lakh Thirty-One Thousand Two Hundred Seventy-Five Only" in third
+    assert "Page 1 of 3" in first and "Page 3 of 3" in third
 
 
 @renders
-@pytest.mark.parametrize(("count", "total"), [(24, 2), (40, 3)])
+@pytest.mark.parametrize(("count", "total"), [(24, 3), (40, 4)])
 def test_a5_45_pages_of_a_longer_bill(count: int, total: int) -> None:
     found = pages(render_bill(snapshot(count)))
     assert len(found) == total

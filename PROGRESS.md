@@ -16,6 +16,7 @@ This file is how the next developer or Claude session knows where things stand.
 | 4 | A3 Catalog API | Built on `p3/catalog`; images removed and editing added (2026-12-10): 39 cases Pass, 6 Removed; verifier review, findings fixed | Developer: run locally, merge. Next A4 or B3 |
 | 5 | A4 Quotations | Built on `p4/quotations` (2026-12-10): 75 cases Pass (A4-74, A4-75 added 2026-12-11 in the PR 12 review); final review of the whole branch approved it, with open findings | Developer: answer the questions in the A4 entries, run locally, merge. Next A5 or B4 |
 | 6 | A5 Bills | Built on `p5/bills` (2026-12-17): 45 of 45 cases Pass; independent `verifier` review approved the code, no blockers | Developer: answer the questions in the A5 entry, run locally, merge. Next B5 or A6 |
+| 6b | PDF templates (D61) | Built on `p10/pdf-templates` (cut from `main`, 2026-12-18): PDF-01 to PDF-13 Pass; A4-27, A4-29, A5-15, A5-16, A5-45 updated for the new rules | Owner: confirm D61 (bill 12 rows on page 1, not 18; a single page numbered too; logo is a picture, D40). Developer: run locally, merge |
 
 ## Branch chain
 
@@ -38,6 +39,34 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 9 | `p7/enquiries-offline` | A7, A8, B6, B7: enquiries, push, CSV, sync, offline outbox | `p6/dashboard-settings` |
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
+
+## 2026-12-18 — PDF templates (`p10/pdf-templates`)
+
+Done, at the developer's request (D61 in docs/00-decisions.md, asked of the owner to confirm):
+- The quotation and the bill/invoice have their own templates (as before). Both now read the same row counts from
+  one new file, `backend/app/pdf/layout.py`: `ROWS_ON_PAGE_1 = 12` and `ROWS_ON_LATER_PAGES = 16` (allowed 15 to 18,
+  checked when the module loads). The quotation already did this; the bill had 18 rows per page and now follows it.
+- Every page of both PDFs says "Page X of N", a single page ("Page 1 of 1") too.
+- Totals, amount in words, "Thank You!" and Terms & Conditions are on the last page only (tests PDF-07, PDF-08).
+- Logo slot: `LOGO_FILE` in `layout.py` is `None` (no file yet). Nothing is printed for the quotation and the bill keeps
+  its drawn LE monogram. Set it to a PNG or SVG and both PDFs print it (tests PDF-09, PDF-10, PDF-13).
+- Existing cases changed because the rules changed: A4-27, A4-29 ("Page 1 of 1"), A5-15, A5-16 and A5-45 (a 24-line
+  bill is now 3 pages: 12, 11, and 1 with the totals; 40 lines are 4 pages).
+
+Flagged: the bill's last page also holds the totals (about 58 mm), so it takes about 11 rows, and a bill that just
+passes a multiple of the page size can end with one line and the totals on the last page. The owner's bill sample had
+18 rows on page 1; D61 overrides it. A logo is a picture and the project rule is "no images" (D40): not enabled.
+
+Commands (PostgreSQL 16 and SeaweedFS from Compose on port 55432):
+- `ruff check`, `ruff format --check`, `mypy app`: clean.
+- Unit and integration `-m "not s3 and not live"` in the API-image container (Pango, `REQUIRE_PDF=1`): 647 passed,
+  1 failed (A5-16: my own test read the "07" in the date as a row number); fixed, then `test_a5_pdf.py` and
+  `test_pdf_templates.py` again: 134 passed. Windows skips the PDF files (no Pango); the page-split and HTML cases
+  run there.
+- The test database was dropped and rebuilt once, because it held migrations from another branch.
+
+Not done: the logo file itself; the owner's confirmation of D61; spacing a bill's last page so it never ends with one
+line.
 
 ## 2026-12-17 — A5: bills (`p5/bills`)
 

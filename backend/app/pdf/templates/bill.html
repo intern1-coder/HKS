@@ -18,7 +18,9 @@
   <div class="company-line first-line">{{ company.address[0] }}</div>
   <div class="company-line second-line">{{ company.address[1] }}</div>
   <div class="company-line third-line">Phone: {{ company.phone }}</div>
+  {% if logo %}<img class="logo-image" src="{{ logo }}" alt="">{% else %}
   <div class="logo"><div class="logo-border"></div><div class="logo-letters">LE</div><div class="logo-rule"></div><div class="logo-name">{{ company.name }}</div></div>
+  {% endif %}
   <div class="head-rule"></div>
 
   <div class="billed">
@@ -105,7 +107,7 @@
   <div class="side-thanks">Thank You!</div>
   <div class="side-thanks-line">We appreciate your business.</div>
   {% endif %}
-  {% if pages|length > 1 %}<div class="page-number">Page {{ loop.index }} of {{ pages|length }}</div>{% endif %}
+  <div class="page-number">Page {{ loop.index }} of {{ pages|length }}</div>
   {% if cancelled %}<div class="watermark">CANCELLED</div>{% endif %}
 </section>
 {% endfor %}

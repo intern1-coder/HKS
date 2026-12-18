@@ -1,6 +1,7 @@
 {# Pieces both quotation layouts share; each layout passes its own wording. #}
 {% macro heading(company_name, title) %}
   <div class="brand">{{ company_name }}</div>
+  {% if logo %}<img class="logo-image" src="{{ logo }}" alt="">{% endif %}
   <div class="title">{{ title }}</div>
 {% endmacro %}
 

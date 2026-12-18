@@ -8,7 +8,7 @@
 </head>
 <body class="one">
 {# The one-page reference: uppercase headings, totals beside the note. #}
-{% import "_parts.html" as parts %}
+{% import "_parts.html" as parts with context %}
 {% set words = {
   "to": "QUOTATION TO", "by": "Quoted by:", "description": "ITEM DESCRIPTION", "size": "SIZE / LENGTH",
   "unit": "UNIT", "quantity": "QTY", "rate": "RATE (₹)", "amount": "AMOUNT (₹)",
@@ -21,6 +21,7 @@
 {{ parts.closing(q, company, money, words) }}
   </div>
 {{ parts.footer(company) }}
+  <div class="number-of">Page 1 of 1</div>
 </section>
 </body>
 </html>

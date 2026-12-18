@@ -8,24 +8,19 @@ the rest of the API runs without it.
 from decimal import Decimal
 from functools import lru_cache
 from math import ceil
-from pathlib import Path
 
 from fontTools.ttLib import TTFont
 from jinja2 import Environment, FileSystemLoader, Template
 
 from app.domain.quotation import IST
 from app.pdf.company import COMPANY
+from app.pdf.layout import PDF_DIR, ROWS_ON_LATER_PAGES, ROWS_ON_PAGE_1, logo_uri
 from app.schemas.bills import BillLine
 from app.schemas.quotations import Line, Quotation
 
-PDF_DIR = Path(__file__).parent
 FOOT_MM = Decimal("304.8")
 UNIT_LABELS = {"sheet": "sheets", "length": "lengths", "sqft": "sq ft", "rft": "ft"}
-# Rows are counted, not left to the layout (owner's rule).
-ROWS_ON_PAGE_1 = 12
-# Rows on page 2 and every later page. The owner may tune this between 15 and 18; the row height on
-# those pages shrinks as far as it must for them to end above the footer.
-ROWS_ON_LATER_PAGES = 16
+# Rows are counted, not left to the layout (owner's rule); the counts are in layout.py.
 # Heights in mm, as on the reference PDFs: where the footer begins; where the table starts (every
 # page has the header and customer block above it); the table header; a row on one page (it
 # may shrink to ROW_MM so that seven rows fit) and elsewhere; the totals, note and terms of each
@@ -237,6 +232,7 @@ def quotation_html(quotation: Quotation) -> str:
     layout = "quotation_one.html" if len(pages) == 1 else "quotation_many.html"
     return _template(layout).render(
         company=COMPANY,
+        logo=logo_uri(),
         q=quotation,
         date=quotation.quoted_at.astimezone(IST).strftime("%d %B %Y"),
         pages=[[rows[i] for i in page] for page in pages],

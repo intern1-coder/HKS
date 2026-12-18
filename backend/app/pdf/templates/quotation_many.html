@@ -9,7 +9,7 @@
 <body class="many">
 {# The two-page reference: title-case headings, totals above the note. Each page is one block with
    the header, customer block and the rows render.py planned for it. #}
-{% import "_parts.html" as parts %}
+{% import "_parts.html" as parts with context %}
 {% set words = {
   "to": "Quotation To", "by": "Quoted By:", "description": "Item Description", "size": "Size / Length",
   "unit": "Unit", "quantity": "Qty", "rate": "Rate (₹)", "amount": "Amount (₹)",

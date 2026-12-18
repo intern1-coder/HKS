@@ -15,10 +15,10 @@ from jinja2 import Environment, FileSystemLoader, Template
 
 from app.domain.bill import amount_in_words
 from app.domain.quotation import IST
+from app.pdf.layout import PDF_DIR, ROWS_ON_LATER_PAGES, ROWS_ON_PAGE_1, logo_uri
 from app.pdf.render import (
     LINE_HEIGHT,
     MM_PER_PT,
-    PDF_DIR,
     UNIT_LABELS,
     inr,
     kg_text,
@@ -31,7 +31,7 @@ from app.schemas.bills import BillLine, BillSnapshot
 # template), where the table starts and the header row of the two-page template.
 FOOTER_MM, ONE_PAGE_FOOTER_MM, TABLE_TOP_MM, HEAD_MM = 246.0, 225.2, 85.0, 8.2
 # Rows are counted for pagination at no less than ROW_MM.
-ROW_MM, ROWS_PER_PAGE = 8.0, 18
+ROW_MM = 8.0
 # What follows the table: totals and amount in words, and on a longer bill "Thank You!" too (on the
 # one-page template it stands in the footer). Each discount or round-off row adds to it.
 CLOSING_MM, ONE_PAGE_CLOSING_MM, CLOSING_ROW_MM = 58.0, 31.0, 6.0
@@ -46,7 +46,7 @@ ONE_PAGE_BODY_MM = ONE_PAGE_FOOTER_MM - 1.0 - TABLE_TOP_MM - HEAD_MM - 1.6
 ITEM_MM, TINOS_ALLOWANCE = 52.7, 0.85
 # The three row styles of the owner's templates: item name size and size-line size (pt), the gap
 # between them and the row height (mm). "tall": the one-page template; "roomy": a part-filled page
-# of the two-page template; "compact": its full page of 18 rows.
+# of the two-page template; "compact": a full page of rows.
 STYLES = {
     "tall": (8.5, 7.2, 1.1, 12.6),
     "roomy": (7.8, 6.2, 1.8, 10.85),
@@ -76,7 +76,7 @@ def _heights(snap: BillSnapshot) -> list[float]:
 
 def _fits_one_page(snap: BillSnapshot, heights: list[float]) -> bool:
     room = ONE_PAGE_BODY_MM - closing_mm(snap, ONE_PAGE_CLOSING_MM)
-    return len(heights) <= ROWS_PER_PAGE and sum(heights) <= room
+    return len(heights) <= ROWS_ON_PAGE_1 and sum(heights) <= room
 
 
 def plan(snap: BillSnapshot) -> list[list[int]]:
@@ -89,13 +89,14 @@ def plan(snap: BillSnapshot) -> list[list[int]]:
     start = 0
     while True:
         left = heights[start:]
-        if pages and len(left) <= ROWS_PER_PAGE and sum(left) <= BODY_MM - closing:
+        cap = ROWS_ON_LATER_PAGES if pages else ROWS_ON_PAGE_1
+        if pages and len(left) <= cap and sum(left) <= BODY_MM - closing:
             pages.append(list(range(start, len(heights))))
             return pages
         end, used = start, 0.0
         while (
             end < len(heights)
-            and end - start < ROWS_PER_PAGE
+            and end - start < cap
             and (used + heights[end] <= BODY_MM or end == start)
         ):
             used += heights[end]
@@ -162,6 +163,7 @@ def bill_html(snap: BillSnapshot, cancelled: bool = False) -> str:
     pages = plan(snap)
     return _template().render(
         company=snap.company,
+        logo=logo_uri(),
         bill=snap,
         date=snap.issued_at.astimezone(IST).strftime("%d %B %Y"),
         pages=[

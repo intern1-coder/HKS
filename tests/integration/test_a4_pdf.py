@@ -210,7 +210,7 @@ def test_a4_27_31_39_text_of_the_one_page_template() -> None:
     for part in (*NOTE.split(), *ADDRESS, EMAIL, f"Office Contact: {PHONE}"):
         assert part in text, part
     assert "Stainless Steel and HPL Sheets" not in text
-    assert "Page" not in text
+    assert "Page 1 of 1" in text  # every page is numbered, a single page too (D61)
     for banned in (
         "GST",
         "GSTIN",
@@ -324,7 +324,7 @@ def test_a4_29_the_pdf_has_exactly_those_rows(count: int) -> None:
     for part in (subtotal, total, note, "Terms & Conditions"):
         assert part in found[-1] and all(part not in p for p in found[:-1]), part
     for number, page in enumerate(found, 1):
-        assert (f"Page {number} of {len(found)}" in page) is (len(found) > 1)
+        assert f"Page {number} of {len(found)}" in page
         assert brand in page and to in page and EMAIL in page
         assert (head in page) is bool(LAYOUT[count][number - 1])
     within_the_page(q)

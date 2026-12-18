@@ -89,7 +89,7 @@ are measured from the two references.
   12.7 mm, less (down to 12 mm) when that is what makes seven fit.
 - **Otherwise** page 1 holds **12 rows** and no totals; page 2 and every later page have the header, customer block,
   quoted-by strip and table head, and hold up to **16 rows** (`ROWS_ON_LATER_PAGES` in
-  `backend/app/pdf/render.py`; the owner may tune it from 15 to 18). Rows are 12 mm, as on the references, and
+  `backend/app/pdf/layout.py`; the owner may tune it from 15 to 18). Every page, a single page too, says "Page X of N" (D61). Rows are 12 mm, as on the references, and
   shrink only on a page that has more rows than fit at 12 mm (16 rows are 9.2 mm).
 - Totals, note and terms are on the last page: below the rows when no more than 8 rows are on it, otherwise on a
   page of their own.
