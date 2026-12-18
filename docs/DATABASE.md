@@ -92,7 +92,9 @@ customer_phone, customer_town, subtotal_paise, discount_paise, round_off_paise, 
 created_by, created_at, checked_confirmed bool, issued_at, issued_by, snapshot jsonb` (frozen at
 issue), `pdf_key` (S3 key of the stored PDF), `cancelled_at, cancelled_by, cancel_reason`. Partial
 unique index: one `draft` or `issued` bill per quotation. A quotation with any bill is excluded
-from the purge; bill drafts older than 15 days are purged.
+from the purge; bill drafts older than the keep days (15 by default, `settings.auto_delete_days`) are purged.
+The bill `snapshot.company` also stores the four print switches as they were at issue (old snapshots without
+them print everything).
 
 **bill_items**: `id, bill_id, position, product_id null, variant_id null, description, size_label null, unit,
 quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
@@ -108,18 +110,20 @@ by "Make bill", then freely edited until issue (D49).
 `closed`), `assigned_to, staff_notes, quotation_id, ip_hash, read_at, created_at`.
 **enquiry_items**: `id, enquiry_id, product_id null, text, quantity_note`.
 
-**settings** (one row): company name, address, phones, quotation terms, bill terms,
-auto-delete days (15), logo path.
+**settings** (one row, `id` always 1; migration 0007 seeds it with the company details and terms printed today): company name, address, phones, quotation terms, bill terms,
+auto-delete days (`auto_delete_days`, default 15, check 1 to 365; migration 0008), four print switches
+`show_company_name`, `show_address`, `show_phone`, `show_email` (boolean, default true; migration 0008; they
+choose which fixed company details the PDFs print, D60), logo path, `updated_at`, `updated_by`.
 
 **push_subscriptions**: `id, user_id, endpoint unique, p256dh, auth, device_label`.
 
-**job_runs**: `id, job, started_at, finished_at, rows_affected, error`.
+**job_runs**: `id, job, started_at, finished_at, rows_affected, error` (index on `job, started_at`; a failed run has `error` and no `rows_affected`).
 
 ## Jobs (Procrastinate, in `backend/app/workers`)
 
 | Task | Schedule (IST) | What |
 |---|---|---|
-| `purge_unapproved_quotations` | periodic, daily 02:00 | delete per `BUSINESS_RULES.md` §7 in one transaction; write a `job_runs` row |
+| `purge_unapproved_quotations` | periodic, daily 02:00 IST (cron `30 20 * * *` in UTC) | delete per `BUSINESS_RULES.md` §7 in one transaction; write a `job_runs` row |
 | `weekly_export` | periodic, Sunday 03:00 | CSV of approved/billed quotations and issued bills to the private S3 bucket |
 | `notify_new_enquiry` | on enquiry insert | Web Push to owner and office subscriptions |
 | `rebuild_website` | on catalog publish change (debounced) | trigger the website's pre-render build hook (D32) |
@@ -131,3 +135,13 @@ Alembic). Tasks are idempotent: running one twice gives the same result.
 
 `backend/scripts/seed.py`: one user per role (synthetic emails, development password from env),
 settings row, categories from `PRODUCT_CATALOG.md`, the dummy catalog, quotations in every status including one 16 days old (for the purge test), one bill.
+
+### Demo quotations and bills
+
+`backend/scripts/seed_demo.py` adds synthetic quotations and bills through the real API (local and test only; it refuses staging and production). Issuing a bill stores its PDF, so run it where Pango exists, in a throwaway container with the repo mounted (Compose stack running; add `-e DATABASE_URL=...` for another database):
+
+```powershell
+docker run --rm --network lakshmi_default -v "${PWD}:/repo" -w /repo/backend -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e DATABASE_URL=postgresql+asyncpg://lakshmi:lakshmi@db:5432/lakshmi -e S3_ENDPOINT_URL=http://s3:8333 -e S3_ACCESS_KEY_ID=local -e S3_SECRET_ACCESS_KEY=local --entrypoint sh lakshmi-api -c "uv sync -q; /tmp/venv/bin/python scripts/seed_demo.py"
+```
+
+It makes 7 quotations (draft, confirmed, approved, billed, approved with a bill draft, one whose bill was cancelled, and a draft whose 15 days started 16 days ago for the auto-delete), and bills (2 issued, 1 cancelled, 2 drafts, 2 of them direct). Customers are fake (`+91 98765 010xx`) and every line starts with SAMPLE. It signs in as its own user `demo-seeder@example.test` (owner, new random password every run, never shown). Run it twice and nothing is added. If a run stopped halfway, delete the quotations and customers with phone `+91987650100x` first.

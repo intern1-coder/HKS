@@ -37,9 +37,11 @@ from app.models import (
 )
 from app.models import Customer as CustomerRow
 from app.models import Quotation as QuotationRow
+from app.pdf.company import with_switches
 from app.pdf.render import render_quotation
 from app.routes.catalog_api import fmt_mm
 from app.routes.deps import current_user, endpoint
+from app.routes.settings_store import keep_days, settings_row
 from app.schemas import quotations as schemas
 from app.schemas.bills import BillLineIn, BillSummary
 from app.schemas.common import QuotationStatus, Ref
@@ -193,6 +195,7 @@ def _line_out(item: QuotationItem) -> schemas.Line:
 async def quotation_out(db: AsyncSession, row: QuotationRow) -> schemas.Quotation:
     names = await _names(db, [row.salesperson_id, row.approved_by])
     bill = await live_bill(db, row.id)
+    days = await keep_days(db)
     return schemas.Quotation(
         id=row.id,
         number=row.number,
@@ -225,7 +228,7 @@ async def quotation_out(db: AsyncSession, row: QuotationRow) -> schemas.Quotatio
         ),
         billed_at=row.billed_at,
         cancelled_at=row.cancelled_at,
-        expires_in_days=rules.expires_in_days(row.status, row.quoted_at, clock()),
+        expires_in_days=rules.expires_in_days(row.status, row.quoted_at, clock(), days),
         bill_id=bill[0] if bill else None,
         can_make_bill=row.status == "approved" and bill is None,
         edited=row.edited,
@@ -235,7 +238,7 @@ async def quotation_out(db: AsyncSession, row: QuotationRow) -> schemas.Quotatio
 
 
 def _summary_out(
-    row: QuotationRow, salesperson: str, bill_number: str | None
+    row: QuotationRow, salesperson: str, bill_number: str | None, days: int
 ) -> schemas.QuotationSummary:
     return schemas.QuotationSummary(
         id=row.id,
@@ -250,7 +253,7 @@ def _summary_out(
         quoted_at=row.quoted_at,
         approved_at=row.approved_at,
         bill_number=bill_number,
-        expires_in_days=rules.expires_in_days(row.status, row.quoted_at, clock()),
+        expires_in_days=rules.expires_in_days(row.status, row.quoted_at, clock(), days),
         edited=row.edited,
         edited_at=row.edited_at,
         edited_by=row.edited_by,
@@ -357,9 +360,10 @@ async def get_customer(customer_id: UUID, db: Db) -> CustomerDetail:
     )
     rows = found.all()
     numbers = await _bill_numbers(db, [q.id for q, _ in rows])
+    days = await keep_days(db)
     return CustomerDetail(
         **_customer_out(row).model_dump(),
-        quotations=[_summary_out(q, name, numbers.get(q.id)) for q, name in rows],
+        quotations=[_summary_out(q, name, numbers.get(q.id), days) for q, name in rows],
         bills=await bill_summaries(db, [Bill.customer_id == row.id]),
     )
 
@@ -427,8 +431,9 @@ async def list_quotations(
     )
     rows = found.all()
     numbers = await _bill_numbers(db, [row.id for row, _ in rows])
+    days = await keep_days(db)
     return schemas.QuotationPage(
-        items=[_summary_out(row, name, numbers.get(row.id)) for row, name in rows],
+        items=[_summary_out(row, name, numbers.get(row.id), days) for row, name in rows],
         page=page,
         page_size=page_size,
         total=total,
@@ -1031,7 +1036,8 @@ async def get_quotation_pdf(quotation_id: UUID, request: Request, db: Db) -> Res
             409, "pdf_not_available", "The PDF is available once the quotation is confirmed"
         )
     quotation = await quotation_out(db, row)
-    pdf = await run_in_threadpool(render_quotation, quotation)
+    company = with_switches(await settings_row(db))
+    pdf = await run_in_threadpool(render_quotation, quotation, company)
     _log(db, quotation_id, request, "pdf_generated", {"version": quotation.version})
     await db.commit()
     name = f"Quotation-{(quotation.number or 'draft').replace('/', '-')}.pdf"

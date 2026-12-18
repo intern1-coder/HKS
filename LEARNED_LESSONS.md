@@ -6,7 +6,7 @@ Everything this project learned, in one file, so a new session reads one place:
 - **L-nnn: errors and their fixes**, every error met during development with its fix, so the same
   error is never debugged twice. Rules: `.claude/rules/lessons-learned.md`.
 
-IDs are never renumbered; new ones continue each sequence (next: LL-004, L-010).
+IDs are never renumbered; new ones continue each sequence (next: LL-004, L-024).
 
 **Before debugging:** search this file for the error text or a keyword, for example
 `grep -n -i "asyncpg" LEARNED_LESSONS.md`, or search for a tag like `#alembic`.
@@ -89,6 +89,51 @@ Errors and fixes (`L`), newest first. Keep the error text exact so a search find
 - Applies to: `docs/API.md`, `docs/DATABASE.md` (A3 settles the column), `frontend/shared` client.
 
 ## Errors and fixes (L)
+
+### L-023 · A test that updates the settings row changes nothing, because the test database starts without one
+- Date: 2026-12-18 · Milestone: A6 · Tags: #pytest #settings #fixtures
+- Error / symptom: `AssertionError: assert '9784656493' not in 'LAKSHMI ENT...'` after `api.sql("update settings set show_phone = false")`; no error from the update itself
+- Where: `tests/integration/test_a6_settings.py` (PDF switch cases), also a DB check that "did not raise"
+- Root cause: the `api` fixture in `tests/integration/conftest.py` deletes the `settings` row before every test. An `update` on a table with no row changes 0 rows and passes silently. The row only comes back on the first call that reads it (`GET /api/settings`, a PDF).
+- Fix: call `GET /api/settings` first (or `insert` the row) before updating it in a test.
+- Prevention: tests A6-14, A6-20, A6-21 do this on purpose; check that a SQL `update` in a test touched a row.
+- Seen again:
+
+### L-022 · `op.drop_constraint` doubles the `ck_` prefix because the naming convention is applied twice
+- Date: 2026-12-18 · Milestone: A6 · Tags: #alembic #naming-convention #postgres
+- Error / symptom: `constraint "ck_settings_ck_settings_auto_delete_days_range" of relation "settings" does not exist`
+- Where: `alembic downgrade` of `0008_settings_display` (and every test that downgrades through it)
+- Root cause: the metadata naming convention turns the short name `auto_delete_days_range` into `ck_settings_auto_delete_days_range` on create, and does the same to the full name on drop, so passing the full name gives a doubled prefix.
+- Fix: `op.drop_constraint("auto_delete_days_range", "settings", type_="check")`, the same short name as `create_check_constraint`.
+- Prevention: the migration up/down/up tests (A1-02, A2-23, A3-21, A4-56, A5-42, A6-12).
+- Seen again:
+
+### L-021 · Models and migration "differ" because of Procrastinate tables and an unindexed model
+- Date: 2026-12-17 · Milestone: A6 · Tags: #alembic #procrastinate #sqlalchemy
+- Error / symptom: `AssertionError: models and migration differ: [('remove_index', Index('idx_procrastinate_jobs_worker_not_null', ...`, then `('remove_index', Index('ix_job_runs_job_started_at', ...`
+- Where: `tests/integration/test_a2_schema.py::test_a2_23_models_match_the_migration` and `test_a3_schema.py::test_a3_21_...`
+- Root cause: Migration 0007 installs the Procrastinate tables, which have no ORM models, so `compare_metadata` reports them as extra. The `job_runs` index was in the migration but not in the model.
+- Fix: `ignore_procrastinate` in `app/db.py` is the `include_object` of `alembic/env.py` and of both schema tests; the model got `Index("ix_job_runs_job_started_at", ...)`.
+- Prevention: the two schema tests above; every new index goes in the model and the migration.
+- Seen again:
+
+### L-020 · Downgrade leaves a Procrastinate type, so the next upgrade fails
+- Date: 2026-12-17 · Milestone: A6 · Tags: #alembic #procrastinate #postgres
+- Error / symptom: `asyncpg.exceptions.DuplicateObjectError: type "procrastinate_lock_mode" already exists`
+- Where: `uv run alembic upgrade head` right after `alembic downgrade -1` from 0007_settings_jobs
+- Root cause: the downgrade dropped two named enum types, but the Procrastinate schema also makes `procrastinate_lock_mode` (enum) and `procrastinate_job_to_defer_v2` (composite).
+- Fix: the downgrade drops every `procrastinate_*` table, function and enum or composite type by name pattern (`DROP_PROCRASTINATE` in `0007_settings_jobs.py`). If a database is already half-cleaned: `drop type if exists procrastinate_lock_mode, procrastinate_job_to_defer_v2 cascade;`
+- Prevention: `test_a6_12_the_ops_migration` (downgrade, check nothing named procrastinate is left, upgrade, same schema).
+- Seen again:
+
+### L-019 · Applying the Procrastinate schema from an Alembic migration
+- Date: 2026-12-17 · Milestone: A6 · Tags: #alembic #procrastinate #sqlalchemy
+- Error / symptom: the schema is about 23 000 characters of SQL with `$$` function bodies; `op.execute` through the asyncpg dialect refuses several statements in one call.
+- Where: `backend/alembic/versions/0007_settings_jobs.py`
+- Root cause: SQLAlchemy prepares each statement; asyncpg cannot prepare a multi-statement string. Splitting on `;` breaks the `$$` bodies.
+- Fix: send the whole text to the driver connection: `await_only(op.get_bind().connection.driver_connection.execute(SchemaManager.get_schema()))`.
+- Prevention: `test_a6_12_the_ops_migration` runs the migration up, down and up on the `_test` database.
+- Seen again:
 
 ### L-018 · PDF table runs over the footer when every row has a rule
 - Tags: `#pdf`

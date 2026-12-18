@@ -138,6 +138,29 @@ Bills are internal, not GST invoices: rates include all taxes and there are no t
 - **Discard** (`DELETE`) removes a draft; its events are kept.
 - While a quotation has a draft or issued bill it is locked: edit, unlock and cancel are 409 `quotation_locked`.
 
+## Dashboard, settings and the 15-day delete (A6)
+
+- **Dashboard** (`GET /dashboard`, any staff who can view quotations) returns six counts for the Home screen:
+  `drafts`, `confirmed`, `approved_to_bill` (approved quotations with no draft or issued bill), `bill_drafts`,
+  `new_enquiries` and `expiring_soon` (drafts and confirmed quotations with 3 days or fewer left, FR-87).
+  `new_enquiries` is always 0 until the enquiries inbox exists (A7).
+- **Settings** (`GET /settings`, any signed-in staff; `PATCH /settings`, owner only) is one record: company name,
+  address, phones, quotation terms, bill terms, `auto_delete_days` and four print switches. Send only the fields
+  to change. A field set to `null`, an empty company name, or an `auto_delete_days` outside 1 to 365 (or not a
+  whole number) is 400 `validation_failed` with the field named. Saving the same values again changes nothing.
+  The logo is not stored yet, so `logo_url` is always `null`.
+- **`auto_delete_days`** (default 15, D60) is the keep time of the daily delete below, of `expires_in_days` on
+  quotations and of the dashboard `expiring_soon` count (3 days or fewer left). It does not change any PDF.
+- **Print switches** `show_company_name`, `show_address`, `show_phone`, `show_email` (default true) choose which of
+  the fixed company details the quotation and bill PDFs print. The details themselves are not editable. A
+  quotation PDF follows the switches at the moment it is made; a bill PDF follows the switches saved in its
+  snapshot when it was issued, so an issued bill never changes. Terms and notes are not affected.
+- **15-day delete** is a background job, not an endpoint: every day at 02:00 IST (20:30 UTC) it deletes quotations
+  in `draft`, `confirmed` or `cancelled` whose `quoted_at` is older than `auto_delete_days` (15 unless the owner
+  changed it), and bill drafts created longer ago than that. It never deletes an approved or billed quotation, any quotation that has a bill, or an issued or
+  cancelled bill; a deleted bill draft leaves its quotation `approved`. Each run writes one `job_runs` row with the
+  number of rows deleted, or the error if it failed (nothing is deleted then). See `docs/BUSINESS_RULES.md` section 7.
+
 ## Mock mode (A0)
 
 With `MOCK_API=true` (the Docker Compose default) every endpoint below is served from **fixed
@@ -165,7 +188,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | POST `/auth/login` · POST `/auth/logout` | public / any staff | start and end a session (sets/clears cookie, returns CSRF token) |
 | POST `/auth/change-password` | any staff | body `{ current_password, new_password }`; same password rules as a new account (12+ characters, no default or common words, not built from the email name, 256 at most); 204; ends the user's other sessions and clears `must_change_password`; a wrong current password is 400 `validation_failed` naming `current_password` and counts towards the lockout (423 when locked) |
 | GET `/me` | any staff | profile, permission list and `must_change_password` (also in the login response) |
-| GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, approved (to bill), bill drafts, new enquiries, expiring soon |
+| GET `/dashboard` | `quotations.view` | counts: drafts, confirmed, approved (to bill), bill drafts, new enquiries, expiring soon (see "Dashboard, settings and the 15-day delete") |
 | GET `/categories` · POST · DELETE `/{id}` | view: any staff; create, delete: `catalog.edit` | categories, published or not, in display order; a duplicate slug or an unknown parent is 400 `validation_failed`; DELETE refuses a category with products or sub-categories (409 `in_use`) |
 | GET `/products?category&q&page&page_size` · GET `/{id}` | any staff | search (`q` matches name, grade, finish, variant label and sizes; `%` and `_` are literal) and detail (with variants and rates); the list includes unpublished and inactive products, check `is_published` and `is_active` |
 | POST `/products` · DELETE `/{id}` | `catalog.edit` | create and delete. A variant must fit its product: `length` needs `length_option`, `sheet` needs width, length and thickness, a per-kg item sold by count or length needs `approx_grams_per_unit`; labels are unique within a product (400 `validation_failed`, field `variants.<n>.<name>`). Variants are set when the product is created. DELETE removes the variants too |
@@ -187,7 +210,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |
 | GET `/users` · POST · PATCH `/{id}` | `users.manage` | create with a temporary password (changed at first login), role, deactivate, reset password. A role change, deactivation or password reset ends that user's sessions; a reset also clears the lockout. Temporary and reset passwords must pass the password policy (12+ characters, no default or common words, not built from the email name): 400 `validation_failed` naming `temporary_password` or `reset_password`. 409 `owner_protected` when it would leave no active owner or an owner deactivates themselves |
-| GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms |
+| GET `/settings` · PATCH | view: any staff; write: `settings.edit` | company details, terms, `auto_delete_days` (1 to 365, default 15), PDF print switches (D60) |
 | POST `/push/subscriptions` · DELETE | any staff | Web Push subscription; DELETE takes `?endpoint=` |
 | GET `/exports/quotations.csv?from&to` | `exports.view` | accountant CSV |
 | GET `/reports/summary?from&to&preset&group` | `reports.view` | FR-96 as JSON; `preset` = `this_week`, `last_week`, `this_month`, `last_month` (overrides `from`/`to`); `group` = `day` or `week` |

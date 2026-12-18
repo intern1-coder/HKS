@@ -2,7 +2,7 @@ from datetime import date
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import Field, StringConstraints
+from pydantic import Field, StrictInt, StringConstraints
 
 from app.schemas.bills import BillSummary
 from app.schemas.common import (
@@ -136,7 +136,11 @@ class Settings(Out):
     phones: list[str]
     quotation_terms: str
     bill_terms: str
-    auto_delete_days: int
+    auto_delete_days: int = Field(description="Days before an unapproved quotation is deleted")
+    show_company_name: bool = Field(description="Print the company name on PDFs")
+    show_address: bool = Field(description="Print the company address on PDFs")
+    show_phone: bool = Field(description="Print the company phone on PDFs")
+    show_email: bool = Field(description="Print the company email on PDFs")
     logo_url: str | None
 
 
@@ -146,7 +150,11 @@ class SettingsPatch(Schema):
     phones: list[str] | None = None
     quotation_terms: str | None = None
     bill_terms: str | None = None
-    auto_delete_days: int | None = Field(default=None, ge=1, le=365)
+    auto_delete_days: StrictInt | None = Field(default=None, ge=1, le=365)
+    show_company_name: bool | None = None
+    show_address: bool | None = None
+    show_phone: bool | None = None
+    show_email: bool | None = None
 
 
 class PushSubscriptionIn(Schema):

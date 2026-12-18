@@ -23,6 +23,7 @@ from app.routes import (
     bills,
     catalog,
     catalog_api,
+    ops_api,
     public,
     public_catalog,
     quotation_api,
@@ -83,8 +84,9 @@ def create_app(mock: bool | None = None) -> FastAPI:
     app.include_router(system.health_router, prefix="/api")
     if not use_mock:
         # Real endpoints, as far as the milestones have built them (A2: sign-in and users;
-        # A3: catalog and public catalog; A4: customers and quotations; A5: bills).
-        real = (auth, users, catalog_api, public_catalog, quotation_api, bill_api)
+        # A3: catalog and public catalog; A4: customers and quotations; A5: bills; A6: dashboard
+        # and settings).
+        real = (auth, users, catalog_api, public_catalog, quotation_api, bill_api, ops_api)
         for real_module in real:
             app.include_router(real_module.router, prefix="/api")
     if use_mock:

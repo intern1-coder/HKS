@@ -16,7 +16,7 @@
   "subtotal": "Subtotal", "total": "Total", "note": "Note"} %}
 {% for page in pages %}
 <section class="page">
-{{ parts.heading(company.name, "Quotation") }}
+{{ parts.heading(company.name, "Quotation", company.show_name) }}
 {{ parts.customer(q, company, date, words) }}
   <div class="content">
 {% if page %}{{ parts.table(page, words, loop.index) }}{% endif %}

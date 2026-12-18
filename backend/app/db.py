@@ -40,3 +40,15 @@ SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 async def get_session() -> AsyncIterator[AsyncSession]:
     async with SessionLocal() as session:
         yield session
+
+
+def ignore_procrastinate(
+    obj: object, name: str | None, type_: str, reflected: bool, compare_to: object
+) -> bool:
+    """Alembic `include_object`: Procrastinate owns its tables and functions (migration 0007), so
+    comparing the models with the database must not report them as extra."""
+    owner = getattr(obj, "table", None)
+    names = (name, getattr(owner, "name", None))
+    return not any(
+        n is not None and n.startswith(("procrastinate_", "idx_procrastinate_")) for n in names
+    )

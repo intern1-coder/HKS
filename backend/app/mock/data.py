@@ -582,6 +582,10 @@ SETTINGS = Settings(
     quotation_terms="SAMPLE terms: rates are valid for 15 days.",
     bill_terms="SAMPLE terms: thank you for your business.",
     auto_delete_days=15,
+    show_company_name=True,
+    show_address=True,
+    show_phone=True,
+    show_email=True,
     logo_url=None,
 )
 

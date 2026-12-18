@@ -2345,7 +2345,10 @@ export interface components {
         Settings: {
             /** Address */
             address: string;
-            /** Auto Delete Days */
+            /**
+             * Auto Delete Days
+             * @description Days before an unapproved quotation is deleted
+             */
             auto_delete_days: number;
             /** Bill Terms */
             bill_terms: string;
@@ -2357,6 +2360,26 @@ export interface components {
             phones: string[];
             /** Quotation Terms */
             quotation_terms: string;
+            /**
+             * Show Address
+             * @description Print the company address on PDFs
+             */
+            show_address: boolean;
+            /**
+             * Show Company Name
+             * @description Print the company name on PDFs
+             */
+            show_company_name: boolean;
+            /**
+             * Show Email
+             * @description Print the company email on PDFs
+             */
+            show_email: boolean;
+            /**
+             * Show Phone
+             * @description Print the company phone on PDFs
+             */
+            show_phone: boolean;
         };
         /** SettingsPatch */
         SettingsPatch: {
@@ -2372,6 +2395,14 @@ export interface components {
             phones?: string[] | null;
             /** Quotation Terms */
             quotation_terms?: string | null;
+            /** Show Address */
+            show_address?: boolean | null;
+            /** Show Company Name */
+            show_company_name?: boolean | null;
+            /** Show Email */
+            show_email?: boolean | null;
+            /** Show Phone */
+            show_phone?: boolean | null;
         };
         /** SummaryPeriod */
         SummaryPeriod: {

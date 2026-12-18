@@ -48,6 +48,7 @@ Status: **Accepted** (decided) · **Open** (default in use) · **Waiting** (need
 | D56 | **Editing the catalog is open to every signed-in user** (owner, sales, office, accountant): categories, products and sizes, including rates. Each changed row is marked `edited` with time and user. Creating and deleting stay `catalog.edit`. | owner, 2026-12-09 |
 | D57 | **No product images.** Image upload, storage, tables and API are removed from the catalog; the gallery in the app and website is dropped until the owner asks again. | owner, 2026-12-09 |
 | D41 | **An approved quotation that was edited prints "(Edited)" after its number** on the PDF, never "Rev N". The `revision` count is still stored and returned by the API. | owner, 2026-12-08 |
+| D60 | **Auto-delete days and what the PDFs print.** (1) The 15-day delete is the default, and the owner can change `auto_delete_days` in Settings, from 1 to 365. The nightly purge, the "expires in N days" count and the dashboard "expiring soon" count all use the saved number. It has no effect on the PDFs (they still say rates are valid for 15 days). (2) The company details (name, address, phone, email) stay fixed, as in the owner's reference PDFs (D59). Settings only holds an on/off switch for each of the four (`show_company_name`, `show_address`, `show_phone`, `show_email`), and the quotation and bill PDFs leave out a detail that is switched off. A bill keeps the switches it was issued with. GST is not part of this. | owner, 2026-12-18 |
 
 ## Open (owner to answer; default is what we build)
 
