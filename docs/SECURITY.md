@@ -39,6 +39,7 @@
 | `exports.view` | ✓ | | ✓ | ✓ |
 | `reports.view` (reports, D50/D51) | ✓ | | | ✓ |
 | `settings.edit`, `users.manage` | ✓ | | | |
+| `items.approve` (approve an added item so it joins the catalogue, D62) | ✓ | | | |
 
 `catalog.edit` covers creating and deleting catalog entries. **Editing** them (categories, products, sizes and
 rates) is open to every signed-in user, accountant and sales included (D56); each change is marked with

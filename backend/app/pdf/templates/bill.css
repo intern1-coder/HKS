@@ -109,6 +109,7 @@ body { margin: 0; font: 8pt/1.35 "Carlito"; color: #414143; font-variant-ligatur
 .grand .sum-value { right: 4.5mm; }
 .sum:nth-last-child(2) { border-bottom: 0.3mm solid #d8d8da; }
 .grand { margin-top: 1.5mm; height: 10mm; line-height: 10mm; background: #414143; color: #fff; font-weight: bold; font-size: 10.3pt; }
+.star-note { margin-top: 2mm; padding-left: 0.7mm; font-size: 6.8pt; color: #6f6f72; }
 .thanks { margin-top: 6mm; text-align: center; font: 29pt/1.2 "Tinos"; transform: skewX(-10deg); }
 .roomy .thanks { margin-top: 21.8mm; }
 .roomy .thanks-line { margin-top: 1.9mm; }

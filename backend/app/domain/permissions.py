@@ -22,6 +22,7 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     "exports.view": frozenset({"owner", "office", "accountant"}),
     "reports.view": frozenset({"owner", "accountant"}),
     "settings.edit": frozenset({"owner"}),
+    "items.approve": frozenset({"owner"}),
     "users.manage": frozenset({"owner"}),
 }
 

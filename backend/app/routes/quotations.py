@@ -287,6 +287,22 @@ async def cancel_quotation(
 @endpoint(
     router,
     "POST",
+    "/quotations/{quotation_id}/items/{item_id}/approve",
+    perm="items.approve",
+    response_model=Quotation,
+    operation_id="approve_quotation_item",
+)
+async def approve_quotation_item(quotation_id: UUID, item_id: UUID) -> Quotation:
+    """Owner approves a pending line: it joins the catalogue and loses its star."""
+    q = _get(quotation_id)
+    if all(item.id != item_id for item in q.items):
+        raise ApiError(404, "not_found", "Item not found")
+    return q
+
+
+@endpoint(
+    router,
+    "POST",
     "/quotations/{quotation_id}/lock",
     perm="quotations.edit",
     errors=(409,),

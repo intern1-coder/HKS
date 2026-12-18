@@ -159,6 +159,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/bills/{bill_id}/items/{item_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Bill Item
+         * @description Owner approves a pending line of a bill draft: it joins the catalogue and loses its star.
+         */
+        post: operations["approve_bill_item"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/bills/{bill_id}/pdf": {
         parameters: {
             query?: never;
@@ -699,6 +719,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/quotations/{quotation_id}/items/{item_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approve Quotation Item
+         * @description Owner approves a pending line: it joins the catalogue and loses its star.
+         */
+        post: operations["approve_quotation_item"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/quotations/{quotation_id}/lock": {
         parameters: {
             query?: never;
@@ -1072,6 +1112,12 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Item Status
+             * @default approved
+             * @enum {string}
+             */
+            item_status?: "approved" | "pending";
             /** Length Option */
             length_option: ("12ft" | "20ft") | null;
             /** Note */
@@ -1585,6 +1631,13 @@ export interface components {
             id: string;
             /** Is Estimate */
             is_estimate: boolean;
+            /**
+             * Item Status
+             * @description pending: added by staff, not yet in the catalogue (star)
+             * @default approved
+             * @enum {string}
+             */
+            item_status?: "approved" | "pending";
             /** Length Option */
             length_option: ("12ft" | "20ft") | null;
             /** Note */
@@ -3150,6 +3203,77 @@ export interface operations {
                 "application/json": components["schemas"]["IssueBillRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Bill"];
+                };
+            };
+            /** @description validation_failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description csrf_failed, forbidden_role or password_change_required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_bill_item: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Mock API only: answer with this documented error code (for example `version_conflict`). */
+                "x-mock-error"?: string | null;
+            };
+            path: {
+                bill_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -5216,6 +5340,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuotationEvent"][];
+                };
+            };
+            /** @description validation_failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description csrf_failed, forbidden_role or password_change_required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not_found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_quotation_item: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Mock API only: answer with this documented error code (for example `version_conflict`). */
+                "x-mock-error"?: string | null;
+            };
+            path: {
+                quotation_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Quotation"];
                 };
             };
             /** @description validation_failed */

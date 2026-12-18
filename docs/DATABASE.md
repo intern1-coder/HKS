@@ -78,8 +78,8 @@ Check constraints: `total_paise = subtotal_paise - discount_paise + round_off_pa
 **quotation_items**: `id, quotation_id, position, product_id null, variant_id null` (both set null if the catalog
 row is deleted), `description, size_label` (the size's label as quoted),
 `unit, quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
-pricing_basis, rate_paise, estimated_grams, amount_paise, is_estimate, note` (actual weights live
-on bill lines, D49).
+pricing_basis, rate_paise, estimated_grams, amount_paise, is_estimate, note, item_status` (`approved` or
+`pending`, D62; migration 0009; actual weights live on bill lines, D49).
 
 **quotation_events** (insert-only: a trigger refuses UPDATE; rows go only with their quotation): `id,
 quotation_id, actor_id, type` (`created`,`edited`,`confirmed`,`approved`,`revised`,
@@ -98,7 +98,7 @@ them print everything).
 
 **bill_items**: `id, bill_id, position, product_id null, variant_id null, description, size_label null, unit,
 quantity numeric(12,3), length_option, sheet_width_mm, sheet_length_mm, thickness_mm,
-pricing_basis, rate_paise, actual_grams, amount_paise, note`. Copied from the quotation's lines
+pricing_basis, rate_paise, actual_grams, amount_paise, note, item_status` (as on quotation lines, D62). Copied from the quotation's lines
 by "Make bill", then freely edited until issue (D49).
 
 **bill_events** (insert-only): `id, bill_id, actor_id, type` (`created`,`edited`,`weights_entered`,

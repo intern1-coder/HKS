@@ -24,6 +24,7 @@ from app.schemas.quotations import (
     MAX_LINES,
     CustomerIn,
     CustomerSnapshot,
+    ItemStatus,
     Money,
     Required,
     Weight,
@@ -54,7 +55,7 @@ class BillLineIn(_ServerValuesDropped):
 
     @classmethod
     def server_values(cls) -> tuple[str, ...]:
-        return ("amount_paise", "position", "size_label")
+        return ("amount_paise", "position", "size_label", "item_status")
 
     @model_validator(mode="after")
     def _quantity_fits_the_unit(self) -> Self:
@@ -80,6 +81,7 @@ class BillLine(Out):
     actual_grams: Grams | None
     amount_paise: Paise
     note: str | None
+    item_status: ItemStatus = "approved"
 
 
 class BillIn(_ServerValuesDropped):

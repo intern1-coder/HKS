@@ -82,7 +82,7 @@ def test_a5_15_the_one_page_bill() -> None:
         "₹ 63,765.00",
         "Rupees Sixty-Three Thousand Seven Hundred Sixty-Five Only",
         "Thank You!",
-        "INVOICE",
+        "BILL",
         *CONTACT,
     ):
         assert part in text, part
@@ -96,7 +96,7 @@ def test_a5_15_the_one_page_bill() -> None:
 def test_a5_16_the_multi_page_bill() -> None:
     first, second, third = pages(render_bill(snapshot(24)))
     for text in (first, second, third):
-        for part in ("Billed To:", "Item Description", "INVOICE", "LE/B/0001", *CONTACT):
+        for part in ("Billed To:", "Item Description", "BILL", "LE/B/0001", *CONTACT):
             assert part in text, part
     # Page 1 holds 12 rows; the totals need the last page (D61), which here takes the 24th line.
     assert row_numbers(first, 12) == list(range(1, 13))
@@ -140,13 +140,15 @@ def test_a5_18_no_tax_words_and_no_images(count: int) -> None:
     text = " ".join(pages(pdf))
     for word in ("GST", "GSTIN", "HSN", "CGST", "SGST", "IGST", "%"):
         assert word not in text
-    assert [len(p.images) for p in PdfReader(io.BytesIO(pdf)).pages] == [0] * len(pages(pdf))
+    assert [len(p.images) for p in PdfReader(io.BytesIO(pdf)).pages] == [1] * len(
+        pages(pdf)
+    )  # the logo
 
 
 @renders
 def test_a5_26_quotation_number_only_when_there_is_one() -> None:
     linked = pages(render_bill(snapshot(6, quotation_number="LE/QTN/2026/007")))[0]
-    in_order(linked, "Invoice Date", "Quotation No.", "LE/QTN/2026/007")
+    in_order(linked, "Bill Date", "Quotation No.", "LE/QTN/2026/007")
     assert "Quotation No" not in pages(render_bill(snapshot(6)))[0]
 
 
@@ -221,7 +223,7 @@ async def test_a5_13_the_stored_pdf_never_changes(
     done = await issued(c, bill)
     first = await c.get(f"/api/bills/{done['id']}/pdf")
     assert first.status_code == 200 and first.content.startswith(b"%PDF")
-    assert first.headers["content-disposition"] == 'attachment; filename="Invoice-LE-B-0001.pdf"'
+    assert first.headers["content-disposition"] == 'attachment; filename="Bill-LE-B-0001.pdf"'
     (kept,) = store.values()
     assert first.content == kept
     other, _ = await direct(c, items=[item(), kg_pipe()])

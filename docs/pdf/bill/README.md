@@ -1,7 +1,7 @@
 # Bill (invoice) PDF format (D31, received 2026-12-07)
 
 The developer's invoice templates. All item data in them is dummy (synthetic). The document is
-an **internal bill**, not a GST tax invoice (D12), even though it is titled "INVOICE".
+an **internal bill**, not a GST tax invoice (D12), titled "BILL" (the owner's sample says "INVOICE"; bill and invoice are the same thing here, D61).
 
 | File | What it shows |
 |---|---|
@@ -20,7 +20,7 @@ Same palette and fonts as the quotation (`../quotation/README.md`): charcoal `#4
 
 Page furniture (every page):
 - A thin charcoal vertical line about 28 mm from the left edge, from the top to the footer.
-- The word **INVOICE** in very large bold charcoal capitals, rotated to read bottom to top, in
+- The word **BILL** (**INVOICE** on the sample) in very large bold charcoal capitals, rotated to read bottom to top, in
   the left margin beside the table.
 - Bottom left: a tall charcoal block with a small light-grey block below it.
 - A charcoal bar along the bottom edge, from the vertical line to the right edge.
@@ -36,7 +36,7 @@ Page furniture (every page):
 2. **Billed to and invoice details** (every page)
    - Left: "Billed To:" (Tinos bold), customer name (Tinos bold, large), "Phone: …",
      "Town/City: …".
-   - Right: "Invoice No." and "Invoice Date" labels in grey with bold values, then
+   - Right: "Bill No." and "Bill Date" labels in grey with bold values, then
      "Quotation No." in the same style for bills made from a quotation (D46); direct bills leave
      that line out (D47). A thin rule below.
    - Date format `07 December 2026` (IST).
@@ -73,7 +73,7 @@ data, so a reprint is always identical.
 | On the PDF | Source |
 |---|---|
 | Company name, address, phone, email | settings, copied into the snapshot at issue |
-| Invoice No., Invoice Date | `bills.number` (D13), `issued_at` in IST |
+| Bill No., Bill Date | `bills.number` (D13), `issued_at` in IST |
 | Quotation No. | the source quotation's number; absent for direct bills |
 | Billed to | the quotation's customer at issue |
 | Lines, Subtotal, Total, amount in words | snapshot lines and totals with actual weights |
@@ -103,7 +103,7 @@ amount in words is printed on multi-page bills too (FR-75); "Page x of y" (D42).
 | Own number series (D13) | `LE/INV/2026/001` | Not adopted: bills print `LE/B/0001`, never reset (D13, 2026-12-11) |
 | Indian digit grouping | two-page total shows `131,275.00` | Fixed to `1,31,275.00` |
 | Same parts on one and two pages | two-page has no amount in words and a different footer | Amount in words always; contact row on every page, Thank You! on the last (D45) |
-| Link to the quotation | no quotation number on the bill | "Quotation No." under Invoice Date when there is one (D46) |
+| Link to the quotation | no quotation number on the bill | "Quotation No." under Bill Date when there is one (D46) |
 | Cancelled bills | no design | "CANCELLED" diagonal watermark in light grey (A5 plan) |
 
 The items-checked confirmation screen (S14) is in the app, not on the PDF.

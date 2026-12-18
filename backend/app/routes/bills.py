@@ -147,6 +147,30 @@ async def issue_bill(bill_id: UUID, body: IssueBillRequest) -> Bill:
 
 @endpoint(
     router,
+    "POST",
+    "/bills/{bill_id}/items/{item_id}/approve",
+    perm="items.approve",
+    errors=(409,),
+    response_model=Bill,
+    operation_id="approve_bill_item",
+)
+async def approve_bill_item(bill_id: UUID, item_id: UUID) -> Bill:
+    """Owner approves a pending line of a bill draft: it joins the catalogue and loses its star."""
+    b = _get(bill_id)
+    if b.status != "draft":
+        raise ApiError(
+            409,
+            "invalid_transition",
+            "An issued bill is frozen; its lines cannot change",
+            {"from": b.status, "to": "draft"},
+        )
+    if all(item.id != item_id for item in b.items):
+        raise ApiError(404, "not_found", "Item not found")
+    return b
+
+
+@endpoint(
+    router,
     "DELETE",
     "/bills/{bill_id}",
     perm="bills.issue",
@@ -273,7 +297,7 @@ async def get_bill_pdf(bill_id: UUID) -> Response:
     b = _get(bill_id)
     if b.status == "draft" or b.number is None:
         raise ApiError(409, "pdf_not_available", "The PDF is available once the bill is issued")
-    name = f"Invoice-{b.number.replace('/', '-')}.pdf"
+    name = f"Bill-{b.number.replace('/', '-')}.pdf"
     return Response(
         sample_pdf(b.number),
         media_type="application/pdf",

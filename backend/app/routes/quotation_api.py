@@ -39,6 +39,7 @@ from app.models import Customer as CustomerRow
 from app.models import Quotation as QuotationRow
 from app.pdf.company import with_switches
 from app.pdf.render import render_quotation
+from app.routes.added_items import add_to_catalogue, approve_line, came_from_here
 from app.routes.catalog_api import fmt_mm
 from app.routes.deps import current_user, endpoint
 from app.routes.settings_store import keep_days, settings_row
@@ -189,6 +190,7 @@ def _line_out(item: QuotationItem) -> schemas.Line:
         amount_paise=item.amount_paise,
         is_estimate=item.is_estimate,
         note=item.note,
+        item_status=item.item_status,
     )
 
 
@@ -561,7 +563,7 @@ def _lost_its_product(line: Lines, old: Stored) -> bool:
 
 
 async def checked_line(
-    db: AsyncSession, index: int, line: Lines, old: Stored | None
+    db: AsyncSession, index: int, line: Lines, old: Stored | None, owner: bool = False
 ) -> dict[str, Any]:
     """The columns a quotation line and a bill line share, checked against the catalog and the
     unit rules. Weights and amounts are the caller's."""
@@ -622,6 +624,32 @@ async def checked_line(
     if sizes["thickness_mm"] is not None and sizes["thickness_mm"] <= 0:
         raise bad("thickness_mm", "must be above zero")
 
+    item_status = "approved"
+    if product_id is None:
+        if old is not None and old.product_id is None:
+            item_status = old.item_status  # an added item stored earlier keeps what it was
+        elif (
+            old is not None
+            and old.product_id is not None
+            and (old.description, old.unit, old.pricing_basis)
+            == (line.description, line.unit, line.pricing_basis)
+            and await came_from_here(db, old.product_id)
+        ):
+            # The same added item sent back without its product: keep its product, no second one.
+            product_id, item_status = old.product_id, old.item_status
+        elif owner:  # the owner's new item goes into the catalogue at once (D62)
+            product_id = await add_to_catalogue(
+                db,
+                {
+                    "description": line.description,
+                    "unit": line.unit,
+                    "pricing_basis": line.pricing_basis,
+                    "rate_paise": line.rate_paise,
+                },
+            )
+        else:
+            item_status = "pending"
+
     return {
         "id": line.id,
         "position": index + 1,
@@ -635,18 +663,19 @@ async def checked_line(
         "pricing_basis": line.pricing_basis,
         "rate_paise": line.rate_paise,
         "note": line.note,
+        "item_status": item_status,
     }
 
 
 async def _line_values(
-    db: AsyncSession, index: int, line: schemas.LineIn, old: QuotationItem | None
+    db: AsyncSession, index: int, line: schemas.LineIn, old: QuotationItem | None, owner: bool
 ) -> dict[str, Any]:
     """The column values of one quotation line."""
 
     def bad(name: str, message: str) -> ApiError:
         return _invalid(f"items.{index}.{name}", message)
 
-    values = await checked_line(db, index, line, old)
+    values = await checked_line(db, index, line, old, owner)
     grams = line.estimated_grams
     if line.pricing_basis == "per_unit":
         if grams is not None:
@@ -747,7 +776,11 @@ async def save_quotation(
 
     stored = await _items(db, quotation_id) if row else []
     old = {item.id: item for item in stored}
-    lines = [await _line_values(db, i, line, old.get(line.id)) for i, line in enumerate(body.items)]
+    owner = current_user(request).role == "owner"
+    lines = [
+        await _line_values(db, i, line, old.get(line.id), owner)
+        for i, line in enumerate(body.items)
+    ]
     amounts = [line["amount_paise"] for line in lines]
     if sum(amounts) > rules.MAX_PAISE:
         raise _invalid("items", "the total is too large")
@@ -938,6 +971,34 @@ async def approve_quotation(quotation_id: UUID, request: Request, db: Db) -> sch
     row.approved_at = clock()
     row.approved_by = current_user(request).id
     return await _move(db, row, request, "approved")
+
+
+@endpoint(
+    router,
+    "POST",
+    "/quotations/{quotation_id}/items/{item_id}/approve",
+    perm="items.approve",
+    response_model=schemas.Quotation,
+    operation_id="approve_quotation_item",
+    real=True,
+)
+async def approve_quotation_item(quotation_id: UUID, item_id: UUID, db: Db) -> schemas.Quotation:
+    """Owner approves a pending line: it joins the catalogue and loses its star (D62)."""
+    row = await _locked(db, quotation_id)
+    if row is None:
+        raise _not_found()
+    item = await db.scalar(
+        select(QuotationItem).where(
+            QuotationItem.id == item_id, QuotationItem.quotation_id == quotation_id
+        )
+    )
+    if item is None:
+        raise _not_found("Item")
+    await approve_line(db, item)
+    await db.flush()
+    result = await quotation_out(db, row)
+    await db.commit()
+    return result
 
 
 @endpoint(

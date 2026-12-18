@@ -100,7 +100,10 @@ class Bill(Base):
 
 class BillItem(Base):
     __tablename__ = "bill_items"
-    __table_args__ = (Index("ix_bill_items_bill_id", "bill_id", "position"),)
+    __table_args__ = (
+        Index("ix_bill_items_bill_id", "bill_id", "position"),
+        CheckConstraint("item_status in ('approved', 'pending')", name="item_status"),
+    )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     bill_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("bills.id", ondelete="CASCADE"))
@@ -124,6 +127,9 @@ class BillItem(Base):
     actual_grams: Mapped[int | None] = mapped_column(Integer)
     amount_paise: Mapped[int] = mapped_column(BigInteger)
     note: Mapped[str | None] = mapped_column(Text)
+    item_status: Mapped[str] = mapped_column(
+        Text, default="approved", server_default=text("'approved'")
+    )
 
 
 class BillEvent(Base):

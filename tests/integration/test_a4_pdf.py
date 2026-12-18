@@ -128,7 +128,9 @@ def in_order(text: str, parts: list[str]) -> None:
 
 
 def no_images(pdf: bytes) -> None:
-    assert [i for page in PdfReader(io.BytesIO(pdf)).pages for i in page.images] == []
+    """The only picture is the owner's logo, once per page (D61); the footer icons are vectors."""
+    pages_ = PdfReader(io.BytesIO(pdf)).pages
+    assert [len(page.images) for page in pages_] == [1] * len(pages_)
 
 
 def test_a4_money_and_weight_text() -> None:
@@ -149,7 +151,10 @@ def test_a4_31_html_escapes_text_and_names_no_tax() -> None:
     data["customer"]["name"] = "<img src=x>"
     data["notes"] = "<script>"
     html = quotation_html(Quotation.model_validate(data))
-    assert "<img" not in html and "<script" not in html
+    # The logo is a data URI; its random letters are not text on the page.
+    html = re.sub(r"data:image/png;base64,[A-Za-z0-9+/=]+", "", html)
+    assert "<img src=x" not in html and "<script" not in html
+    assert html.count("<img") == 1  # the logo, and nothing a customer typed
     assert "INTERNAL-ONLY-MARKER" not in html
     for word in ("GST", "HSN", "Stainless Steel and HPL Sheets", "Estimate"):
         assert word not in html
@@ -262,17 +267,17 @@ def test_a4_28_two_pages() -> None:
 LAYOUT = {
     1: [1],
     6: [6],
-    7: [7],
+    7: [7, 0],
     8: [8, 0],
     12: [12, 0],
     13: [12, 1],
     18: [12, 6],
-    20: [12, 8],
+    20: [12, 8, 0],
     21: [12, 9, 0],
     22: [12, 10, 0],
     28: [12, 16, 0],
     29: [12, 16, 1],
-    36: [12, 16, 8],
+    36: [12, 16, 8, 0],
     37: [12, 16, 9, 0],
     45: [12, 16, 16, 1],
 }
@@ -309,9 +314,9 @@ def test_a4_29_rows_per_page(count: int, rows: list[int]) -> None:
 def test_a4_29_long_text_takes_more_rows() -> None:
     q = with_lines(2, description="x" * 150)
     assert [row_slots(item) for item in q.items] == [2, 1]
-    assert render.closing_rows(q) == 8
+    assert render.closing_rows(q) == 7
     q.notes = "y" * 500
-    assert render.closing_rows(q) < 8
+    assert render.closing_rows(q) < 7
 
 
 @renders
@@ -367,10 +372,10 @@ def test_a4_29_a_tall_row_is_not_split() -> None:
     ("count", "discount", "layout"),
     [
         (6, 0, "one"),
-        (7, 0, "one"),
+        (7, 0, "many"),
         (8, 0, "many"),
         (6, 50000, "one"),
-        (7, 50000, "one"),
+        (7, 50000, "many"),
     ],
 )
 def test_a4_71_the_layout_follows_the_fit(count: int, discount: int, layout: str) -> None:
@@ -404,7 +409,7 @@ SHARED = {
 @pytest.mark.parametrize(
     ("name", "row", "totals", "band"),
     [
-        ("quotation-6-lines", 12.7, (118.2, None, 77.0), 269.5),
+        ("quotation-6-lines", 12.25, (118.2, None, 77.0), 269.5),
         ("quotation-18-lines", 12.0, (118.2, None, 77.0), 271.8),
     ],
 )

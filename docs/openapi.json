@@ -261,6 +261,15 @@
             "title": "Id",
             "type": "string"
           },
+          "item_status": {
+            "default": "approved",
+            "enum": [
+              "approved",
+              "pending"
+            ],
+            "title": "Item Status",
+            "type": "string"
+          },
           "length_option": {
             "anyOf": [
               {
@@ -1831,6 +1840,16 @@
           "is_estimate": {
             "title": "Is Estimate",
             "type": "boolean"
+          },
+          "item_status": {
+            "default": "approved",
+            "description": "pending: added by staff, not yet in the catalogue (star)",
+            "enum": [
+              "approved",
+              "pending"
+            ],
+            "title": "Item Status",
+            "type": "string"
           },
           "length_option": {
             "anyOf": [
@@ -5989,6 +6008,127 @@
         "x-permission": "bills.issue"
       }
     },
+    "/api/bills/{bill_id}/items/{item_id}/approve": {
+      "post": {
+        "description": "Owner approves a pending line of a bill draft: it joins the catalogue and loses its star.",
+        "operationId": "approve_bill_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bill_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Bill Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+            "in": "header",
+            "name": "x-mock-error",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+              "title": "X-Mock-Error"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bill"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "csrf_failed, forbidden_role or password_change_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "not_found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "version_conflict, invalid_transition, weights_missing, quotation_locked, bill_exists, owner_protected, in_use, not_checked or pdf_not_available"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "CsrfToken": []
+          }
+        ],
+        "summary": "Approve Bill Item",
+        "tags": [
+          "bills"
+        ],
+        "x-permission": "items.approve"
+      }
+    },
     "/api/bills/{bill_id}/pdf": {
       "get": {
         "description": "The stored PDF of an issued or cancelled bill (the mock returns a one-page SAMPLE file).",
@@ -9581,6 +9721,117 @@
           "quotations"
         ],
         "x-permission": "quotations.view"
+      }
+    },
+    "/api/quotations/{quotation_id}/items/{item_id}/approve": {
+      "post": {
+        "description": "Owner approves a pending line: it joins the catalogue and loses its star.",
+        "operationId": "approve_quotation_item",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "quotation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Quotation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+            "in": "header",
+            "name": "x-mock-error",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Mock API only: answer with this documented error code (for example `version_conflict`).",
+              "title": "X-Mock-Error"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quotation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "validation_failed"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "unauthenticated"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "csrf_failed, forbidden_role or password_change_required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "not_found"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          },
+          {
+            "CsrfToken": []
+          }
+        ],
+        "summary": "Approve Quotation Item",
+        "tags": [
+          "quotations"
+        ],
+        "x-permission": "items.approve"
       }
     },
     "/api/quotations/{quotation_id}/lock": {

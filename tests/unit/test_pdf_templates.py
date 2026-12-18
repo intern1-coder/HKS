@@ -68,7 +68,7 @@ def sections(html: str) -> list[str]:
 def test_pdf_01_the_row_counts_are_constants_in_one_place() -> None:
     assert layout.ROWS_ON_PAGE_1 == 12
     low, high = layout.LATER_PAGES_RANGE
-    assert (low, high) == (15, 18)
+    assert (low, high) == (16, 18)
     assert low <= layout.ROWS_ON_LATER_PAGES <= high
     # Both PDFs read the same numbers.
     assert render.ROWS_ON_PAGE_1 is layout.ROWS_ON_PAGE_1 or render.ROWS_ON_PAGE_1 == 12
@@ -89,7 +89,7 @@ def check_split(pages: list[list[int]], count: int, later: int) -> None:
         assert len(pages[0]) == 12, "page 1 holds exactly 12 when the PDF has more pages"
 
 
-@pytest.mark.parametrize("later", [15, 16, 17, 18])
+@pytest.mark.parametrize("later", [16, 17, 18])
 @pytest.mark.parametrize("count", [13, 20, 28, 29, 30, 31, 34, 40, 46, 60])
 def test_pdf_02_quotation_page_split(
     count: int, later: int, monkeypatch: pytest.MonkeyPatch
@@ -100,7 +100,7 @@ def test_pdf_02_quotation_page_split(
     assert len(pages[0]) == 12
 
 
-@pytest.mark.parametrize("later", [15, 16, 17, 18])
+@pytest.mark.parametrize("later", [16, 17, 18])
 @pytest.mark.parametrize("count", [13, 20, 28, 29, 30, 31, 34, 40, 46, 60])
 def test_pdf_03_bill_page_split(count: int, later: int, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(bill, "ROWS_ON_LATER_PAGES", later)
@@ -145,7 +145,13 @@ def test_pdf_07_quotation_totals_and_terms_are_on_the_last_page_only(count: int)
     found = sections(render.quotation_html(quotation(count)))
     for number, page in enumerate(found, 1):
         last = number == len(found)
-        for part in ("Terms &amp; Conditions", "Sub", "Pipe and rod amounts"):
+        for part in (
+            "Terms &amp; Conditions",
+            'class="totals"',
+            "Pipe and rod amounts",
+            "Amount in words",
+            "Thank You!",
+        ):
             assert (part in page) is last, (count, number, part)
 
 
@@ -163,8 +169,11 @@ def test_pdf_08_bill_words_and_thank_you_are_on_the_last_page_only(count: int) -
 # ---- the logo slot ------------------------------------------------------------------------
 
 
-def test_pdf_09_no_logo_file_means_no_logo_and_the_bill_keeps_its_monogram() -> None:
-    assert layout.LOGO_FILE is None and layout.logo_uri() is None
+def test_pdf_09_without_a_logo_file_the_bill_keeps_its_monogram(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(layout, "LOGO_FILE", None)
+    assert layout.logo_uri() is None
     assert "logo-image" not in render.quotation_html(quotation(3))
     html = bill.bill_html(a_bill(3))
     assert "logo-image" not in html and "logo-letters" in html
@@ -181,6 +190,60 @@ def test_pdf_10_a_logo_file_is_printed_in_its_slot(
         assert html.count('class="logo-image"') == 1
     assert "logo-letters" not in bill.bill_html(a_bill(3))
     assert html.count("data:image/png") == 1
+
+
+def test_pdf_14_the_owners_logo_is_the_default_and_both_pdfs_print_it() -> None:
+    assert layout.LOGO_FILE is not None and layout.LOGO_FILE.is_file()
+    assert (layout.logo_uri() or "").startswith("data:image/png;base64,")
+    for html in (render.quotation_html(quotation(3)), bill.bill_html(a_bill(3))):
+        assert html.count('class="logo-image"') == 1
+
+
+def test_pdf_15_the_bill_is_labelled_bill_never_invoice() -> None:
+    html = bill.bill_html(a_bill(3))
+    for part in ("BILL", "Bill No.", "Bill Date", "<title>Bill "):
+        assert part in html, part
+    assert "nvoice" not in html and "INVOICE" not in html
+
+
+STAR = "\u2605"
+NOTE = "item catalogue mein approved nahi; owner verified item list ke liye bina star."
+
+
+@pytest.mark.parametrize("count", [6, 13, 30])
+def test_pdf_16_a_pending_quotation_line_has_a_star_and_the_page_has_the_note(count: int) -> None:
+    q = quotation(count)
+    plain = render.quotation_html(q)
+    assert STAR not in plain and NOTE not in plain
+    q.items[1].item_status = "pending"
+    found = sections(render.quotation_html(q))
+    assert sum(page.count(f" {STAR}</td>") + page.count(f" {STAR}<") for page in found) >= 1
+    assert sum(NOTE in page for page in found) == 1 and NOTE in found[-1]
+    assert sum(STAR in page for page in found) >= 2  # the line and the note
+
+
+@pytest.mark.parametrize("count", [6, 13, 30])
+def test_pdf_17_a_pending_bill_line_has_a_star_and_the_page_has_the_note(count: int) -> None:
+    snap = a_bill(count)
+    plain = bill.bill_html(snap)
+    assert STAR not in plain and NOTE not in plain
+    snap.items[1].item_status = "pending"
+    found = sections(bill.bill_html(snap))
+    assert sum(NOTE in page for page in found) == 1 and NOTE in found[-1]
+    assert STAR in found[0]
+
+
+def test_pdf_18_only_the_pending_line_gets_a_star() -> None:
+    q = quotation(4)
+    q.items[2].item_status = "pending"
+    rows = render.quotation_html(q)
+    assert rows.count("SS Fitting - Elbow \u2605") == 1
+    assert [render.row(line)["description"].endswith(STAR) for line in q.items] == [
+        False,
+        False,
+        True,
+        False,
+    ]
 
 
 # ---- PDF files (Pango) ------------------------------------------------------------------------

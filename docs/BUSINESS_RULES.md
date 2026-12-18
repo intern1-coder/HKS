@@ -99,6 +99,31 @@ changing lines to match what is taken → bill issued → `billed`. There is no 
   deleted (§7).
 - The bill is an internal bill, not a tax invoice: no tax lines [D12].
 
+## 5a. Added items and the star (D62)
+
+A line on a quotation or a bill is either a **catalogue line** (it has a `product_id`) or an **added item**: an item
+typed in the editor with "Add new item", or entered by hand as free text without choosing a product. Both are the
+same thing. Every line has `item_status`: `approved` or `pending`.
+
+- A catalogue line is `approved`.
+- An added item entered by the **owner** goes straight into the catalogue and is `approved`: the server creates a
+  catalogue product for it (category "New items", not published on the website) and the line points to it.
+- An added item entered by **anyone else** (sales, office) stays only on that quotation or bill, is `pending`, and is
+  **not** in the catalogue. A pending line can be quoted, confirmed, approved and billed like any other.
+- A **pending line prints a star (★)** after its description on the PDF, and the last page of that PDF carries the note
+  "★ = item catalogue mein approved nahi; owner verified item list ke liye bina star." A PDF with no pending line has
+  no star and no note.
+- Only the **owner approves** a pending line (`items.approve`). Approving creates the catalogue product, points the line
+  to it and sets it `approved`; the star goes from the next PDF made. It changes that line only: another quotation that
+  has the same text stays pending until the owner approves it there.
+- Saving the same line again (same line id) never creates a second product: a stored added item keeps its status
+  and its product when the client sends it back unchanged. Editing a pending line leaves it pending.
+- A bill takes the status of the quotation line it was made from; the lines of a direct bill follow the same rule by
+  who adds them. An issued bill is frozen with the statuses it had at issue; approving later never changes it, and its
+  PDF keeps the star. A bill draft's pending line can be approved by the owner.
+- The rule is the same for quotations and bills. A line that has `product_id` null but was already stored (for
+  example a product deleted later) keeps the status it had.
+
 ## 6. Numbering
 
 - Quotation: `LE/QTN/<YYYY>/<NNN>` as in the owner's template [D36], calendar year, resets on

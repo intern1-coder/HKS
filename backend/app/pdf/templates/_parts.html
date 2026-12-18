@@ -52,7 +52,7 @@
 </table>
 {% endmacro %}
 
-{% macro closing(q, company, money, words) %}
+{% macro closing(q, company, money, words, total_words, star_note) %}
 <div class="closing">
   <div class="totals">
     <div class="line"><b>{{ words.subtotal }}</b><span>₹ {{ money.subtotal }}</span></div>
@@ -63,10 +63,13 @@
     {% for part in company.note %}<div class="muted">{{ part }}</div>{% endfor %}
     {% if q.notes %}<div class="muted own">{{ q.notes }}</div>{% endif %}
   </div>
+  <div class="in-words"><b>Amount in words</b><i>{{ total_words }}</i></div>
   <div class="terms">
     <h2>Terms &amp; Conditions</h2>
     <ul>{% for term in company.terms %}<li>{{ term }}</li>{% endfor %}</ul>
+    <div class="thanks">Thank You!</div>
   </div>
+  {% if star_note %}<div class="star-note">{{ star_note }}</div>{% endif %}
 </div>
 {% endmacro %}
 

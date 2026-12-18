@@ -96,6 +96,12 @@ CALLS: dict[str, Call] = {
     "confirm_quotation": Call("POST", f"/quotations/{Q['draft']}/confirm"),
     "approve_quotation": Call("POST", f"/quotations/{Q['confirmed']}/approve"),
     "cancel_quotation": Call("POST", f"/quotations/{Q['draft']}/cancel", json={"reason": "SAMPLE"}),
+    "approve_quotation_item": Call(
+        "POST", f"/quotations/{Q['draft']}/items/{data.Q_DRAFT.items[0].id}/approve"
+    ),
+    "approve_bill_item": Call(
+        "POST", f"/bills/{B['ready']}/items/{data.B_READY.items[0].id}/approve"
+    ),
     "lock_quotation": Call("POST", f"/quotations/{Q['confirmed']}/lock", json={"locked": False}),
     "get_quotation_pdf": Call("GET", f"/quotations/{Q['confirmed']}/pdf", binary="%PDF-"),
     "make_bill": Call("POST", f"/quotations/{Q['approved']}/bill", status=201),

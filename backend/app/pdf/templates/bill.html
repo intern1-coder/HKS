@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Invoice {{ bill.number }}</title>
+<title>Bill {{ bill.number }}</title>
 <link rel="stylesheet" href="bill.css">
 </head>
 <body>
 {% for style, page in pages %}
 <section class="page {{ style }}{% if pages|length == 1 %} one{% else %} many{% if loop.last %} last{% endif %}{% endif %}">
   <div class="vline"></div>
-  <div class="side-title">INVOICE</div>
+  <div class="side-title">BILL</div>
   <div class="block-dark"></div>
   <div class="block-light"></div>
   <div class="bar"></div>
@@ -29,9 +29,9 @@
     <div class="muted">Phone: {{ bill.customer.phone }}</div>
     <div class="muted">Town/City: {{ bill.customer.town }}</div>
   </div>
-  <div class="meta-label meta-1">Invoice No.</div>
+  <div class="meta-label meta-1">Bill No.</div>
   <div class="meta-value meta-1">{{ bill.number }}</div>
-  <div class="meta-label meta-2">Invoice Date</div>
+  <div class="meta-label meta-2">Bill Date</div>
   <div class="meta-value meta-2">{{ date }}</div>
   {% if bill.quotation_number %}
   <div class="meta-label meta-3">Quotation No.</div>
@@ -82,6 +82,7 @@
           </td>
         </tr>
       </table>
+      {% if star_note %}<div class="star-note">{{ star_note }}</div>{% endif %}
       {% if pages|length > 1 %}
       <div class="thanks">Thank You!</div>
       <div class="thanks-line">We appreciate your business.</div>

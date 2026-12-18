@@ -19,7 +19,11 @@ from app.pdf.layout import PDF_DIR, ROWS_ON_LATER_PAGES, ROWS_ON_PAGE_1, logo_ur
 from app.pdf.render import (
     LINE_HEIGHT,
     MM_PER_PT,
+    STAR,
+    STAR_NOTE,
+    STAR_NOTE_MM,
     UNIT_LABELS,
+    has_pending,
     inr,
     kg_text,
     line_count,
@@ -67,7 +71,8 @@ def line_mm(line: BillLine, style: str = "compact") -> float:
 
 def closing_mm(snap: BillSnapshot, base: float = CLOSING_MM) -> float:
     extra = bool(snap.discount_paise) + bool(snap.round_off_paise)
-    return base + CLOSING_ROW_MM * extra
+    note = STAR_NOTE_MM if has_pending(snap.items) else 0.0
+    return base + CLOSING_ROW_MM * extra + note
 
 
 def _heights(snap: BillSnapshot) -> list[float]:
@@ -148,7 +153,7 @@ def cells(line: BillLine) -> dict[str, str]:
         quantity = line.quantity
     return {
         "number": f"{line.position:02d}",
-        "description": line.description,
+        "description": line.description + (f" {STAR}" if line.item_status == "pending" else ""),
         "note": line.note or "",
         "size": size_text(line),
         "unit": unit,
@@ -176,6 +181,7 @@ def bill_html(snap: BillSnapshot, cancelled: bool = False) -> str:
         total=inr(snap.total_paise),
         words=amount_in_words(snap.total_paise),
         cancelled=cancelled,
+        star_note=STAR_NOTE if has_pending(snap.items) else "",
     )
 
 

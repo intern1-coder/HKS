@@ -72,6 +72,8 @@ def test_a3_28_real_app_lists_only_the_operations_built_so_far() -> None:
         "get_dashboard",
         "get_settings",
         "update_settings",
+        "approve_quotation_item",
+        "approve_bill_item",
     }
     mock = _operations(create_app(mock=True))
     assert len(mock) > len(real)

@@ -20,7 +20,7 @@
 {{ parts.customer(q, company, date, words) }}
   <div class="content">
 {% if page %}{{ parts.table(page, words, loop.index) }}{% endif %}
-{% if loop.last %}{{ parts.closing(q, company, money, words) }}{% endif %}
+{% if loop.last %}{{ parts.closing(q, company, money, words, total_words, star_note) }}{% endif %}
   </div>
 {{ parts.footer(company) }}
   <div class="number-of">Page {{ loop.index }} of {{ pages|length }}</div>

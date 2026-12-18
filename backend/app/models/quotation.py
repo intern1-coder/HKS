@@ -122,7 +122,10 @@ class QuotationItem(Base):
     """One line. Quotations carry only an estimated weight; actual weights live on bills (D49)."""
 
     __tablename__ = "quotation_items"
-    __table_args__ = (Index("ix_quotation_items_quotation_id", "quotation_id", "position"),)
+    __table_args__ = (
+        Index("ix_quotation_items_quotation_id", "quotation_id", "position"),
+        CheckConstraint("item_status in ('approved', 'pending')", name="item_status"),
+    )
 
     id: Mapped[uuid.UUID] = _uuid_pk()
     quotation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("quotations.id", ondelete="CASCADE"))
@@ -147,3 +150,7 @@ class QuotationItem(Base):
     amount_paise: Mapped[int] = mapped_column(BigInteger)
     is_estimate: Mapped[bool] = mapped_column(Boolean)
     note: Mapped[str | None] = mapped_column(Text)
+    # "pending": added by sales or office, not yet in the catalogue; prints a star (D62).
+    item_status: Mapped[str] = mapped_column(
+        Text, default="approved", server_default=text("'approved'")
+    )

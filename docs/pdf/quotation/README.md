@@ -85,22 +85,30 @@ from the server, so output is identical everywhere. Carlito contains the ₹ sig
 note) and `quotation_many.html` the two-page reference (title-case headings, totals above the note). Positions
 are measured from the two references.
 
-- **One page** when the lines, totals, note and terms fit above the footer: up to 7 ordinary lines. The rows are
-  12.7 mm, less (down to 12 mm) when that is what makes seven fit.
+- **One page** when the lines, totals, note, amount in words and terms fit above the footer: up to 6 ordinary lines
+  (7 before the amount in words was added, D61). The rows are 12.7 mm, less (down to 12 mm) when that is what makes
+  them fit.
 - **Otherwise** page 1 holds **12 rows** and no totals; page 2 and every later page have the header, customer block,
   quoted-by strip and table head, and hold up to **16 rows** (`ROWS_ON_LATER_PAGES` in
-  `backend/app/pdf/layout.py`; the owner may tune it from 15 to 18). Every page, a single page too, says "Page X of N" (D61). Rows are 12 mm, as on the references, and
+  `backend/app/pdf/layout.py`; the owner may tune it from 16 to 18). Every page, a single page too, says "Page X of N" (D61). Rows are 12 mm, as on the references, and
   shrink only on a page that has more rows than fit at 12 mm (16 rows are 9.2 mm).
+- On the last page only (D61): Sub Total and TOTAL, the note, **Amount in words** (Indian system, under the note), Terms &
+  Conditions and "Thank You!" (italic, at the right of the terms). Under them, when a line is pending approval, the
+  note "★ = item catalogue mein approved nahi; owner verified item list ke liye bina star." (D62).
+- Logo (D61): the owner's logo (`backend/app/pdf/assets/logo.png`, set by `LOGO_FILE` in `layout.py`) stands in the header
+  between the company box and the title.
+- A line pending approval prints a ★ after its description (D62).
 - Totals, note and terms are on the last page: below the rows when no more than 8 rows are on it, otherwise on a
   page of their own.
 
 | Items | Layout and rows per page |
 |---|---|
-| 1 to 7 | one page |
-| 8 to 12 | 2 pages: all the rows, then the totals |
-| 13 to 20 | 12, then the rest with the totals |
-| 21 to 28 | 12, the rest; totals on a new page |
-| 29 to 36 | 12, 16, then the rest with the totals |
+| 1 to 6 | one page |
+| 7 to 12 | 2 pages: all the rows, then the totals |
+| 13 to 19 | 12, then the rest with the totals |
+| 20 to 28 | 12, the rest; totals on a new page |
+| 29 to 35 | 12, 16, then the rest with the totals |
+| 36 to 44 | 12, 16, the rest; totals on a new page |
 
 A line whose text is taller than a row counts as two or more rows, so that no row is cut off. A long note on the
 quotation (500 characters at most) leaves room for fewer rows.

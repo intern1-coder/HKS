@@ -41,6 +41,50 @@ quotation PDFs, reports and the website as separate numbered phases).
 | 10 | `p8/reports` | A9, B8: owner and accountant reports | `p7/enquiries-offline` |
 | 11 | `p9/website` | C1–C6: marketing website | `p8/reports` |
 
+## 2026-12-19 — PDF templates, step 2: logo, quotation last page, bill rows, added items (`p10/pdf-templates`)
+
+Done, at the developer's request (decisions D61 and D62 in docs/00-decisions.md; the owner is to confirm both):
+- **Logo.** The owner's logo (`docs/Lakshmi Enterprises Logo.png`) is cropped and shrunk to
+  `backend/app/pdf/assets/logo.png` (420 px, 127 KB) and `LOGO_FILE` in `backend/app/pdf/layout.py` points to it. It
+  prints in the header of the quotation (between the company box and the title) and of the bill (where the drawn LE
+  monogram was). The no-images rule (D40) is relaxed for this one file.
+- **Quotation last page.** It now also prints the amount in words and "Thank You!" (with Terms & Conditions), on the
+  last page only. This takes room: a one-page quotation now holds 6 lines (was 7); 7 to 12 lines are two pages.
+- **Bill.** Labelled "BILL" (Bill No., Bill Date; file `Bill-LE-B-0001.pdf`). Rows: 12 on page 1, up to 16 on later
+  pages; the allowed range of `ROWS_ON_LATER_PAGES` is now 16 to 18 (it was 15 to 18).
+- **Added items and the star (D62).** Rule written first in `docs/BUSINESS_RULES.md` 5a and `docs/API.md`. Every
+  quotation line and bill line has `item_status` (`approved` or `pending`; migration `0009_item_status`). A line
+  without a catalogue product is an added item: saved by the owner it creates a catalogue product (category "New
+  items", not published) and is approved; saved by sales or office it stays on the document as `pending`, not in the
+  catalogue. New permission `items.approve` (owner) and two endpoints, `POST /quotations/{id}/items/{itemId}/approve`
+  and `POST /bills/{id}/items/{itemId}/approve` (bill drafts only): approving makes the catalogue product and clears
+  the star. Pending lines print a ★ after the description and the last page carries the note. Manual free-text entry
+  is the same thing, so it follows the same rule. Bills copy the status from the quotation line; an issued bill is
+  frozen with the statuses it had.
+- Tests: PDF-14 to PDF-18 and ITEM-01 to ITEM-14 added; changed for the new rules: A4-27, A4-28, A4-29, A4-31, A4-33,
+  A4-71, A4-72, A5-15, A5-16, A5-45 and the "only one image" checks (now: only the logo, once per page).
+  Mock API and the contract tests know the two new operations.
+
+Flagged: the approval of an added item is not written to the event log (the event type lists would need a
+migration); the owner may want a different category or a review screen for new items; "★ = item catalogue mein
+approved nahi; owner verified item list ke liye bina star." is printed exactly as the developer wrote it (Hindi in
+Latin letters, on customer PDFs).
+
+Commands (PostgreSQL 16 and SeaweedFS from Compose on port 55432; the test database was dropped and rebuilt for
+migration 0009):
+- `ruff check`, `ruff format --check`, `mypy app`, `export_openapi.py --check`: clean. `npm run check:api`, lint,
+  typecheck and Vitest (7): pass.
+- Unit and integration `-m "not s3 and not live"` in the API-image container (Pango, `REQUIRE_PDF=1`): 688 passed.
+  An earlier run of the PDF files found the old-rule tests listed above and one test that looked for "GST" inside
+  the logo's base64 text (the test now strips it); both fixed before this run.
+- `s3 or live` (API container rebuilt): 5 passed.
+- Not run on Windows: the PDF files (no Pango).
+- Looked at sample PDFs (quotation and bill, with and without a pending line): logo, star, note and "BILL" print
+  as intended.
+
+Not done: the staff app screens for "Add new item" and the approve button (Phase B, `frontend/staff`); an event-log
+entry for approvals; the owner's confirmation of D61 and D62.
+
 ## 2026-12-18 — PDF templates (`p10/pdf-templates`)
 
 Done, at the developer's request (D61 in docs/00-decisions.md, asked of the owner to confirm):

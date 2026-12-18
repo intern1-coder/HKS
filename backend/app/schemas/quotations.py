@@ -92,6 +92,9 @@ class Customer(Out):
     notes: str | None
 
 
+ItemStatus = Literal["approved", "pending"]
+
+
 class LineIn(_ServerValuesDropped):
     """One quotation line as typed by staff: inputs only. Amounts are computed by the server.
 
@@ -116,7 +119,7 @@ class LineIn(_ServerValuesDropped):
 
     @classmethod
     def server_values(cls) -> tuple[str, ...]:
-        return ("amount_paise", "is_estimate", "position", "size_label")
+        return ("amount_paise", "is_estimate", "position", "size_label", "item_status")
 
     @model_validator(mode="after")
     def _quantity_fits_the_unit(self) -> Self:
@@ -143,6 +146,9 @@ class Line(Out):
     amount_paise: Paise
     is_estimate: bool
     note: str | None
+    item_status: ItemStatus = Field(
+        default="approved", description="pending: added by staff, not yet in the catalogue (star)"
+    )
 
 
 class QuotationIn(_ServerValuesDropped):

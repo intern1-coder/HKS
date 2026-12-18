@@ -138,6 +138,24 @@ Bills are internal, not GST invoices: rates include all taxes and there are no t
 - **Discard** (`DELETE`) removes a draft; its events are kept.
 - While a quotation has a draft or issued bill it is locked: edit, unlock and cancel are 409 `quotation_locked`.
 
+## Added items and the star (D62)
+
+Rule: `docs/BUSINESS_RULES.md` section 5a.
+
+- Every quotation line and bill line has `item_status`: `approved` or `pending`, returned by the server and ignored
+  on input (the client cannot set it).
+- A line sent **with** `product_id` is a catalogue line: `approved`. A line sent **without** it is an added item. A
+  new one, saved by the **owner**, creates a catalogue product (category "New items") and comes back with that
+  `product_id` and `approved`; saved by **sales or office** it comes back with `product_id` null and `pending`. A
+  line already stored under the same line id keeps its product and status when it is sent again; there is never a
+  second product for it.
+- `POST /quotations/{quotation_id}/items/{item_id}/approve` and `POST /bills/{bill_id}/items/{item_id}/approve`
+  (permission `items.approve`, owner only) approve one pending line: the server creates the catalogue product, sets
+  `product_id` and `item_status` `approved`, and returns the quotation or the bill. A line that is already
+  `approved` is returned as it is (200, nothing changes). 404 for an unknown quotation, bill or line; a bill that is
+  not a draft is 409 `invalid_transition` (an issued bill is frozen).
+- The PDF prints ★ after a pending line's description, and a note on the last page (BUSINESS_RULES 5a).
+
 ## Dashboard, settings and the 15-day delete (A6)
 
 - **Dashboard** (`GET /dashboard`, any staff who can view quotations) returns six counts for the Home screen:
@@ -199,6 +217,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | PUT `/quotations/{id}` | `quotations.edit` | create or update (idempotent, `version`); body: customer, items (inputs only), discount, round_off, notes; returns server totals and number |
 | POST `/quotations/{id}/confirm` | `quotations.edit` | draft → confirmed |
 | POST `/quotations/{id}/approve` | `quotations.approve` | confirmed → approved |
+| POST `/quotations/{id}/items/{itemId}/approve` | `items.approve` | owner approves a pending added item: joins the catalogue, star goes (D62) |
 | POST `/quotations/{id}/lock` | `quotations.edit` | body `{ locked }`: lock or unlock a confirmed or approved quotation |
 | POST `/quotations/{id}/cancel` | `quotations.edit` (approved: `quotations.cancel_approved`) | → cancelled |
 | POST `/quotations/{id}/bill` | `bills.issue` | Make bill: approved quotation → new bill draft with a copy of its lines; 409 `invalid_transition` if not approved, `bill_exists` if it has one |
@@ -206,6 +225,7 @@ backend exists. Nothing is stored: a save returns the sample record with the ver
 | POST `/bills/{id}/issue` | `bills.issue` | body `{ version, checked: true }` → number, snapshot, stored PDF; linked quotation → `billed` |
 | DELETE `/bills/{id}` | `bills.issue` (creator) or owner | discard a draft only; anyone else gets 403 `forbidden_role` with `details.permission` `bills.issue` and `details.reason` `creator_or_owner_only`; 409 `invalid_transition` (`details.from`) when it is not a draft |
 | GET `/bills/{id}` · GET `/bills?status&from&to&q&source` | `quotations.view` | bill and list; `source` = `quotation` or `direct` |
+| POST `/bills/{id}/items/{itemId}/approve` | `items.approve` | same, for a bill draft (D62) |
 | POST `/bills/{id}/cancel` | `bills.cancel` | issued bill; body `{ reason }`; linked quotation → `approved` |
 | GET `/enquiries?status&page` · PATCH `/{id}` | `enquiries.manage` | inbox, status/notes/read |
 | POST `/enquiries/{id}/convert` | `enquiries.manage` + `quotations.edit` | → draft quotation id |

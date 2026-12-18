@@ -5,6 +5,7 @@ WeasyPrint needs Pango, which the API image installs; it is imported only when a
 the rest of the API runs without it.
 """
 
+from collections.abc import Sequence
 from decimal import Decimal
 from functools import lru_cache
 from math import ceil
@@ -12,6 +13,7 @@ from math import ceil
 from fontTools.ttLib import TTFont
 from jinja2 import Environment, FileSystemLoader, Template
 
+from app.domain.bill import amount_in_words
 from app.domain.quotation import IST
 from app.pdf.company import COMPANY, Company
 from app.pdf.layout import PDF_DIR, ROWS_ON_LATER_PAGES, ROWS_ON_PAGE_1, logo_uri
@@ -27,7 +29,14 @@ UNIT_LABELS = {"sheet": "sheets", "length": "lengths", "sqft": "sq ft", "rft": "
 # layout; a further line of the quotation's own note.
 FOOTER_MM, TABLE_TOP_MM, HEAD_MM = 247, 87.5, 10.2
 ONE_PAGE_ROW_MM, ROW_MM = 12.7, 12.0
-CLOSING_ONE_MM, CLOSING_MANY_MM, NOTE_LINE_MM = 63, 71, 4.0
+# (11 mm over the references for the amount in words; "Thank You!" shares the terms' band, D61)
+CLOSING_ONE_MM, CLOSING_MANY_MM, NOTE_LINE_MM = 75, 82, 4.0
+# The note under the closing when a line is pending approval (D62).
+STAR_NOTE_MM = 5.0
+STAR = "\u2605"
+STAR_NOTE = (
+    "\u2605 = item catalogue mein approved nahi; owner verified item list ke liye bina star."
+)
 # The room for rows on one page.
 BODY_MM = FOOTER_MM - TABLE_TOP_MM - HEAD_MM
 # The rule under a row, on top of its height.
@@ -93,7 +102,7 @@ def row(line: Line) -> dict[str, str]:
         quantity = line.quantity
     return {
         "number": f"{line.position:02d}",
-        "description": line.description,
+        "description": line.description + (f" {STAR}" if line.item_status == "pending" else ""),
         "note": line.note or "",
         "size": size_text(line),
         "unit": unit,
@@ -153,13 +162,19 @@ def row_slots(line: Line, row_mm: float | None = None) -> int:
     return max(1, ceil(height / (row_mm or later_row_mm())))
 
 
+def has_pending(items: Sequence[Line | BillLine]) -> bool:
+    """True when a line is an added item the owner has not approved (D62): it prints a star."""
+    return any(item.item_status == "pending" for item in items)
+
+
 def closing_mm(quotation: Quotation, base: float) -> float:
-    """The height of the totals, note and terms, with the quotation's own note."""
+    """The height of the totals, note, words, terms and thanks, with the quotation's own note."""
+    extra = STAR_NOTE_MM if has_pending(quotation.items) else 0.0
     if not quotation.notes:
-        return base
+        return base + extra
     lines = ceil(len(quotation.notes) / NOTE_CHARS)
     # Beside the totals three lines are free; under them every line pushes the terms down.
-    return base + NOTE_LINE_MM * (max(0, lines - 3) if base == CLOSING_ONE_MM else lines)
+    return base + extra + NOTE_LINE_MM * (max(0, lines - 3) if base == CLOSING_ONE_MM else lines)
 
 
 def one_page_row_mm(quotation: Quotation, slots: int) -> float | None:
@@ -241,6 +256,8 @@ def quotation_html(quotation: Quotation, company: Company = COMPANY) -> str:
             "subtotal": inr(quotation.subtotal_paise),
             "total": inr(quotation.total_paise),
         },
+        total_words=amount_in_words(quotation.total_paise),
+        star_note=STAR_NOTE if has_pending(quotation.items) else "",
     )
 
 

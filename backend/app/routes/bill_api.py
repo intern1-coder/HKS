@@ -28,6 +28,7 @@ from app.models import Quotation as QuotationRow
 from app.pdf.bill import render_bill
 from app.pdf.company import with_switches
 from app.routes import quotation_api as quotations
+from app.routes.added_items import approve_line
 from app.routes.catalog_api import fmt_mm
 from app.routes.deps import current_user, endpoint
 from app.routes.settings_store import settings_row
@@ -61,6 +62,7 @@ COPIED_FIELDS = (
     "pricing_basis",
     "rate_paise",
     "note",
+    "item_status",
 )
 
 
@@ -118,6 +120,7 @@ def _line_out(item: BillItem) -> schemas.BillLine:
         actual_grams=item.actual_grams,
         amount_paise=item.amount_paise,
         note=item.note,
+        item_status=item.item_status,
     )
 
 
@@ -288,14 +291,14 @@ async def make_bill(quotation_id: UUID, request: Request, db: Db) -> schemas.Bil
 
 
 async def _line_values(
-    db: AsyncSession, index: int, line: schemas.BillLineIn, old: BillItem | None
+    db: AsyncSession, index: int, line: schemas.BillLineIn, old: BillItem | None, owner: bool
 ) -> dict[str, Any]:
     """The column values of one bill line. Only the weighed weight counts, never an estimate."""
 
     def bad(name: str, message: str) -> ApiError:
         return _invalid(f"items.{index}.{name}", message)
 
-    values = await quotations.checked_line(db, index, line, old)
+    values = await quotations.checked_line(db, index, line, old, owner)
     grams = line.actual_grams
     if grams is not None:
         if line.pricing_basis == "per_unit":
@@ -375,7 +378,11 @@ async def save_bill(
 
     stored = await _items(db, bill_id) if row else []
     old = {item.id: item for item in stored}
-    lines = [await _line_values(db, i, line, old.get(line.id)) for i, line in enumerate(body.items)]
+    owner = current_user(request).role == "owner"
+    lines = [
+        await _line_values(db, i, line, old.get(line.id), owner)
+        for i, line in enumerate(body.items)
+    ]
 
     customer = body.customer
     address = customer.address
@@ -544,7 +551,7 @@ async def issue_bill(
         round_off_paise=draft.round_off_paise,
         total_paise=draft.total_paise,
     )
-    key = f"bills/{bill_id}/Invoice-{number.replace('/', '-')}.pdf"
+    key = f"bills/{bill_id}/Bill-{number.replace('/', '-')}.pdf"
     pdf = await run_in_threadpool(render_bill, snapshot)
     await run_in_threadpool(put_pdf, key, pdf)
 
@@ -592,6 +599,35 @@ async def cancel_bill(
         payload = {"bill_id": str(bill_id), "number": row.number, "reason": body.reason}
         quotations._log(db, quotation.id, request, "bill_cancelled", payload)
     _log(db, bill_id, request, "cancelled", {"reason": body.reason})
+    await db.flush()
+    result = await bill_out(db, row)
+    await db.commit()
+    return result
+
+
+@endpoint(
+    router,
+    "POST",
+    "/bills/{bill_id}/items/{item_id}/approve",
+    perm="items.approve",
+    errors=(409,),
+    response_model=schemas.Bill,
+    operation_id="approve_bill_item",
+    real=True,
+)
+async def approve_bill_item(bill_id: UUID, item_id: UUID, db: Db) -> schemas.Bill:
+    """Owner approves a pending line of a bill draft: it joins the catalogue and loses its star."""
+    row = await _locked(db, bill_id)
+    if row is None:
+        raise _not_found()
+    if row.status != "draft":
+        raise _refused(row.status, "draft", "An issued bill is frozen; its lines cannot change")
+    item = await db.scalar(
+        select(BillItem).where(BillItem.id == item_id, BillItem.bill_id == bill_id)
+    )
+    if item is None:
+        raise _not_found("Item")
+    await approve_line(db, item)
     await db.flush()
     result = await bill_out(db, row)
     await db.commit()
@@ -726,7 +762,7 @@ async def get_bill_pdf(bill_id: UUID, db: Db) -> Response:
         pdf = await run_in_threadpool(render_bill, snapshot, True)
     else:
         pdf = await run_in_threadpool(get_pdf, row.pdf_key)
-    name = f"Invoice-{row.number.replace('/', '-')}.pdf"
+    name = f"Bill-{row.number.replace('/', '-')}.pdf"
     return Response(
         pdf,
         media_type="application/pdf",

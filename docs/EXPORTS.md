@@ -26,7 +26,12 @@ next to the two template PDFs. Summary:
   later page, totals on the last). See `docs/pdf/quotation/README.md`. "Page X of N" on every page, a single page
   too (D42, D61). The row counts are the constants `ROWS_ON_PAGE_1` and `ROWS_ON_LATER_PAGES` in
   `backend/app/pdf/layout.py` (D61).
-- Logo: the header has a slot for it; no logo file exists yet, so nothing is printed (D61).
+- Logo (D61): the owner's logo is printed in the header of the quotation and the bill (`LOGO_FILE` in
+  `backend/app/pdf/layout.py`; the original is `docs/Lakshmi Enterprises Logo.png`, the PDFs use a cropped, smaller copy).
+  The no-images rule (D40) is relaxed for this one file, which the owner supplied.
+- Last page of a quotation only: Sub Total, TOTAL, note, amount in words, Terms & Conditions, "Thank You!" (D61).
+- A line pending approval (an item added by sales or office) prints ★ after its description, and the last page has
+  the note "★ = item catalogue mein approved nahi; owner verified item list ke liye bina star." (D62). Same on bills.
 - Per-kg lines (pipes, rods): kg only (D37). Size / length shows size and length option; Qty
   shows the estimated kg until weighed, then the actual kg.gm.
 - Style of the one-page template for every quotation: CAPITAL headings, short item names such as
@@ -44,15 +49,15 @@ Not needed: staff take the items out in front of the customer and bill what is t
 ## 3. Bill PDF (owner's format, D31; no tax lines, D12)
 
 Full layout, colours, fonts and checks are in `docs/pdf/bill/README.md`, next to the two
-templates. Summary: titled **INVOICE** (internal bill, not a GST invoice); header with
+templates. Summary: titled **BILL** (one thing with the invoice: only the label is "Bill", D61; internal bill, not a GST invoice); header with
 "Lakshmi Enterprises", address, phone and the LE monogram (no tagline, D43); Billed To with
-Invoice No. `LE/B/0001`, Invoice Date and Quotation No. (not on direct bills, D46/D47); table `#`, Item description (name + size line),
+Bill No. `LE/B/0001`, Bill Date and Quotation No. (not on direct bills, D46/D47); table `#`, Item description (name + size line),
 Unit, Qty, Rate (INR), Amount (INR); last page: Subtotal, Total, amount in words (Indian system),
 "Thank You!"; contact row on every page (D45); "Page X of N" on every page, a single page too (D61). A bill follows the same row counts as the quotation: 12 rows on page 1, up to 16 on later pages (`backend/app/pdf/layout.py`); the totals, amount in words and "Thank You!" are on the last page only.
 
 Rendered **only from the bill snapshot** at issue and stored in S3 (`pdf_key`); the issued PDF
 never changes. Actual weights and final amounts only, never "estimate". Cancelled bills carry a
-light-grey "CANCELLED" watermark. File name `Invoice-LE-B-0001.pdf`.
+light-grey "CANCELLED" watermark. File name `Bill-LE-B-0001.pdf`.
 
 ## 4. CSV for accountants
 
