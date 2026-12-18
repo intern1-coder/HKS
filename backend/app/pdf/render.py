@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 from jinja2 import Environment, FileSystemLoader, Template
 
 from app.domain.quotation import IST
-from app.pdf.company import COMPANY
+from app.pdf.company import COMPANY, Company
 from app.pdf.layout import PDF_DIR, ROWS_ON_LATER_PAGES, ROWS_ON_PAGE_1, logo_uri
 from app.schemas.bills import BillLine
 from app.schemas.quotations import Line, Quotation
@@ -225,13 +225,13 @@ def _template(name: str) -> Template:
     return env.get_template(name)
 
 
-def quotation_html(quotation: Quotation) -> str:
+def quotation_html(quotation: Quotation, company: Company = COMPANY) -> str:
     """The references have no discount, round off or estimate mark, so none is printed (D59)."""
     rows = [row(line) for line in quotation.items]
     pages = plan(quotation)
     layout = "quotation_one.html" if len(pages) == 1 else "quotation_many.html"
     return _template(layout).render(
-        company=COMPANY,
+        company=company,
         logo=logo_uri(),
         q=quotation,
         date=quotation.quoted_at.astimezone(IST).strftime("%d %B %Y"),
@@ -244,9 +244,9 @@ def quotation_html(quotation: Quotation) -> str:
     )
 
 
-def render_quotation(quotation: Quotation) -> bytes:
+def render_quotation(quotation: Quotation, company: Company = COMPANY) -> bytes:
     from weasyprint import HTML
 
     base = str(PDF_DIR / "templates") + "/"
-    pdf: bytes = HTML(string=quotation_html(quotation), base_url=base).write_pdf()
+    pdf: bytes = HTML(string=quotation_html(quotation, company), base_url=base).write_pdf()
     return pdf

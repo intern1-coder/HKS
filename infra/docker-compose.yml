@@ -94,7 +94,7 @@ services:
       retries: 20
 
   worker:
-    # Starts once the Procrastinate schema is applied (milestone A6):
+    # Starts once the Procrastinate schema is applied (alembic upgrade head, migration 0007):
     #   docker compose -f infra/docker-compose.yml --profile worker up -d
     profiles: ["worker"]
     build:

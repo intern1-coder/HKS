@@ -14,12 +14,12 @@
   <div class="block-light"></div>
   <div class="bar"></div>
 
-  <div class="company">{{ company.name }}</div>
-  <div class="company-line first-line">{{ company.address[0] }}</div>
-  <div class="company-line second-line">{{ company.address[1] }}</div>
-  <div class="company-line third-line">Phone: {{ company.phone }}</div>
+  {% if company.show_name %}<div class="company">{{ company.name }}</div>{% endif %}
+  {% if company.show_address %}<div class="company-line first-line">{{ company.address[0] }}</div>{% endif %}
+  {% if company.show_address %}<div class="company-line second-line">{{ company.address[1] }}</div>{% endif %}
+  {% if company.show_phone %}<div class="company-line third-line">Phone: {{ company.phone }}</div>{% endif %}
   {% if logo %}<img class="logo-image" src="{{ logo }}" alt="">{% else %}
-  <div class="logo"><div class="logo-border"></div><div class="logo-letters">LE</div><div class="logo-rule"></div><div class="logo-name">{{ company.name }}</div></div>
+  <div class="logo"><div class="logo-border"></div><div class="logo-letters">LE</div><div class="logo-rule"></div>{% if company.show_name %}<div class="logo-name">{{ company.name }}</div>{% endif %}</div>
   {% endif %}
   <div class="head-rule"></div>
 
@@ -93,16 +93,16 @@
   <div class="footer-rule"></div>
   {% if pages|length == 1 %}<div class="contact contact-title">Contact Details</div>{% endif %}
   {# The footer icons are the vector paths of the owner's PDFs, in their own points. #}
-  <svg class="icon phone-icon" viewBox="42.3 727.89 14.7 15.4" width="5.19mm" height="5.43mm"><g fill="none" stroke="#414143"><path stroke-width="1.9" d="M46 730.89C44.3 733.19 48.4 738.99 52.4 740.89C53.1 741.29 54 739.59 55 738.59L52.6 736.09C50.3 735.69 49.2 734.49 49.3 733.89L51.7 731.59L49.7 729.89"/></g></svg>
-  <svg class="icon address-icon" viewBox="223 723.89 16 22" width="5.64mm" height="7.76mm"><g fill="none" stroke="#414143"><path stroke-width="1.15" d="M231 743.89C229 740.39 225 736.39 225 732.89C225 728.39 227.9 725.89 231 725.89C234.1 725.89 237 728.39 237 732.89C237 736.39 233 740.39 231 743.89"/><path stroke-width="1.15" d="M233 732.69C233 731.59 232.1 730.69 231 730.69C229.9 730.69 229 731.59 229 732.69C229 733.79 229.9 734.69 231 734.69C232.1 734.69 233 733.79 233 732.69"/></g></svg>
-  <svg class="icon email-icon" viewBox="411.5 728.89 19 14" width="6.70mm" height="4.94mm"><g fill="none" stroke="#414143"><path stroke-width="1.25" d="M413.5 730.89H428.5V740.89H413.5Z"/><path stroke-width="1.25" d="M414.1 731.49L421 736.29L427.9 731.49"/></g></svg>
-  <div class="contact phone-label">Phone</div>
-  <div class="contact phone-value">{{ company.phone }}</div>
-  <div class="contact address-label">Address</div>
-  <div class="contact address-first">{{ company.address[0] }}</div>
-  <div class="contact address-second">{{ company.address[1] }}</div>
-  <div class="contact email-label">Email</div>
-  <div class="contact email-value">{{ company.email }}</div>
+  {% if company.show_phone %}<svg class="icon phone-icon" viewBox="42.3 727.89 14.7 15.4" width="5.19mm" height="5.43mm"><g fill="none" stroke="#414143"><path stroke-width="1.9" d="M46 730.89C44.3 733.19 48.4 738.99 52.4 740.89C53.1 741.29 54 739.59 55 738.59L52.6 736.09C50.3 735.69 49.2 734.49 49.3 733.89L51.7 731.59L49.7 729.89"/></g></svg>{% endif %}
+  {% if company.show_address %}<svg class="icon address-icon" viewBox="223 723.89 16 22" width="5.64mm" height="7.76mm"><g fill="none" stroke="#414143"><path stroke-width="1.15" d="M231 743.89C229 740.39 225 736.39 225 732.89C225 728.39 227.9 725.89 231 725.89C234.1 725.89 237 728.39 237 732.89C237 736.39 233 740.39 231 743.89"/><path stroke-width="1.15" d="M233 732.69C233 731.59 232.1 730.69 231 730.69C229.9 730.69 229 731.59 229 732.69C229 733.79 229.9 734.69 231 734.69C232.1 734.69 233 733.79 233 732.69"/></g></svg>{% endif %}
+  {% if company.show_email %}<svg class="icon email-icon" viewBox="411.5 728.89 19 14" width="6.70mm" height="4.94mm"><g fill="none" stroke="#414143"><path stroke-width="1.25" d="M413.5 730.89H428.5V740.89H413.5Z"/><path stroke-width="1.25" d="M414.1 731.49L421 736.29L427.9 731.49"/></g></svg>{% endif %}
+  {% if company.show_phone %}<div class="contact phone-label">Phone</div>{% endif %}
+  {% if company.show_phone %}<div class="contact phone-value">{{ company.phone }}</div>{% endif %}
+  {% if company.show_address %}<div class="contact address-label">Address</div>{% endif %}
+  {% if company.show_address %}<div class="contact address-first">{{ company.address[0] }}</div>{% endif %}
+  {% if company.show_address %}<div class="contact address-second">{{ company.address[1] }}</div>{% endif %}
+  {% if company.show_email %}<div class="contact email-label">Email</div>{% endif %}
+  {% if company.show_email %}<div class="contact email-value">{{ company.email }}</div>{% endif %}
   {% if pages|length == 1 %}
   <div class="side-thanks">Thank You!</div>
   <div class="side-thanks-line">We appreciate your business.</div>

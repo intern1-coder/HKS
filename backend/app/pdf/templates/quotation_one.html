@@ -14,7 +14,7 @@
   "unit": "UNIT", "quantity": "QTY", "rate": "RATE (₹)", "amount": "AMOUNT (₹)",
   "subtotal": "Sub Total", "total": "TOTAL", "note": "NOTE"} %}
 <section class="page">
-{{ parts.heading(company.name|upper, "QUOTATION") }}
+{{ parts.heading(company.name|upper, "QUOTATION", company.show_name) }}
 {{ parts.customer(q, company, date, words) }}
   <div class="content">
 {{ parts.table(pages[0], words, 1) }}

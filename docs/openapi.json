@@ -4045,6 +4045,7 @@
             "type": "string"
           },
           "auto_delete_days": {
+            "description": "Days before an unapproved quotation is deleted",
             "title": "Auto Delete Days",
             "type": "integer"
           },
@@ -4077,6 +4078,26 @@
           "quotation_terms": {
             "title": "Quotation Terms",
             "type": "string"
+          },
+          "show_address": {
+            "description": "Print the company address on PDFs",
+            "title": "Show Address",
+            "type": "boolean"
+          },
+          "show_company_name": {
+            "description": "Print the company name on PDFs",
+            "title": "Show Company Name",
+            "type": "boolean"
+          },
+          "show_email": {
+            "description": "Print the company email on PDFs",
+            "title": "Show Email",
+            "type": "boolean"
+          },
+          "show_phone": {
+            "description": "Print the company phone on PDFs",
+            "title": "Show Phone",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4086,6 +4107,10 @@
           "quotation_terms",
           "bill_terms",
           "auto_delete_days",
+          "show_company_name",
+          "show_address",
+          "show_phone",
+          "show_email",
           "logo_url"
         ],
         "title": "Settings",
@@ -4165,6 +4190,50 @@
               }
             ],
             "title": "Quotation Terms"
+          },
+          "show_address": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Show Address"
+          },
+          "show_company_name": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Show Company Name"
+          },
+          "show_email": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Show Email"
+          },
+          "show_phone": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Show Phone"
           }
         },
         "title": "SettingsPatch",

@@ -91,7 +91,7 @@ def main() -> int:
             f"Catalog inserted: {made['categories']} categories, {made['products']} products, "
             f"{made['variants']} variants (existing slugs are left alone)."
         )
-    print("Quotations and bills are not seeded yet (A4 onward).")
+    print("For demo quotations and bills run scripts/seed_demo.py (see docs/DATABASE.md, Seed).")
     return 0
 
 

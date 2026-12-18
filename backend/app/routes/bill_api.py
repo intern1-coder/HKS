@@ -26,10 +26,11 @@ from app.models import Bill as BillRow
 from app.models import BillEvent, BillItem, Counter, QuotationItem, User
 from app.models import Quotation as QuotationRow
 from app.pdf.bill import render_bill
-from app.pdf.company import COMPANY
+from app.pdf.company import with_switches
 from app.routes import quotation_api as quotations
 from app.routes.catalog_api import fmt_mm
 from app.routes.deps import current_user, endpoint
+from app.routes.settings_store import settings_row
 from app.schemas import bills as schemas
 from app.schemas.common import BillStatus, Ref
 from app.schemas.quotations import CustomerSnapshot
@@ -521,9 +522,17 @@ async def issue_bill(
 
     now = clock()
     number = await _next_number(db, now)
+    company = with_switches(await settings_row(db))
     snapshot = schemas.BillSnapshot(
         company=schemas.CompanySnapshot(
-            name=COMPANY.name, phone=COMPANY.phone, address=COMPANY.address, email=COMPANY.email
+            name=company.name,
+            phone=company.phone,
+            address=company.address,
+            email=company.email,
+            show_name=company.show_name,
+            show_address=company.show_address,
+            show_phone=company.show_phone,
+            show_email=company.show_email,
         ),
         number=number,
         issued_at=now,
